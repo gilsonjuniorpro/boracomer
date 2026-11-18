@@ -9,6 +9,7 @@ import com.boracomer.core.money.Money
 import com.boracomer.core.order.domain.CourierTipPresets
 import com.boracomer.core.order.domain.OrderFulfillment
 import com.boracomer.core.order.domain.OrderRepository
+import com.boracomer.core.order.domain.OrderSchedulePresets
 import com.boracomer.core.payment.data.PaymentMethodSeed
 import com.boracomer.core.payment.domain.PaymentMethodId
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -30,6 +31,7 @@ class CheckoutViewModel @Inject constructor(
     private val paymentMethods = PaymentMethodSeed.methods
     private var selectedPaymentMethodId: PaymentMethodId = PaymentMethodSeed.defaultSelection().id
     private var selectedFulfillment: OrderFulfillment = OrderFulfillment.DELIVERY
+    private var scheduleDelayMinutes: Int = OrderSchedulePresets.ASAP_MINUTES
     private var deliveryInstructions: String = ""
     private var selectedTip: Money = CourierTipPresets.none
     private var promoDraft: String = ""
@@ -57,6 +59,7 @@ class CheckoutViewModel @Inject constructor(
                         paymentMethods = paymentMethods,
                         selectedPaymentMethodId = selectedPaymentMethodId,
                         fulfillment = selectedFulfillment,
+                        scheduleDelayMinutes = scheduleDelayMinutes,
                         deliveryInstructions = deliveryInstructions,
                         selectedTip = selectedTip,
                         promoDraft = promoDraft,
@@ -86,6 +89,15 @@ class CheckoutViewModel @Inject constructor(
             selectedTip = CourierTipPresets.none
         }
         refresh()
+    }
+
+    fun onSelectScheduleDelay(delayMinutes: Int) {
+        if (delayMinutes !in OrderSchedulePresets.delayMinutes) return
+        scheduleDelayMinutes = delayMinutes
+        val current = _uiState.value
+        if (current is CheckoutUiState.Ready && !current.isPlacingOrder) {
+            _uiState.value = current.copy(scheduleDelayMinutes = delayMinutes, placeOrderError = false)
+        }
     }
 
     fun onSelectPaymentMethod(paymentMethodId: PaymentMethodId) {
@@ -161,6 +173,7 @@ class CheckoutViewModel @Inject constructor(
                 promoCode = appliedPromoCode,
                 promoDiscount = promoDiscount,
                 fulfillment = selectedFulfillment,
+                scheduleDelayMinutes = scheduleDelayMinutes,
             )
             result.fold(
                 onSuccess = { order ->

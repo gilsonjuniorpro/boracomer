@@ -7,20 +7,21 @@ import com.boracomer.core.checkout.domain.CheckoutRepository
 import com.boracomer.core.demo.DemoClock
 import com.boracomer.core.demo.DemoNetworkSimulator
 import com.boracomer.core.money.Money
+import com.boracomer.core.order.domain.MarkCollectedError
 import com.boracomer.core.order.domain.OrderFulfillment
 import com.boracomer.core.order.domain.OrderId
 import com.boracomer.core.order.domain.OrderLine
 import com.boracomer.core.order.domain.OrderRepository
+import com.boracomer.core.order.domain.OrderSchedulePresets
 import com.boracomer.core.order.domain.OrderStatus
 import com.boracomer.core.order.domain.OrderStatusTransitions
 import com.boracomer.core.order.domain.PlaceOrderError
 import com.boracomer.core.order.domain.PlacedOrder
 import com.boracomer.core.order.domain.RateOrderError
+import com.boracomer.core.order.domain.RedistributeCourierError
 import com.boracomer.core.order.domain.RefundError
 import com.boracomer.core.order.domain.RejectOrderError
 import com.boracomer.core.order.domain.ReorderError
-import com.boracomer.core.order.domain.MarkCollectedError
-import com.boracomer.core.order.domain.RedistributeCourierError
 import com.boracomer.core.order.domain.UpdateOrderEtaError
 import com.boracomer.core.order.domain.UpdateOrderStatusError
 import com.boracomer.core.payment.data.PaymentMethodSeed
@@ -52,10 +53,14 @@ class InMemoryOrderRepository @Inject constructor(
         promoCode: String,
         promoDiscount: Money,
         fulfillment: OrderFulfillment,
+        scheduleDelayMinutes: Int,
     ): Result<PlacedOrder> =
         networkSimulator.run {
             val paymentMethod = PaymentMethodSeed.findById(paymentMethodId)
                 ?: return@run Result.failure(PlaceOrderError.InvalidPaymentMethod)
+            if (scheduleDelayMinutes !in OrderSchedulePresets.delayMinutes) {
+                return@run Result.failure(PlaceOrderError.InvalidSchedule)
+            }
 
             val quoteResult = checkoutRepository.quote(fulfillment)
             val quote = quoteResult.getOrElse { error ->
@@ -69,6 +74,7 @@ class InMemoryOrderRepository @Inject constructor(
                     ).coerceAtLeast(0),
                 currencyCode = quote.total.currencyCode,
             )
+            val placedAt = clock.nowEpochMillis()
             val order = PlacedOrder(
                 id = OrderId("ord_${sequence.incrementAndGet()}"),
                 restaurantId = quote.restaurantId,
@@ -79,7 +85,7 @@ class InMemoryOrderRepository @Inject constructor(
                 total = orderTotal,
                 etaMinutesMin = quote.etaMinutesMin,
                 etaMinutesMax = quote.etaMinutesMax,
-                placedAtEpochMillis = clock.nowEpochMillis(),
+                placedAtEpochMillis = placedAt,
                 status = OrderStatus.PLACED,
                 lines = quote.lines.map { line ->
                     OrderLine(
@@ -96,6 +102,10 @@ class InMemoryOrderRepository @Inject constructor(
                 promoCode = promoCode.trim().uppercase(),
                 promoDiscount = promoDiscount,
                 fulfillment = fulfillment,
+                scheduledForEpochMillis = OrderSchedulePresets.scheduledForEpochMillis(
+                    nowEpochMillis = placedAt,
+                    delayMinutes = scheduleDelayMinutes,
+                ),
             )
             ordersState.update { current -> current + (order.id.value to order) }
             cartRepository.clear()

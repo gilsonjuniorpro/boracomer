@@ -88,6 +88,10 @@
     <string name="customer_checkout_fulfillment_supporting">Escolha entrega ou retirada no balcão.</string>
     <string name="customer_checkout_fulfillment_delivery">Entrega</string>
     <string name="customer_checkout_fulfillment_pickup">Retirada</string>
+    <string name="customer_checkout_schedule_title">Quando</string>
+    <string name="customer_checkout_schedule_supporting">Agende o pedido na demonstração ou peça o mais rápido possível.</string>
+    <string name="customer_checkout_schedule_asap">Agora</string>
+    <string name="customer_checkout_schedule_later">Em %1$d min</string>
     <string name="customer_checkout_eta">%1$s · %2$d–%3$d min</string>
     <string name="customer_checkout_subtotal">Subtotal</string>
     <string name="customer_checkout_delivery_fee">Taxa de entrega</string>

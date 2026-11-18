@@ -4,6 +4,7 @@ import com.boracomer.core.checkout.domain.CheckoutQuote
 import com.boracomer.core.money.Money
 import com.boracomer.core.order.domain.CourierTipPresets
 import com.boracomer.core.order.domain.OrderFulfillment
+import com.boracomer.core.order.domain.OrderSchedulePresets
 import com.boracomer.core.payment.domain.PaymentMethod
 import com.boracomer.core.payment.domain.PaymentMethodId
 
@@ -15,6 +16,7 @@ sealed interface CheckoutUiState {
         val paymentMethods: List<PaymentMethod>,
         val selectedPaymentMethodId: PaymentMethodId,
         val fulfillment: OrderFulfillment = OrderFulfillment.DELIVERY,
+        val scheduleDelayMinutes: Int = OrderSchedulePresets.ASAP_MINUTES,
         val deliveryInstructions: String = "",
         val selectedTip: Money = CourierTipPresets.none,
         val promoDraft: String = "",
