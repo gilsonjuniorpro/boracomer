@@ -2,6 +2,8 @@ package com.boracomer.feature.operations.orders
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.boracomer.core.address.domain.CoverageFees
+import com.boracomer.core.address.domain.CoverageFeesRepository
 import com.boracomer.core.demo.DemoNetworkSimulator
 import com.boracomer.core.order.domain.OrderId
 import com.boracomer.core.order.domain.OrderRepository
@@ -19,18 +21,21 @@ import javax.inject.Inject
 class OperationsOrdersViewModel @Inject constructor(
     private val orderRepository: OrderRepository,
     private val supportRepository: SupportRepository,
+    private val coverageFeesRepository: CoverageFeesRepository,
     private val networkSimulator: DemoNetworkSimulator,
 ) : ViewModel() {
 
     val uiState: StateFlow<OperationsOrdersUiState> = combine(
         orderRepository.observeOrders(),
         supportRepository.observeTickets(),
+        coverageFeesRepository.fees,
         networkSimulator.latencyMillisFlow,
         networkSimulator.forceFailureFlow,
-    ) { orders, tickets, latency, forceFailure ->
+    ) { orders, tickets, fees, latency, forceFailure ->
         OperationsOrdersUiState.Ready(
             orders = orders,
             supportTickets = tickets,
+            coverageFees = fees,
             latencyMillis = latency,
             forceFailure = forceFailure,
         )
@@ -55,6 +60,12 @@ class OperationsOrdersViewModel @Inject constructor(
     fun onRedistributeCourier(orderId: OrderId) {
         viewModelScope.launch {
             orderRepository.redistributeCourier(orderId)
+        }
+    }
+
+    fun onCoverageFeesSelected(fees: CoverageFees) {
+        viewModelScope.launch {
+            coverageFeesRepository.setFees(fees)
         }
     }
 

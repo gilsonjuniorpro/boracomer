@@ -272,6 +272,9 @@
     <string name="operations_orders_row_promo">Cupom: %1$s</string>
     <string name="operations_orders_row_rating">Avaliação: %1$d</string>
     <string name="operations_orders_row_reject_reason">Motivo da recusa: %1$s</string>
+    <string name="operations_fees_title">Taxas de cobertura</string>
+    <string name="operations_fees_supporting">Ajuste taxa de entrega e serviço usadas na cotação demo.</string>
+    <string name="operations_fees_preset">Entrega %1$s · Serviço %2$s</string>
     <string name="operations_network_title">Controles da rede demo</string>
     <string name="operations_network_supporting">Ajuste latência e falhas forçadas do backend mock.</string>
     <string name="operations_network_latency_value">%1$d ms</string>

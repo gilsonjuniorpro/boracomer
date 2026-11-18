@@ -24,6 +24,8 @@ object CheckoutQuoteCalculator {
         address: DeliveryAddress?,
         coverage: CoverageStatus?,
         fulfillment: OrderFulfillment = OrderFulfillment.DELIVERY,
+        deliveryFeeMinor: Long = DELIVERY_FEE_MINOR,
+        serviceFeeMinor: Long = SERVICE_FEE_MINOR,
     ): Result<CheckoutQuote> {
         if (cart.isEmpty || cart.restaurantId == null || cart.restaurantName.isNullOrBlank()) {
             return Result.failure(CheckoutQuoteError.EmptyCart)
@@ -38,9 +40,9 @@ object CheckoutQuoteCalculator {
         val deliveryFee = when {
             fulfillment == OrderFulfillment.PICKUP -> Money.brl(0)
             subtotal.amountMinor >= FREE_DELIVERY_THRESHOLD_MINOR -> Money.brl(0)
-            else -> Money.brl(DELIVERY_FEE_MINOR)
+            else -> Money.brl(deliveryFeeMinor)
         }
-        val serviceFee = Money.brl(SERVICE_FEE_MINOR)
+        val serviceFee = Money.brl(serviceFeeMinor)
         val total = Money.brl(subtotal.amountMinor + deliveryFee.amountMinor + serviceFee.amountMinor)
         val etaMin = if (fulfillment == OrderFulfillment.PICKUP) {
             PICKUP_ETA_MINUTES_MIN

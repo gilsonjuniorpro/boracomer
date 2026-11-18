@@ -7,7 +7,9 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import com.boracomer.core.address.data.AddressPreferencesDataSource
 import com.boracomer.core.address.data.AddressRepositoryImpl
+import com.boracomer.core.address.data.InMemoryCoverageFeesRepository
 import com.boracomer.core.address.domain.AddressRepository
+import com.boracomer.core.address.domain.CoverageFeesRepository
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -24,6 +26,10 @@ abstract class AddressBindingsModule {
     @Binds
     @Singleton
     abstract fun bindAddressRepository(impl: AddressRepositoryImpl): AddressRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindCoverageFeesRepository(impl: InMemoryCoverageFeesRepository): CoverageFeesRepository
 }
 
 @Module

@@ -1,6 +1,7 @@
 package com.boracomer.feature.operations.orders
 
 import com.boracomer.core.catalog.domain.RestaurantId
+import com.boracomer.core.address.data.InMemoryCoverageFeesRepository
 import com.boracomer.core.demo.DemoNetworkSimulator
 import com.boracomer.core.money.Money
 import com.boracomer.core.order.domain.OrderId
@@ -49,6 +50,7 @@ class OperationsNetworkControlsViewModelTest {
         val viewModel = OperationsOrdersViewModel(
             FakeOrders(MutableStateFlow(emptyList())),
             FakeSupport(),
+            InMemoryCoverageFeesRepository(),
             simulator,
         )
         advanceUntilIdle()
