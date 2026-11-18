@@ -36,6 +36,10 @@
     <string name="customer_restaurants_filter_eta_value">Até %1$d min</string>
     <string name="customer_restaurants_filter_all">Todas</string>
     <string name="customer_restaurants_clear_filters">Limpar filtros</string>
+    <string name="customer_restaurants_favorites_only">Só favoritos</string>
+    <string name="customer_restaurants_favorite">Favoritar</string>
+    <string name="customer_restaurants_unfavorite">Remover dos favoritos</string>
+    <string name="customer_restaurants_favorites_empty">Nenhum favorito corresponde aos filtros atuais.</string>
     <string name="customer_restaurants_no_matches">Nenhum restaurante corresponde à busca ou aos filtros.</string>
     <string name="action_back">Voltar</string>
     <string name="customer_menu_loading">Carregando cardápio</string>

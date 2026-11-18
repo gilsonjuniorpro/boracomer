@@ -1,6 +1,7 @@
 package com.boracomer.feature.customer.restaurants
 
 import com.boracomer.core.catalog.domain.RestaurantDiscoveryFilter
+import com.boracomer.core.catalog.domain.RestaurantId
 import com.boracomer.core.catalog.domain.RestaurantSummary
 
 enum class RestaurantListErrorReason {
@@ -18,7 +19,16 @@ sealed interface RestaurantListUiState {
         val filter: RestaurantDiscoveryFilter = RestaurantDiscoveryFilter(),
         val availableCuisines: List<String> = emptyList(),
         val isFiltering: Boolean = false,
-    ) : RestaurantListUiState
+        val favoriteIds: Set<RestaurantId> = emptySet(),
+        val favoritesOnly: Boolean = false,
+    ) : RestaurantListUiState {
+        val visibleRestaurants: List<RestaurantSummary>
+            get() = if (favoritesOnly) {
+                restaurants.filter { it.id in favoriteIds }
+            } else {
+                restaurants
+            }
+    }
 
     data class Error(
         val reason: RestaurantListErrorReason,

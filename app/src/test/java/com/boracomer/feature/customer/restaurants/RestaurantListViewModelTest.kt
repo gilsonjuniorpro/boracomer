@@ -5,6 +5,7 @@ import com.boracomer.core.catalog.domain.FulfillmentMode
 import com.boracomer.core.catalog.domain.RestaurantAvailability
 import com.boracomer.core.catalog.domain.RestaurantId
 import com.boracomer.core.catalog.domain.RestaurantSummary
+import com.boracomer.core.catalog.data.InMemoryFavoriteRestaurantsRepository
 import com.boracomer.core.catalog.fakes.FakeCatalogRepository
 import com.boracomer.core.money.Money
 import com.google.common.truth.Truth.assertThat
@@ -38,7 +39,7 @@ class RestaurantListViewModelTest {
     fun init_emitsSuccessWhenCatalogHasRestaurants() = runTest(dispatcher) {
         val restaurant = sampleRestaurant()
         val repository = FakeCatalogRepository(Result.success(listOf(restaurant)))
-        val viewModel = RestaurantListViewModel(repository)
+        val viewModel = RestaurantListViewModel(repository, InMemoryFavoriteRestaurantsRepository())
 
         advanceUntilIdle()
 
@@ -49,7 +50,7 @@ class RestaurantListViewModelTest {
 
     @Test
     fun init_emitsEmptyWhenCatalogHasNoRestaurants() = runTest(dispatcher) {
-        val viewModel = RestaurantListViewModel(FakeCatalogRepository(Result.success(emptyList())))
+        val viewModel = RestaurantListViewModel(FakeCatalogRepository(Result.success(emptyList())), InMemoryFavoriteRestaurantsRepository())
 
         advanceUntilIdle()
 
@@ -60,6 +61,7 @@ class RestaurantListViewModelTest {
     fun init_emitsUnavailableError() = runTest(dispatcher) {
         val viewModel = RestaurantListViewModel(
             FakeCatalogRepository(Result.failure(CatalogError.Unavailable)),
+            InMemoryFavoriteRestaurantsRepository(),
         )
 
         advanceUntilIdle()
@@ -72,7 +74,7 @@ class RestaurantListViewModelTest {
     @Test
     fun refresh_retriesCatalogLoad() = runTest(dispatcher) {
         val repository = FakeCatalogRepository(Result.failure(CatalogError.Unavailable))
-        val viewModel = RestaurantListViewModel(repository)
+        val viewModel = RestaurantListViewModel(repository, InMemoryFavoriteRestaurantsRepository())
         advanceUntilIdle()
 
         repository.result = Result.success(listOf(sampleRestaurant()))
