@@ -107,5 +107,7 @@ class RestaurantOrdersRejectViewModelTest {
             orders.value = listOf(updated)
             return Result.success(updated)
         }
+
+        override suspend fun rateOrder(orderId: OrderId, rating: Int) = error("unused")
     }
 }

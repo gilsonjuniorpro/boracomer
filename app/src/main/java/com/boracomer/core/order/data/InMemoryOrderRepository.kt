@@ -14,6 +14,7 @@ import com.boracomer.core.order.domain.OrderStatus
 import com.boracomer.core.order.domain.OrderStatusTransitions
 import com.boracomer.core.order.domain.PlaceOrderError
 import com.boracomer.core.order.domain.PlacedOrder
+import com.boracomer.core.order.domain.RateOrderError
 import com.boracomer.core.order.domain.RefundError
 import com.boracomer.core.order.domain.RejectOrderError
 import com.boracomer.core.order.domain.ReorderError
@@ -199,6 +200,24 @@ class InMemoryOrderRepository @Inject constructor(
                 deliveryPin = null,
                 rejectionReason = trimmed,
             )
+            ordersState.update { it + (orderId.value to updated) }
+            Result.success(updated)
+        }
+
+    override suspend fun rateOrder(orderId: OrderId, rating: Int): Result<PlacedOrder> =
+        networkSimulator.run {
+            if (rating !in 1..5) {
+                return@run Result.failure(RateOrderError.InvalidRating)
+            }
+            val current = ordersState.value[orderId.value]
+                ?: return@run Result.failure(RateOrderError.NotFound)
+            if (current.status != OrderStatus.DELIVERED) {
+                return@run Result.failure(RateOrderError.NotDelivered)
+            }
+            if (current.rating != null) {
+                return@run Result.failure(RateOrderError.AlreadyRated)
+            }
+            val updated = current.copy(rating = rating)
             ordersState.update { it + (orderId.value to updated) }
             Result.success(updated)
         }

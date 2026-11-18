@@ -54,6 +54,7 @@ data class PlacedOrder(
     val rejectionReason: String? = null,
     val deliveryInstructions: String = "",
     val tip: Money = Money.brl(0),
+    val rating: Int? = null,
 ) {
     init {
         require(restaurantName.isNotBlank())
@@ -62,6 +63,7 @@ data class PlacedOrder(
         require(etaMinutesMin > 0)
         require(etaMinutesMax >= etaMinutesMin)
         require(placedAtEpochMillis > 0)
+        rating?.let { require(it in 1..5) }
     }
 }
 
@@ -164,4 +166,22 @@ object RestaurantRejectReasons {
     const val INVALID_ORDER = "Pedido inválido"
 
     val presets: List<String> = listOf(OUT_OF_STOCK, CLOSING_SOON, INVALID_ORDER)
+}
+
+sealed class RateOrderError : Exception() {
+    data object NotFound : RateOrderError() {
+        private fun readResolve(): Any = NotFound
+    }
+
+    data object NotDelivered : RateOrderError() {
+        private fun readResolve(): Any = NotDelivered
+    }
+
+    data object AlreadyRated : RateOrderError() {
+        private fun readResolve(): Any = AlreadyRated
+    }
+
+    data object InvalidRating : RateOrderError() {
+        private fun readResolve(): Any = InvalidRating
+    }
 }

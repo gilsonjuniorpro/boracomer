@@ -12,12 +12,13 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class OrderTrackingViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    orderRepository: OrderRepository,
+    private val orderRepository: OrderRepository,
 ) : ViewModel() {
 
     private val orderId = OrderId(
@@ -52,4 +53,10 @@ class OrderTrackingViewModel @Inject constructor(
             started = SharingStarted.Eagerly,
             initialValue = OrderTrackingUiState.Loading,
         )
+
+    fun onRateOrder(rating: Int) {
+        viewModelScope.launch {
+            orderRepository.rateOrder(orderId, rating)
+        }
+    }
 }
