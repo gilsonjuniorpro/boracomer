@@ -19,7 +19,8 @@ import org.junit.Test
 
 class InMemoryOrderObserveOrdersTest {
 
-    private val clock = DemoClock { 1_700_000_000_700L }
+    private val now = java.util.concurrent.atomic.AtomicLong(1_700_000_000_700L)
+    private val clock = DemoClock { now.getAndIncrement() }
     private val network = DemoNetworkSimulator().apply { latencyMillis = 0 }
 
     @Test

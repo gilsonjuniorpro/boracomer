@@ -2,18 +2,21 @@ package com.boracomer.feature.restaurant.orders
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.boracomer.core.order.domain.OrderId
 import com.boracomer.core.order.domain.OrderRepository
 import com.boracomer.core.order.domain.OrderStatus
+import com.boracomer.core.order.domain.OrderStatusTransitions
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class RestaurantOrdersViewModel @Inject constructor(
-    orderRepository: OrderRepository,
+    private val orderRepository: OrderRepository,
 ) : ViewModel() {
 
     val uiState: StateFlow<RestaurantOrdersUiState> = orderRepository.observeOrders()
@@ -32,4 +35,12 @@ class RestaurantOrdersViewModel @Inject constructor(
             started = SharingStarted.Eagerly,
             initialValue = RestaurantOrdersUiState.Loading,
         )
+
+    fun onAdvanceOrder(orderId: OrderId) {
+        viewModelScope.launch {
+            val order = orderRepository.getOrder(orderId).getOrNull() ?: return@launch
+            val next = OrderStatusTransitions.nextRestaurantStatus(order.status) ?: return@launch
+            orderRepository.updateStatus(orderId, next)
+        }
+    }
 }

@@ -63,3 +63,33 @@ object OrderStatusTimeline {
 
     fun indexOf(status: OrderStatus): Int = customerVisibleSteps.indexOf(status)
 }
+
+object OrderStatusTransitions {
+    private val allowed: Map<OrderStatus, Set<OrderStatus>> = mapOf(
+        OrderStatus.PLACED to setOf(OrderStatus.ACCEPTED, OrderStatus.CANCELLED),
+        OrderStatus.ACCEPTED to setOf(OrderStatus.PREPARING, OrderStatus.CANCELLED),
+        OrderStatus.PREPARING to setOf(OrderStatus.READY_FOR_PICKUP, OrderStatus.CANCELLED),
+        OrderStatus.READY_FOR_PICKUP to setOf(OrderStatus.OUT_FOR_DELIVERY, OrderStatus.CANCELLED),
+        OrderStatus.OUT_FOR_DELIVERY to setOf(OrderStatus.DELIVERED, OrderStatus.CANCELLED),
+    )
+
+    fun canTransition(from: OrderStatus, to: OrderStatus): Boolean =
+        allowed[from]?.contains(to) == true
+
+    fun nextRestaurantStatus(current: OrderStatus): OrderStatus? = when (current) {
+        OrderStatus.PLACED -> OrderStatus.ACCEPTED
+        OrderStatus.ACCEPTED -> OrderStatus.PREPARING
+        OrderStatus.PREPARING -> OrderStatus.READY_FOR_PICKUP
+        else -> null
+    }
+}
+
+sealed class UpdateOrderStatusError : Exception() {
+    data object NotFound : UpdateOrderStatusError() {
+        private fun readResolve(): Any = NotFound
+    }
+
+    data object InvalidTransition : UpdateOrderStatusError() {
+        private fun readResolve(): Any = InvalidTransition
+    }
+}
