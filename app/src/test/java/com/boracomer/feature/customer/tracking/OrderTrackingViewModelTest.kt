@@ -1,0 +1,87 @@
+package com.boracomer.feature.customer.tracking
+
+import androidx.lifecycle.SavedStateHandle
+import com.boracomer.core.catalog.domain.RestaurantId
+import com.boracomer.core.money.Money
+import com.boracomer.core.order.domain.OrderId
+import com.boracomer.core.order.domain.OrderRepository
+import com.boracomer.core.order.domain.OrderStatus
+import com.boracomer.core.order.domain.OrderStatusTimeline
+import com.boracomer.core.order.domain.PlacedOrder
+import com.boracomer.core.payment.domain.PaymentMethodId
+import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class OrderTrackingViewModelTest {
+
+    private val dispatcher = StandardTestDispatcher()
+
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(dispatcher)
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun observeOrder_mapsReadyTimeline() = runTest(dispatcher) {
+        val order = sampleOrder(OrderStatus.PREPARING)
+        val viewModel = OrderTrackingViewModel(
+            SavedStateHandle(mapOf("orderId" to order.id.value)),
+            FakeOrderRepository(MutableStateFlow(order)),
+        )
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value as OrderTrackingUiState.Ready
+        assertThat(state.steps).isEqualTo(OrderStatusTimeline.customerVisibleSteps)
+        assertThat(state.currentStepIndex).isEqualTo(2)
+    }
+
+    @Test
+    fun observeOrder_missing_mapsNotFound() = runTest(dispatcher) {
+        val viewModel = OrderTrackingViewModel(
+            SavedStateHandle(mapOf("orderId" to "ord_missing")),
+            FakeOrderRepository(MutableStateFlow(null)),
+        )
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value).isEqualTo(OrderTrackingUiState.NotFound)
+    }
+
+    private fun sampleOrder(status: OrderStatus) = PlacedOrder(
+        id = OrderId("ord_1"),
+        restaurantId = RestaurantId("rst_demo"),
+        restaurantName = "Demo Bistro",
+        addressShortLine = "Rua Direita, 100 — Centro",
+        paymentMethodId = PaymentMethodId("pay_pix_demo"),
+        paymentMethodTitle = "PIX",
+        total = Money.brl(2_998),
+        etaMinutesMin = 25,
+        etaMinutesMax = 45,
+        placedAtEpochMillis = 1_700_000_000_600L,
+        status = status,
+    )
+
+    private class FakeOrderRepository(
+        private val orderFlow: MutableStateFlow<PlacedOrder?>,
+    ) : OrderRepository {
+        override suspend fun placeOrder(paymentMethodId: PaymentMethodId) = error("unused")
+        override suspend fun getOrder(orderId: OrderId) = error("unused")
+        override fun observeOrder(orderId: OrderId): Flow<PlacedOrder?> = orderFlow
+    }
+}
