@@ -83,6 +83,10 @@
     <string name="customer_checkout_delivery_free">Grátis</string>
     <string name="customer_checkout_service_fee">Taxa de serviço</string>
     <string name="customer_checkout_total">Total</string>
+    <string name="customer_checkout_instructions_title">Instruções de entrega</string>
+    <string name="customer_checkout_instructions_supporting">Opcional. O entregador vê este texto no pedido.</string>
+    <string name="customer_checkout_instructions_label">Instruções</string>
+    <string name="customer_checkout_instructions_hint">Ex.: interfone 12, deixar na portaria</string>
     <string name="customer_checkout_payment_title">Forma de pagamento</string>
     <string name="customer_checkout_payment_supporting">Escolha como pagar neste pedido de demonstração.</string>
     <string name="customer_checkout_payment_selected">Selecionado: %1$s</string>

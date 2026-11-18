@@ -25,6 +25,7 @@ class CheckoutViewModel @Inject constructor(
 
     private val paymentMethods = PaymentMethodSeed.methods
     private var selectedPaymentMethodId: PaymentMethodId = PaymentMethodSeed.defaultSelection().id
+    private var deliveryInstructions: String = ""
 
     private val _uiState = MutableStateFlow<CheckoutUiState>(CheckoutUiState.Loading)
     val uiState: StateFlow<CheckoutUiState> = _uiState.asStateFlow()
@@ -46,6 +47,7 @@ class CheckoutViewModel @Inject constructor(
                         quote = quote,
                         paymentMethods = paymentMethods,
                         selectedPaymentMethodId = selectedPaymentMethodId,
+                        deliveryInstructions = deliveryInstructions,
                     )
                 },
                 onFailure = { error ->
@@ -75,13 +77,24 @@ class CheckoutViewModel @Inject constructor(
         }
     }
 
+    fun onDeliveryInstructionsChange(value: String) {
+        deliveryInstructions = value
+        val current = _uiState.value
+        if (current is CheckoutUiState.Ready && !current.isPlacingOrder) {
+            _uiState.value = current.copy(deliveryInstructions = value)
+        }
+    }
+
     fun onPlaceOrder() {
         val current = _uiState.value
         if (current !is CheckoutUiState.Ready || current.isPlacingOrder) return
 
         viewModelScope.launch {
             _uiState.value = current.copy(isPlacingOrder = true, placeOrderError = false)
-            val result = orderRepository.placeOrder(selectedPaymentMethodId)
+            val result = orderRepository.placeOrder(
+                paymentMethodId = selectedPaymentMethodId,
+                deliveryInstructions = deliveryInstructions,
+            )
             result.fold(
                 onSuccess = { order ->
                     _orderPlaced.emit(order.id.value)

@@ -98,7 +98,7 @@ class CourierOffersViewModelTest {
     private class FakeOrders(
         private val orders: List<PlacedOrder>,
     ) : OrderRepository {
-        override suspend fun placeOrder(paymentMethodId: PaymentMethodId) = error("unused")
+        override suspend fun placeOrder(paymentMethodId: PaymentMethodId, deliveryInstructions: String) = error("unused")
         override suspend fun getOrder(orderId: OrderId) = error("unused")
         override fun observeOrder(orderId: OrderId): Flow<PlacedOrder?> =
             flowOf(orders.firstOrNull { it.id == orderId })

@@ -5,7 +5,10 @@ import com.boracomer.core.payment.domain.PaymentMethodId
 import kotlinx.coroutines.flow.Flow
 
 interface OrderRepository {
-    suspend fun placeOrder(paymentMethodId: PaymentMethodId): Result<PlacedOrder>
+    suspend fun placeOrder(
+        paymentMethodId: PaymentMethodId,
+        deliveryInstructions: String = "",
+    ): Result<PlacedOrder>
 
     suspend fun getOrder(orderId: OrderId): Result<PlacedOrder>
 
