@@ -7,6 +7,7 @@ import com.boracomer.core.order.domain.OrderId
 import com.boracomer.core.order.domain.OrderRepository
 import com.boracomer.core.order.domain.OrderStatus
 import com.boracomer.core.order.domain.PlacedOrder
+import com.boracomer.core.order.domain.OrderFulfillment
 import com.boracomer.core.payment.domain.PaymentMethodId
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.Dispatchers
@@ -98,7 +99,7 @@ class CourierOffersViewModelTest {
     private class FakeOrders(
         private val orders: List<PlacedOrder>,
     ) : OrderRepository {
-        override suspend fun placeOrder(paymentMethodId: PaymentMethodId, deliveryInstructions: String, tip: Money, promoCode: String, promoDiscount: Money) = error("unused")
+        override suspend fun placeOrder(paymentMethodId: PaymentMethodId, deliveryInstructions: String, tip: Money, promoCode: String, promoDiscount: Money, fulfillment: OrderFulfillment) = error("unused")
         override suspend fun getOrder(orderId: OrderId) = error("unused")
         override fun observeOrder(orderId: OrderId): Flow<PlacedOrder?> =
             flowOf(orders.firstOrNull { it.id == orderId })

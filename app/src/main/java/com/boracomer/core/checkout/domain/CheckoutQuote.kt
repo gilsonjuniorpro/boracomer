@@ -4,6 +4,7 @@ import com.boracomer.core.address.domain.DeliveryAddress
 import com.boracomer.core.cart.domain.CartLine
 import com.boracomer.core.catalog.domain.RestaurantId
 import com.boracomer.core.money.Money
+import com.boracomer.core.order.domain.OrderFulfillment
 
 data class CheckoutQuote(
     val restaurantId: RestaurantId,
@@ -17,6 +18,7 @@ data class CheckoutQuote(
     val deliveryFee: Money,
     val serviceFee: Money,
     val total: Money,
+    val fulfillment: OrderFulfillment = OrderFulfillment.DELIVERY,
 ) {
     init {
         require(restaurantName.isNotBlank())

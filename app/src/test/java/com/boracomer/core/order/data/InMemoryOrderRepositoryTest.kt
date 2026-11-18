@@ -14,6 +14,7 @@ import com.boracomer.core.demo.DemoNetworkSimulator
 import com.boracomer.core.money.Money
 import com.boracomer.core.order.domain.OrderId
 import com.boracomer.core.order.domain.PlaceOrderError
+import com.boracomer.core.order.domain.OrderFulfillment
 import com.boracomer.core.payment.data.PaymentMethodSeed
 import com.boracomer.core.payment.domain.PaymentMethodId
 import com.google.common.truth.Truth.assertThat
@@ -121,6 +122,6 @@ class InMemoryOrderRepositoryTest {
     private class FakeCheckoutRepository(
         private val quoteResult: Result<CheckoutQuote>,
     ) : CheckoutRepository {
-        override suspend fun quote(): Result<CheckoutQuote> = quoteResult
+        override suspend fun quote(fulfillment: OrderFulfillment): Result<CheckoutQuote> = quoteResult
     }
 }

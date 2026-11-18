@@ -36,6 +36,7 @@ import com.boracomer.core.checkout.domain.CheckoutQuote
 import com.boracomer.core.money.Money
 import com.boracomer.core.money.formatBrl
 import com.boracomer.core.order.domain.CourierTipPresets
+import com.boracomer.core.order.domain.OrderFulfillment
 import com.boracomer.core.payment.domain.PaymentMethod
 import com.boracomer.core.payment.domain.PaymentMethodId
 
@@ -56,6 +57,7 @@ fun CheckoutRoute(
         uiState = uiState,
         onBack = onBack,
         onRetry = viewModel::refresh,
+        onSelectFulfillment = viewModel::onSelectFulfillment,
         onSelectPaymentMethod = viewModel::onSelectPaymentMethod,
         onDeliveryInstructionsChange = viewModel::onDeliveryInstructionsChange,
         onSelectTip = viewModel::onSelectTip,
@@ -71,6 +73,7 @@ fun CheckoutScreen(
     uiState: CheckoutUiState,
     onBack: () -> Unit,
     onRetry: () -> Unit,
+    onSelectFulfillment: (OrderFulfillment) -> Unit,
     onSelectPaymentMethod: (PaymentMethodId) -> Unit,
     onDeliveryInstructionsChange: (String) -> Unit,
     onSelectTip: (Money) -> Unit,
@@ -104,8 +107,9 @@ fun CheckoutScreen(
                     quote = uiState.quote,
                     paymentMethods = uiState.paymentMethods,
                     selectedPaymentMethodId = uiState.selectedPaymentMethodId,
+                    fulfillment = uiState.fulfillment,
                     deliveryInstructions = uiState.deliveryInstructions,
-                    selectedTip = uiState.selectedTip,
+                    selectedTip = uiState.effectiveTip,
                     promoDraft = uiState.promoDraft,
                     appliedPromoCode = uiState.appliedPromoCode,
                     promoDiscount = uiState.promoDiscount,
@@ -113,6 +117,7 @@ fun CheckoutScreen(
                     payableTotal = uiState.payableTotal,
                     isPlacingOrder = uiState.isPlacingOrder,
                     placeOrderError = uiState.placeOrderError,
+                    onSelectFulfillment = onSelectFulfillment,
                     onSelectPaymentMethod = onSelectPaymentMethod,
                     onDeliveryInstructionsChange = onDeliveryInstructionsChange,
                     onSelectTip = onSelectTip,
@@ -154,6 +159,7 @@ private fun ColumnScope.CheckoutQuoteContent(
     quote: CheckoutQuote,
     paymentMethods: List<PaymentMethod>,
     selectedPaymentMethodId: PaymentMethodId,
+    fulfillment: OrderFulfillment,
     deliveryInstructions: String,
     selectedTip: Money,
     promoDraft: String,
@@ -163,6 +169,7 @@ private fun ColumnScope.CheckoutQuoteContent(
     payableTotal: Money,
     isPlacingOrder: Boolean,
     placeOrderError: Boolean,
+    onSelectFulfillment: (OrderFulfillment) -> Unit,
     onSelectPaymentMethod: (PaymentMethodId) -> Unit,
     onDeliveryInstructionsChange: (String) -> Unit,
     onSelectTip: (Money) -> Unit,
@@ -175,7 +182,14 @@ private fun ColumnScope.CheckoutQuoteContent(
         style = MaterialTheme.typography.titleMedium,
     )
     Text(
-        text = stringResource(R.string.customer_checkout_address, quote.address.shortLine),
+        text = stringResource(
+            if (fulfillment == OrderFulfillment.PICKUP) {
+                R.string.customer_checkout_address_pickup
+            } else {
+                R.string.customer_checkout_address
+            },
+            quote.address.shortLine,
+        ),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -194,6 +208,33 @@ private fun ColumnScope.CheckoutQuoteContent(
         modifier = Modifier.weight(1f),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        item {
+            Text(
+                text = stringResource(R.string.customer_checkout_fulfillment_title),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                text = stringResource(R.string.customer_checkout_fulfillment_supporting),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(
+                    selected = fulfillment == OrderFulfillment.DELIVERY,
+                    onClick = { onSelectFulfillment(OrderFulfillment.DELIVERY) },
+                    enabled = !isPlacingOrder,
+                    label = { Text(text = stringResource(R.string.customer_checkout_fulfillment_delivery)) },
+                )
+                FilterChip(
+                    selected = fulfillment == OrderFulfillment.PICKUP,
+                    onClick = { onSelectFulfillment(OrderFulfillment.PICKUP) },
+                    enabled = !isPlacingOrder,
+                    label = { Text(text = stringResource(R.string.customer_checkout_fulfillment_pickup)) },
+                )
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+        }
         items(quote.lines, key = { it.id.value }) { line ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -217,26 +258,30 @@ private fun ColumnScope.CheckoutQuoteContent(
                 label = stringResource(R.string.customer_checkout_subtotal),
                 value = quote.subtotal.formatBrl(),
             )
-            QuoteMoneyRow(
-                label = stringResource(R.string.customer_checkout_delivery_fee),
-                value = if (quote.deliveryFee.amountMinor == 0L) {
-                    stringResource(R.string.customer_checkout_delivery_free)
-                } else {
-                    quote.deliveryFee.formatBrl()
-                },
-            )
+            if (fulfillment == OrderFulfillment.DELIVERY) {
+                QuoteMoneyRow(
+                    label = stringResource(R.string.customer_checkout_delivery_fee),
+                    value = if (quote.deliveryFee.amountMinor == 0L) {
+                        stringResource(R.string.customer_checkout_delivery_free)
+                    } else {
+                        quote.deliveryFee.formatBrl()
+                    },
+                )
+            }
             QuoteMoneyRow(
                 label = stringResource(R.string.customer_checkout_service_fee),
                 value = quote.serviceFee.formatBrl(),
             )
-            QuoteMoneyRow(
-                label = stringResource(R.string.customer_checkout_tip),
-                value = if (selectedTip.amountMinor == 0L) {
-                    stringResource(R.string.customer_checkout_tip_none)
-                } else {
-                    selectedTip.formatBrl()
-                },
-            )
+            if (fulfillment == OrderFulfillment.DELIVERY) {
+                QuoteMoneyRow(
+                    label = stringResource(R.string.customer_checkout_tip),
+                    value = if (selectedTip.amountMinor == 0L) {
+                        stringResource(R.string.customer_checkout_tip_none)
+                    } else {
+                        selectedTip.formatBrl()
+                    },
+                )
+            }
             if (promoDiscount.amountMinor > 0L) {
                 QuoteMoneyRow(
                     label = stringResource(R.string.customer_checkout_promo_discount, appliedPromoCode),
@@ -284,36 +329,38 @@ private fun ColumnScope.CheckoutQuoteContent(
             ) {
                 Text(text = stringResource(R.string.customer_checkout_promo_apply))
             }
-            Spacer(modifier = Modifier.height(12.dp))
-            Text(
-                text = stringResource(R.string.customer_checkout_tip_title),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Text(
-                text = stringResource(R.string.customer_checkout_tip_supporting),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                CourierTipPresets.all.forEach { tip ->
-                    FilterChip(
-                        selected = selectedTip == tip,
-                        onClick = { onSelectTip(tip) },
-                        enabled = !isPlacingOrder,
-                        label = {
-                            Text(
-                                text = if (tip.amountMinor == 0L) {
-                                    stringResource(R.string.customer_checkout_tip_none)
-                                } else {
-                                    tip.formatBrl()
-                                },
-                            )
-                        },
-                    )
+            if (fulfillment == OrderFulfillment.DELIVERY) {
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    text = stringResource(R.string.customer_checkout_tip_title),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    text = stringResource(R.string.customer_checkout_tip_supporting),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    CourierTipPresets.all.forEach { tip ->
+                        FilterChip(
+                            selected = selectedTip == tip,
+                            onClick = { onSelectTip(tip) },
+                            enabled = !isPlacingOrder,
+                            label = {
+                                Text(
+                                    text = if (tip.amountMinor == 0L) {
+                                        stringResource(R.string.customer_checkout_tip_none)
+                                    } else {
+                                        tip.formatBrl()
+                                    },
+                                )
+                            },
+                        )
+                    }
                 }
             }
             Spacer(modifier = Modifier.height(16.dp))

@@ -8,6 +8,7 @@ import com.boracomer.core.order.domain.OrderRepository
 import com.boracomer.core.order.domain.OrderStatus
 import com.boracomer.core.order.domain.PlacedOrder
 import com.boracomer.core.order.domain.RestaurantRejectReasons
+import com.boracomer.core.order.domain.OrderFulfillment
 import com.boracomer.core.payment.domain.PaymentMethodId
 import com.boracomer.core.restaurant.data.InMemoryRestaurantStoreRepository
 import com.google.common.truth.Truth.assertThat
@@ -87,7 +88,7 @@ class RestaurantOrdersRejectViewModelTest {
         val orders: MutableStateFlow<List<PlacedOrder>>,
     ) : OrderRepository {
         var lastRejectedReason: String? = null
-        override suspend fun placeOrder(paymentMethodId: PaymentMethodId, deliveryInstructions: String, tip: Money, promoCode: String, promoDiscount: Money) = error("unused")
+        override suspend fun placeOrder(paymentMethodId: PaymentMethodId, deliveryInstructions: String, tip: Money, promoCode: String, promoDiscount: Money, fulfillment: OrderFulfillment) = error("unused")
         override suspend fun getOrder(orderId: OrderId): Result<PlacedOrder> =
             Result.success(orders.value.first { it.id == orderId })
         override fun observeOrder(orderId: OrderId): Flow<PlacedOrder?> =

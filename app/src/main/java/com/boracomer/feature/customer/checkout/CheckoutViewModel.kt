@@ -7,6 +7,7 @@ import com.boracomer.core.checkout.domain.CheckoutRepository
 import com.boracomer.core.checkout.domain.DemoPromoCodes
 import com.boracomer.core.money.Money
 import com.boracomer.core.order.domain.CourierTipPresets
+import com.boracomer.core.order.domain.OrderFulfillment
 import com.boracomer.core.order.domain.OrderRepository
 import com.boracomer.core.payment.data.PaymentMethodSeed
 import com.boracomer.core.payment.domain.PaymentMethodId
@@ -28,6 +29,7 @@ class CheckoutViewModel @Inject constructor(
 
     private val paymentMethods = PaymentMethodSeed.methods
     private var selectedPaymentMethodId: PaymentMethodId = PaymentMethodSeed.defaultSelection().id
+    private var selectedFulfillment: OrderFulfillment = OrderFulfillment.DELIVERY
     private var deliveryInstructions: String = ""
     private var selectedTip: Money = CourierTipPresets.none
     private var promoDraft: String = ""
@@ -47,13 +49,14 @@ class CheckoutViewModel @Inject constructor(
     fun refresh() {
         viewModelScope.launch {
             _uiState.value = CheckoutUiState.Loading
-            val result = checkoutRepository.quote()
+            val result = checkoutRepository.quote(selectedFulfillment)
             _uiState.value = result.fold(
                 onSuccess = { quote ->
                     CheckoutUiState.Ready(
                         quote = quote,
                         paymentMethods = paymentMethods,
                         selectedPaymentMethodId = selectedPaymentMethodId,
+                        fulfillment = selectedFulfillment,
                         deliveryInstructions = deliveryInstructions,
                         selectedTip = selectedTip,
                         promoDraft = promoDraft,
@@ -74,6 +77,15 @@ class CheckoutViewModel @Inject constructor(
                 },
             )
         }
+    }
+
+    fun onSelectFulfillment(fulfillment: OrderFulfillment) {
+        if (selectedFulfillment == fulfillment) return
+        selectedFulfillment = fulfillment
+        if (fulfillment == OrderFulfillment.PICKUP) {
+            selectedTip = CourierTipPresets.none
+        }
+        refresh()
     }
 
     fun onSelectPaymentMethod(paymentMethodId: PaymentMethodId) {
@@ -148,6 +160,7 @@ class CheckoutViewModel @Inject constructor(
                 tip = selectedTip,
                 promoCode = appliedPromoCode,
                 promoDiscount = promoDiscount,
+                fulfillment = selectedFulfillment,
             )
             result.fold(
                 onSuccess = { order ->

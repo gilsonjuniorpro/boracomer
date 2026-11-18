@@ -3,6 +3,7 @@ package com.boracomer.feature.customer.checkout
 import com.boracomer.core.checkout.domain.CheckoutQuote
 import com.boracomer.core.money.Money
 import com.boracomer.core.order.domain.CourierTipPresets
+import com.boracomer.core.order.domain.OrderFulfillment
 import com.boracomer.core.payment.domain.PaymentMethod
 import com.boracomer.core.payment.domain.PaymentMethodId
 
@@ -13,6 +14,7 @@ sealed interface CheckoutUiState {
         val quote: CheckoutQuote,
         val paymentMethods: List<PaymentMethod>,
         val selectedPaymentMethodId: PaymentMethodId,
+        val fulfillment: OrderFulfillment = OrderFulfillment.DELIVERY,
         val deliveryInstructions: String = "",
         val selectedTip: Money = CourierTipPresets.none,
         val promoDraft: String = "",
@@ -25,10 +27,13 @@ sealed interface CheckoutUiState {
         val selectedPaymentMethod: PaymentMethod
             get() = paymentMethods.first { it.id == selectedPaymentMethodId }
 
+        val effectiveTip: Money
+            get() = if (fulfillment == OrderFulfillment.PICKUP) Money.brl(0) else selectedTip
+
         val payableTotal: Money
             get() = Money(
                 amountMinor = (
-                    quote.total.amountMinor + selectedTip.amountMinor - promoDiscount.amountMinor
+                    quote.total.amountMinor + effectiveTip.amountMinor - promoDiscount.amountMinor
                     ).coerceAtLeast(0),
                 currencyCode = quote.total.currencyCode,
             )

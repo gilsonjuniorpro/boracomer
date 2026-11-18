@@ -13,6 +13,7 @@ import com.boracomer.core.order.domain.OrderRepository
 import com.boracomer.core.order.domain.OrderStatus
 import com.boracomer.core.order.domain.PlaceOrderError
 import com.boracomer.core.order.domain.PlacedOrder
+import com.boracomer.core.order.domain.OrderFulfillment
 import com.boracomer.core.payment.data.PaymentMethodSeed
 import com.boracomer.core.payment.domain.PaymentMethodId
 import com.google.common.truth.Truth.assertThat
@@ -116,7 +117,7 @@ class CheckoutViewModelPlaceOrderTest {
     private class FakeCheckoutRepository(
         private val quote: CheckoutQuote,
     ) : CheckoutRepository {
-        override suspend fun quote(): Result<CheckoutQuote> = Result.success(quote)
+        override suspend fun quote(fulfillment: OrderFulfillment): Result<CheckoutQuote> = Result.success(quote)
     }
 
     private class RecordingOrderRepository(
@@ -124,7 +125,7 @@ class CheckoutViewModelPlaceOrderTest {
     ) : OrderRepository {
         var lastPaymentMethodId: PaymentMethodId? = null
 
-        override suspend fun placeOrder(paymentMethodId: PaymentMethodId, deliveryInstructions: String, tip: Money, promoCode: String, promoDiscount: Money): Result<PlacedOrder> {
+        override suspend fun placeOrder(paymentMethodId: PaymentMethodId, deliveryInstructions: String, tip: Money, promoCode: String, promoDiscount: Money, fulfillment: OrderFulfillment): Result<PlacedOrder> {
             lastPaymentMethodId = paymentMethodId
             return if (success) {
                 Result.success(

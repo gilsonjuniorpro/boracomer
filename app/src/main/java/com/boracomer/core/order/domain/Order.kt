@@ -57,6 +57,7 @@ data class PlacedOrder(
     val rating: Int? = null,
     val promoCode: String = "",
     val promoDiscount: Money = Money.brl(0),
+    val fulfillment: OrderFulfillment = OrderFulfillment.DELIVERY,
 ) {
     init {
         require(restaurantName.isNotBlank())
