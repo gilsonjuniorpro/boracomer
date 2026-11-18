@@ -11,6 +11,8 @@ sealed interface CheckoutUiState {
         val quote: CheckoutQuote,
         val paymentMethods: List<PaymentMethod>,
         val selectedPaymentMethodId: PaymentMethodId,
+        val isPlacingOrder: Boolean = false,
+        val placeOrderError: Boolean = false,
     ) : CheckoutUiState {
         val selectedPaymentMethod: PaymentMethod
             get() = paymentMethods.first { it.id == selectedPaymentMethodId }

@@ -4,11 +4,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.boracomer.core.checkout.domain.CheckoutQuoteError
 import com.boracomer.core.checkout.domain.CheckoutRepository
+import com.boracomer.core.order.domain.OrderRepository
 import com.boracomer.core.payment.data.PaymentMethodSeed
 import com.boracomer.core.payment.domain.PaymentMethodId
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -16,6 +20,7 @@ import javax.inject.Inject
 @HiltViewModel
 class CheckoutViewModel @Inject constructor(
     private val checkoutRepository: CheckoutRepository,
+    private val orderRepository: OrderRepository,
 ) : ViewModel() {
 
     private val paymentMethods = PaymentMethodSeed.methods
@@ -23,6 +28,9 @@ class CheckoutViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow<CheckoutUiState>(CheckoutUiState.Loading)
     val uiState: StateFlow<CheckoutUiState> = _uiState.asStateFlow()
+
+    private val _orderPlaced = MutableSharedFlow<String>(extraBufferCapacity = 1)
+    val orderPlaced: SharedFlow<String> = _orderPlaced.asSharedFlow()
 
     init {
         refresh()
@@ -59,8 +67,32 @@ class CheckoutViewModel @Inject constructor(
         if (PaymentMethodSeed.findById(paymentMethodId) == null) return
         selectedPaymentMethodId = paymentMethodId
         val current = _uiState.value
-        if (current is CheckoutUiState.Ready) {
-            _uiState.value = current.copy(selectedPaymentMethodId = paymentMethodId)
+        if (current is CheckoutUiState.Ready && !current.isPlacingOrder) {
+            _uiState.value = current.copy(
+                selectedPaymentMethodId = paymentMethodId,
+                placeOrderError = false,
+            )
+        }
+    }
+
+    fun onPlaceOrder() {
+        val current = _uiState.value
+        if (current !is CheckoutUiState.Ready || current.isPlacingOrder) return
+
+        viewModelScope.launch {
+            _uiState.value = current.copy(isPlacingOrder = true, placeOrderError = false)
+            val result = orderRepository.placeOrder(selectedPaymentMethodId)
+            result.fold(
+                onSuccess = { order ->
+                    _orderPlaced.emit(order.id.value)
+                },
+                onFailure = {
+                    val latest = _uiState.value
+                    if (latest is CheckoutUiState.Ready) {
+                        _uiState.value = latest.copy(isPlacingOrder = false, placeOrderError = true)
+                    }
+                },
+            )
         }
     }
 }
