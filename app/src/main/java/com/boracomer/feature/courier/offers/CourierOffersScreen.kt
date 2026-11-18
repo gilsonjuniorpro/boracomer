@@ -22,11 +22,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.boracomer.R
+import com.boracomer.core.courier.domain.CourierNavigationUri
 import com.boracomer.core.money.formatBrl
 import com.boracomer.core.order.domain.OrderDeliveryNotes
 import com.boracomer.core.order.domain.OrderId
@@ -39,11 +41,15 @@ fun CourierOffersRoute(
     viewModel: CourierOffersViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val uriHandler = LocalUriHandler.current
     CourierOffersScreen(
         uiState = uiState,
         onSwitchProfile = onSwitchProfile,
         onToggleOnline = viewModel::onToggleOnline,
         onAcceptOffer = viewModel::onAcceptOffer,
+        onOpenMaps = { order ->
+            uriHandler.openUri(CourierNavigationUri.forDeliveryAddress(order))
+        },
         onMarkCollected = viewModel::onMarkCollected,
         onPinDraftChange = viewModel::onPinDraftChange,
         onConfirmDelivery = viewModel::onConfirmDelivery,
@@ -57,6 +63,7 @@ fun CourierOffersScreen(
     onSwitchProfile: () -> Unit,
     onToggleOnline: (Boolean) -> Unit,
     onAcceptOffer: (OrderId) -> Unit,
+    onOpenMaps: (PlacedOrder) -> Unit,
     onMarkCollected: (OrderId) -> Unit,
     onPinDraftChange: (String) -> Unit,
     onConfirmDelivery: (OrderId) -> Unit,
@@ -150,6 +157,7 @@ fun CourierOffersScreen(
                                 order = active,
                                 pinDraft = uiState.pinDraft,
                                 pinError = uiState.pinError,
+                                onOpenMaps = { onOpenMaps(active) },
                                 onMarkCollected = { onMarkCollected(active.id) },
                                 onPinDraftChange = onPinDraftChange,
                                 onConfirmDelivery = { onConfirmDelivery(active.id) },
@@ -172,6 +180,7 @@ fun CourierOffersScreen(
                         items(uiState.offers, key = { it.id.value }) { order ->
                             CourierOfferRow(
                                 order = order,
+                                onOpenMaps = { onOpenMaps(order) },
                                 onAccept = { onAcceptOffer(order.id) },
                             )
                             HorizontalDivider()
@@ -192,6 +201,7 @@ private fun ActiveDeliveryCard(
     order: PlacedOrder,
     pinDraft: String,
     pinError: Boolean,
+    onOpenMaps: () -> Unit,
     onMarkCollected: () -> Unit,
     onPinDraftChange: (String) -> Unit,
     onConfirmDelivery: () -> Unit,
@@ -215,6 +225,9 @@ private fun ActiveDeliveryCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.tertiary,
             )
+        }
+        OutlinedButton(onClick = onOpenMaps, modifier = Modifier.fillMaxWidth()) {
+            Text(text = stringResource(R.string.courier_offers_action_open_maps))
         }
         if (!order.collectedFromRestaurant) {
             Button(onClick = onMarkCollected, modifier = Modifier.fillMaxWidth()) {
@@ -257,6 +270,7 @@ private fun ActiveDeliveryCard(
 @Composable
 private fun CourierOfferRow(
     order: PlacedOrder,
+    onOpenMaps: () -> Unit,
     onAccept: () -> Unit,
 ) {
     Column(
@@ -278,6 +292,9 @@ private fun CourierOfferRow(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.tertiary,
             )
+        }
+        OutlinedButton(onClick = onOpenMaps, modifier = Modifier.fillMaxWidth()) {
+            Text(text = stringResource(R.string.courier_offers_action_open_maps))
         }
         Button(onClick = onAccept, modifier = Modifier.fillMaxWidth()) {
             Text(text = stringResource(R.string.courier_offers_action_accept))
