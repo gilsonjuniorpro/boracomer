@@ -17,6 +17,7 @@ import com.boracomer.feature.customer.restaurants.RestaurantListRoute
 fun CustomerHubRoute(
     onSwitchProfile: () -> Unit,
     onRestaurantClick: (RestaurantId) -> Unit,
+    onOpenOrderHistory: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: CustomerHomeViewModel = hiltViewModel(),
 ) {
@@ -32,6 +33,7 @@ fun CustomerHubRoute(
             onSwitchProfile = onSwitchProfile,
             onRestaurantClick = onRestaurantClick,
             onChangeAddress = { showAddressPicker = true },
+            onOpenOrderHistory = onOpenOrderHistory,
             selectedAddressLabel = homeState.selectedAddress?.shortLine,
             modifier = modifier,
         )

@@ -47,6 +47,7 @@ fun RestaurantListRoute(
     onSwitchProfile: () -> Unit,
     onRestaurantClick: (RestaurantId) -> Unit,
     onChangeAddress: () -> Unit,
+    onOpenOrderHistory: () -> Unit,
     selectedAddressLabel: String?,
     modifier: Modifier = Modifier,
     viewModel: RestaurantListViewModel = hiltViewModel(),
@@ -58,6 +59,7 @@ fun RestaurantListRoute(
         onSwitchProfile = onSwitchProfile,
         onRestaurantClick = onRestaurantClick,
         onChangeAddress = onChangeAddress,
+        onOpenOrderHistory = onOpenOrderHistory,
         selectedAddressLabel = selectedAddressLabel,
         onQueryChange = viewModel::onQueryChange,
         onCuisineSelected = viewModel::onCuisineSelected,
@@ -75,6 +77,7 @@ fun RestaurantListScreen(
     onSwitchProfile: () -> Unit,
     onRestaurantClick: (RestaurantId) -> Unit,
     onChangeAddress: () -> Unit,
+    onOpenOrderHistory: () -> Unit,
     selectedAddressLabel: String?,
     onQueryChange: (String) -> Unit,
     onCuisineSelected: (String?) -> Unit,
@@ -110,6 +113,9 @@ fun RestaurantListScreen(
             TextButton(onClick = onChangeAddress) {
                 Text(text = stringResource(R.string.customer_address_change))
             }
+        }
+        TextButton(onClick = onOpenOrderHistory) {
+            Text(text = stringResource(R.string.customer_order_history_open))
         }
         Spacer(modifier = Modifier.height(16.dp))
 

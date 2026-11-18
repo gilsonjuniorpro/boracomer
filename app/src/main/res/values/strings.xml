@@ -94,6 +94,14 @@
     <string name="customer_order_tracking_restaurant">Restaurante: %1$s</string>
     <string name="customer_order_tracking_done">Voltar ao início</string>
     <string name="customer_order_tracking_not_found">Não encontramos este pedido para acompanhar.</string>
+    <string name="customer_order_history_open">Meus pedidos</string>
+    <string name="customer_order_history_title">Meus pedidos</string>
+    <string name="customer_order_history_supporting">Pedidos desta sessão de demonstração, do mais recente ao mais antigo.</string>
+    <string name="customer_order_history_empty">Você ainda não fez pedidos nesta demonstração.</string>
+    <string name="customer_order_history_row_id">Pedido %1$s</string>
+    <string name="customer_order_history_row_restaurant">Restaurante: %1$s</string>
+    <string name="customer_order_history_row_total">Total: %1$s</string>
+    <string name="customer_order_history_row_status">Status: %1$s</string>
     <string name="order_status_placed">Pedido recebido</string>
     <string name="order_status_accepted">Restaurante aceitou</string>
     <string name="order_status_preparing">Em preparo</string>
