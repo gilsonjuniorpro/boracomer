@@ -18,7 +18,9 @@ import com.boracomer.core.payment.domain.PaymentMethodId
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -148,5 +150,7 @@ class CheckoutViewModelPlaceOrderTest {
         override suspend fun getOrder(orderId: OrderId): Result<PlacedOrder> {
             error("unused")
         }
+
+        override fun observeOrder(orderId: OrderId): Flow<PlacedOrder?> = flowOf(null)
     }
 }

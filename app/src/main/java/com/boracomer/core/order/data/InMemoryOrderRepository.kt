@@ -11,7 +11,11 @@ import com.boracomer.core.order.domain.PlaceOrderError
 import com.boracomer.core.order.domain.PlacedOrder
 import com.boracomer.core.payment.data.PaymentMethodSeed
 import com.boracomer.core.payment.domain.PaymentMethodId
-import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -24,7 +28,7 @@ class InMemoryOrderRepository @Inject constructor(
     private val networkSimulator: DemoNetworkSimulator,
 ) : OrderRepository {
 
-    private val orders = ConcurrentHashMap<String, PlacedOrder>()
+    private val ordersState = MutableStateFlow<Map<String, PlacedOrder>>(emptyMap())
     private val sequence = AtomicLong(0)
 
     override suspend fun placeOrder(paymentMethodId: PaymentMethodId): Result<PlacedOrder> =
@@ -50,17 +54,20 @@ class InMemoryOrderRepository @Inject constructor(
                 placedAtEpochMillis = clock.nowEpochMillis(),
                 status = OrderStatus.PLACED,
             )
-            orders[order.id.value] = order
+            ordersState.update { current -> current + (order.id.value to order) }
             cartRepository.clear()
             Result.success(order)
         }
 
     override suspend fun getOrder(orderId: OrderId): Result<PlacedOrder> = networkSimulator.run {
-        val order = orders[orderId.value]
+        val order = ordersState.value[orderId.value]
         if (order == null) {
             Result.failure(NoSuchElementException("Order not found: ${orderId.value}"))
         } else {
             Result.success(order)
         }
     }
+
+    override fun observeOrder(orderId: OrderId): Flow<PlacedOrder?> =
+        ordersState.asStateFlow().map { it[orderId.value] }
 }

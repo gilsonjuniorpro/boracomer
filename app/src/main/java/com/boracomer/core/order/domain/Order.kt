@@ -12,6 +12,12 @@ data class OrderId(val value: String) {
 
 enum class OrderStatus {
     PLACED,
+    ACCEPTED,
+    PREPARING,
+    READY_FOR_PICKUP,
+    OUT_FOR_DELIVERY,
+    DELIVERED,
+    CANCELLED,
 }
 
 data class PlacedOrder(
@@ -43,4 +49,17 @@ sealed class PlaceOrderError : Exception() {
     }
 
     data class QuoteUnavailable(override val cause: Throwable?) : PlaceOrderError()
+}
+
+object OrderStatusTimeline {
+    val customerVisibleSteps: List<OrderStatus> = listOf(
+        OrderStatus.PLACED,
+        OrderStatus.ACCEPTED,
+        OrderStatus.PREPARING,
+        OrderStatus.READY_FOR_PICKUP,
+        OrderStatus.OUT_FOR_DELIVERY,
+        OrderStatus.DELIVERED,
+    )
+
+    fun indexOf(status: OrderStatus): Int = customerVisibleSteps.indexOf(status)
 }
