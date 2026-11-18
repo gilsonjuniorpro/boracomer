@@ -10,6 +10,7 @@ sealed interface RestaurantOrdersUiState {
         val managedRestaurantName: String,
         val incoming: List<PlacedOrder>,
         val active: List<PlacedOrder>,
+        val awaitingHandoff: List<PlacedOrder> = emptyList(),
         val cancelled: List<PlacedOrder> = emptyList(),
     ) : RestaurantOrdersUiState
 }
