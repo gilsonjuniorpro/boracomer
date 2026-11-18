@@ -124,7 +124,7 @@ class CheckoutViewModelPaymentTest {
     }
 
     private class UnusedOrderRepository : OrderRepository {
-        override suspend fun placeOrder(paymentMethodId: PaymentMethodId, deliveryInstructions: String): Result<PlacedOrder> {
+        override suspend fun placeOrder(paymentMethodId: PaymentMethodId, deliveryInstructions: String, tip: Money): Result<PlacedOrder> {
             error("placeOrder should not be called in payment selection tests")
         }
 

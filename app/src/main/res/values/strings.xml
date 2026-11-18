@@ -83,6 +83,10 @@
     <string name="customer_checkout_delivery_free">Grátis</string>
     <string name="customer_checkout_service_fee">Taxa de serviço</string>
     <string name="customer_checkout_total">Total</string>
+    <string name="customer_checkout_tip">Gorjeta</string>
+    <string name="customer_checkout_tip_title">Gorjeta para o entregador</string>
+    <string name="customer_checkout_tip_supporting">Opcional. Soma ao total do pedido.</string>
+    <string name="customer_checkout_tip_none">Sem gorjeta</string>
     <string name="customer_checkout_instructions_title">Instruções de entrega</string>
     <string name="customer_checkout_instructions_supporting">Opcional. O entregador vê este texto no pedido.</string>
     <string name="customer_checkout_instructions_label">Instruções</string>
