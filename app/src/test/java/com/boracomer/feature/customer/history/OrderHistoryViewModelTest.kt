@@ -67,7 +67,7 @@ class OrderHistoryViewModelTest {
     private class FakeOrders(
         private val orders: MutableStateFlow<List<PlacedOrder>>,
     ) : OrderRepository {
-        override suspend fun placeOrder(paymentMethodId: PaymentMethodId, deliveryInstructions: String) = error("unused")
+        override suspend fun placeOrder(paymentMethodId: PaymentMethodId, deliveryInstructions: String, tip: Money) = error("unused")
         override suspend fun getOrder(orderId: OrderId) = error("unused")
         override fun observeOrder(orderId: OrderId): Flow<PlacedOrder?> =
             orders.map { list -> list.firstOrNull { it.id == orderId } }

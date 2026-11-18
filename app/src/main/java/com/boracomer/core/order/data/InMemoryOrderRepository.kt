@@ -6,6 +6,7 @@ import com.boracomer.core.cart.domain.CartRepository
 import com.boracomer.core.checkout.domain.CheckoutRepository
 import com.boracomer.core.demo.DemoClock
 import com.boracomer.core.demo.DemoNetworkSimulator
+import com.boracomer.core.money.Money
 import com.boracomer.core.order.domain.OrderId
 import com.boracomer.core.order.domain.OrderLine
 import com.boracomer.core.order.domain.OrderRepository
@@ -42,6 +43,7 @@ class InMemoryOrderRepository @Inject constructor(
     override suspend fun placeOrder(
         paymentMethodId: PaymentMethodId,
         deliveryInstructions: String,
+        tip: Money,
     ): Result<PlacedOrder> =
         networkSimulator.run {
             val paymentMethod = PaymentMethodSeed.findById(paymentMethodId)
@@ -52,6 +54,10 @@ class InMemoryOrderRepository @Inject constructor(
                 return@run Result.failure(PlaceOrderError.QuoteUnavailable(error))
             }
 
+            val orderTotal = Money(
+                amountMinor = quote.total.amountMinor + tip.amountMinor,
+                currencyCode = quote.total.currencyCode,
+            )
             val order = PlacedOrder(
                 id = OrderId("ord_${sequence.incrementAndGet()}"),
                 restaurantId = quote.restaurantId,
@@ -59,7 +65,7 @@ class InMemoryOrderRepository @Inject constructor(
                 addressShortLine = quote.address.shortLine,
                 paymentMethodId = paymentMethod.id,
                 paymentMethodTitle = paymentMethod.title,
-                total = quote.total,
+                total = orderTotal,
                 etaMinutesMin = quote.etaMinutesMin,
                 etaMinutesMax = quote.etaMinutesMax,
                 placedAtEpochMillis = clock.nowEpochMillis(),
@@ -75,6 +81,7 @@ class InMemoryOrderRepository @Inject constructor(
                     )
                 },
                 deliveryInstructions = deliveryInstructions.trim(),
+                tip = tip,
             )
             ordersState.update { current -> current + (order.id.value to order) }
             cartRepository.clear()

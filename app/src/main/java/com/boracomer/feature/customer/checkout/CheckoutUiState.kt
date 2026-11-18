@@ -1,6 +1,8 @@
 package com.boracomer.feature.customer.checkout
 
 import com.boracomer.core.checkout.domain.CheckoutQuote
+import com.boracomer.core.money.Money
+import com.boracomer.core.order.domain.CourierTipPresets
 import com.boracomer.core.payment.domain.PaymentMethod
 import com.boracomer.core.payment.domain.PaymentMethodId
 
@@ -12,11 +14,18 @@ sealed interface CheckoutUiState {
         val paymentMethods: List<PaymentMethod>,
         val selectedPaymentMethodId: PaymentMethodId,
         val deliveryInstructions: String = "",
+        val selectedTip: Money = CourierTipPresets.none,
         val isPlacingOrder: Boolean = false,
         val placeOrderError: Boolean = false,
     ) : CheckoutUiState {
         val selectedPaymentMethod: PaymentMethod
             get() = paymentMethods.first { it.id == selectedPaymentMethodId }
+
+        val payableTotal: Money
+            get() = Money(
+                amountMinor = quote.total.amountMinor + selectedTip.amountMinor,
+                currencyCode = quote.total.currencyCode,
+            )
     }
 
     data class Blocked(

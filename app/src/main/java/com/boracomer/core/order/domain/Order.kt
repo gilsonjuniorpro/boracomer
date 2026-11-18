@@ -53,6 +53,7 @@ data class PlacedOrder(
     val refunded: Boolean = false,
     val rejectionReason: String? = null,
     val deliveryInstructions: String = "",
+    val tip: Money = Money.brl(0),
 ) {
     init {
         require(restaurantName.isNotBlank())

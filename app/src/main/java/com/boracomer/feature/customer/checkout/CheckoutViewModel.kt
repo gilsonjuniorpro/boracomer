@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.boracomer.core.checkout.domain.CheckoutQuoteError
 import com.boracomer.core.checkout.domain.CheckoutRepository
+import com.boracomer.core.money.Money
+import com.boracomer.core.order.domain.CourierTipPresets
 import com.boracomer.core.order.domain.OrderRepository
 import com.boracomer.core.payment.data.PaymentMethodSeed
 import com.boracomer.core.payment.domain.PaymentMethodId
@@ -26,6 +28,7 @@ class CheckoutViewModel @Inject constructor(
     private val paymentMethods = PaymentMethodSeed.methods
     private var selectedPaymentMethodId: PaymentMethodId = PaymentMethodSeed.defaultSelection().id
     private var deliveryInstructions: String = ""
+    private var selectedTip: Money = CourierTipPresets.none
 
     private val _uiState = MutableStateFlow<CheckoutUiState>(CheckoutUiState.Loading)
     val uiState: StateFlow<CheckoutUiState> = _uiState.asStateFlow()
@@ -48,6 +51,7 @@ class CheckoutViewModel @Inject constructor(
                         paymentMethods = paymentMethods,
                         selectedPaymentMethodId = selectedPaymentMethodId,
                         deliveryInstructions = deliveryInstructions,
+                        selectedTip = selectedTip,
                     )
                 },
                 onFailure = { error ->
@@ -85,6 +89,15 @@ class CheckoutViewModel @Inject constructor(
         }
     }
 
+    fun onSelectTip(tip: Money) {
+        if (tip !in CourierTipPresets.all) return
+        selectedTip = tip
+        val current = _uiState.value
+        if (current is CheckoutUiState.Ready && !current.isPlacingOrder) {
+            _uiState.value = current.copy(selectedTip = tip, placeOrderError = false)
+        }
+    }
+
     fun onPlaceOrder() {
         val current = _uiState.value
         if (current !is CheckoutUiState.Ready || current.isPlacingOrder) return
@@ -94,6 +107,7 @@ class CheckoutViewModel @Inject constructor(
             val result = orderRepository.placeOrder(
                 paymentMethodId = selectedPaymentMethodId,
                 deliveryInstructions = deliveryInstructions,
+                tip = selectedTip,
             )
             result.fold(
                 onSuccess = { order ->
