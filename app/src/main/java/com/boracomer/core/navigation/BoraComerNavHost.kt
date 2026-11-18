@@ -23,6 +23,7 @@ import com.boracomer.feature.customer.checkout.CheckoutRoute
 import com.boracomer.feature.customer.menu.MenuItemConfiguratorRoute
 import com.boracomer.feature.customer.menu.RestaurantMenuRoute
 import com.boracomer.feature.customer.order.OrderConfirmationRoute
+import com.boracomer.feature.customer.tracking.OrderTrackingRoute
 import com.boracomer.feature.operations.OperationsHubRoute
 import com.boracomer.feature.profileselection.ProfileSelectionRoute
 import com.boracomer.feature.restaurant.RestaurantHubRoute
@@ -118,6 +119,20 @@ fun BoraComerNavHost(
         }
         composable<OrderConfirmationRoute> {
             OrderConfirmationRoute(
+                onDone = {
+                    navController.navigate(CustomerHubRoute) {
+                        popUpTo(CustomerHubRoute) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
+                onTrackOrder = { orderId ->
+                    navController.navigate(OrderTrackingRoute(orderId = orderId))
+                },
+            )
+        }
+        composable<OrderTrackingRoute> {
+            OrderTrackingRoute(
+                onBack = { navController.popBackStack() },
                 onDone = {
                     navController.navigate(CustomerHubRoute) {
                         popUpTo(CustomerHubRoute) { inclusive = true }

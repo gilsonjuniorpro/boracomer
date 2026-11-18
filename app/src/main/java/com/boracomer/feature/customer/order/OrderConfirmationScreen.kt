@@ -24,6 +24,7 @@ import com.boracomer.core.money.formatBrl
 @Composable
 fun OrderConfirmationRoute(
     onDone: () -> Unit,
+    onTrackOrder: (orderId: String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: OrderConfirmationViewModel = hiltViewModel(),
 ) {
@@ -31,6 +32,7 @@ fun OrderConfirmationRoute(
     OrderConfirmationScreen(
         uiState = uiState,
         onDone = onDone,
+        onTrackOrder = onTrackOrder,
         onRetry = viewModel::refresh,
         modifier = modifier,
     )
@@ -40,6 +42,7 @@ fun OrderConfirmationRoute(
 fun OrderConfirmationScreen(
     uiState: OrderConfirmationUiState,
     onDone: () -> Unit,
+    onTrackOrder: (orderId: String) -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -104,6 +107,13 @@ fun OrderConfirmationScreen(
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Spacer(modifier = Modifier.height(24.dp))
+                Button(
+                    onClick = { onTrackOrder(order.id.value) },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(text = stringResource(R.string.customer_order_confirmation_track))
+                }
+                Spacer(modifier = Modifier.height(8.dp))
                 Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) {
                     Text(text = stringResource(R.string.customer_order_confirmation_done))
                 }
