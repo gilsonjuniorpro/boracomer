@@ -32,4 +32,10 @@ interface OrderRepository {
     suspend fun rejectOrder(orderId: OrderId, reason: String): Result<PlacedOrder>
 
     suspend fun rateOrder(orderId: OrderId, rating: Int): Result<PlacedOrder>
+
+    suspend fun updateEta(
+        orderId: OrderId,
+        etaMinutesMin: Int,
+        etaMinutesMax: Int,
+    ): Result<PlacedOrder>
 }

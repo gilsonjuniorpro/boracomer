@@ -63,4 +63,15 @@ class RestaurantOrdersViewModel @Inject constructor(
             orderRepository.rejectOrder(orderId, reason)
         }
     }
+
+    fun onBumpEta(orderId: OrderId, extraMinutes: Int) {
+        viewModelScope.launch {
+            val order = orderRepository.getOrder(orderId).getOrNull() ?: return@launch
+            orderRepository.updateEta(
+                orderId = orderId,
+                etaMinutesMin = order.etaMinutesMin + extraMinutes,
+                etaMinutesMax = order.etaMinutesMax + extraMinutes,
+            )
+        }
+    }
 }

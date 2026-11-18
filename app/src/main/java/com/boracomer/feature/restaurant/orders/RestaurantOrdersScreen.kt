@@ -36,6 +36,7 @@ import com.boracomer.core.order.domain.OrderId
 import com.boracomer.core.order.domain.OrderStatus
 import com.boracomer.core.order.domain.OrderStatusTransitions
 import com.boracomer.core.order.domain.PlacedOrder
+import com.boracomer.core.order.domain.RestaurantEtaPresets
 import com.boracomer.core.order.domain.RestaurantRejectReasons
 
 @Composable
@@ -50,6 +51,7 @@ fun RestaurantOrdersRoute(
         onSwitchProfile = onSwitchProfile,
         onAdvanceOrder = viewModel::onAdvanceOrder,
         onRejectOrder = viewModel::onRejectOrder,
+        onBumpEta = viewModel::onBumpEta,
         onToggleStorePaused = viewModel::onToggleStorePaused,
         modifier = modifier,
     )
@@ -61,6 +63,7 @@ fun RestaurantOrdersScreen(
     onSwitchProfile: () -> Unit,
     onAdvanceOrder: (OrderId) -> Unit,
     onRejectOrder: (OrderId, String) -> Unit,
+    onBumpEta: (OrderId, Int) -> Unit,
     onToggleStorePaused: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -137,6 +140,7 @@ fun RestaurantOrdersScreen(
                                 order = order,
                                 onAdvanceOrder = onAdvanceOrder,
                                 onRejectOrder = onRejectOrder,
+                                onBumpEta = onBumpEta,
                             )
                             HorizontalDivider()
                         }
@@ -158,6 +162,7 @@ fun RestaurantOrdersScreen(
                                 order = order,
                                 onAdvanceOrder = onAdvanceOrder,
                                 onRejectOrder = onRejectOrder,
+                                onBumpEta = onBumpEta,
                             )
                             HorizontalDivider()
                         }
@@ -179,6 +184,7 @@ fun RestaurantOrdersScreen(
                                 order = order,
                                 onAdvanceOrder = onAdvanceOrder,
                                 onRejectOrder = onRejectOrder,
+                                onBumpEta = onBumpEta,
                             )
                             HorizontalDivider()
                         }
@@ -201,6 +207,7 @@ private fun RestaurantOrderRow(
     order: PlacedOrder,
     onAdvanceOrder: (OrderId) -> Unit,
     onRejectOrder: (OrderId, String) -> Unit,
+    onBumpEta: (OrderId, Int) -> Unit,
 ) {
     var selectedReason by rememberSaveable(order.id.value) { mutableStateOf<String?>(null) }
     Column(
@@ -215,6 +222,14 @@ private fun RestaurantOrderRow(
         )
         Text(text = stringResource(R.string.restaurant_orders_row_address, order.addressShortLine))
         Text(text = stringResource(R.string.restaurant_orders_row_total, order.total.formatBrl()))
+        Text(
+            text = stringResource(
+                R.string.restaurant_orders_eta,
+                order.etaMinutesMin,
+                order.etaMinutesMax,
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+        )
         Text(
             text = stringResource(R.string.restaurant_orders_row_status, statusLabel(order.status)),
             color = MaterialTheme.colorScheme.secondary,
@@ -232,6 +247,30 @@ private fun RestaurantOrderRow(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(text = advanceLabel(order.status))
+            }
+        }
+        val canBumpEta = order.status == OrderStatus.ACCEPTED ||
+            order.status == OrderStatus.PREPARING
+        if (canBumpEta) {
+            Text(
+                text = stringResource(R.string.restaurant_orders_eta_bump),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                RestaurantEtaPresets.bumpMinutes.forEach { minutes ->
+                    OutlinedButton(onClick = { onBumpEta(order.id, minutes) }) {
+                        Text(
+                            text = stringResource(
+                                R.string.restaurant_orders_eta_bump_value,
+                                minutes,
+                            ),
+                        )
+                    }
+                }
             }
         }
         if (order.status == OrderStatus.PLACED) {
