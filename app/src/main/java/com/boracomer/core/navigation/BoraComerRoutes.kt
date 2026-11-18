@@ -40,6 +40,9 @@ data class OrderConfirmationRoute(val orderId: String)
 @Serializable
 data class OrderTrackingRoute(val orderId: String)
 
+@Serializable
+data object OrderHistoryRoute
+
 fun NavController.navigateToProfileHub(profile: DemoProfile) {
     when (profile) {
         DemoProfile.CUSTOMER -> navigate(CustomerHubRoute) { launchSingleTop = true }
