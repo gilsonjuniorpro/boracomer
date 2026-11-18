@@ -1,5 +1,6 @@
 package com.boracomer.core.order.data
 
+import com.boracomer.core.order.domain.OrderFulfillment
 import com.boracomer.core.address.data.CoverageSeed
 import com.boracomer.core.cart.data.InMemoryCartRepository
 import com.boracomer.core.cart.domain.CartLine
@@ -71,6 +72,6 @@ class InMemoryOrderPromoTest {
     private class FakeCheckoutRepository(
         private val quoteResult: Result<CheckoutQuote>,
     ) : CheckoutRepository {
-        override suspend fun quote(): Result<CheckoutQuote> = quoteResult
+        override suspend fun quote(fulfillment: OrderFulfillment): Result<CheckoutQuote> = quoteResult
     }
 }

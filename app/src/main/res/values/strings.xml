@@ -83,6 +83,11 @@
     <string name="customer_checkout_title">Resumo do pedido</string>
     <string name="customer_checkout_restaurant">Restaurante: %1$s</string>
     <string name="customer_checkout_address">Entrega: %1$s</string>
+    <string name="customer_checkout_address_pickup">Retirada perto de: %1$s</string>
+    <string name="customer_checkout_fulfillment_title">Modalidade</string>
+    <string name="customer_checkout_fulfillment_supporting">Escolha entrega ou retirada no balcão.</string>
+    <string name="customer_checkout_fulfillment_delivery">Entrega</string>
+    <string name="customer_checkout_fulfillment_pickup">Retirada</string>
     <string name="customer_checkout_eta">%1$s · %2$d–%3$d min</string>
     <string name="customer_checkout_subtotal">Subtotal</string>
     <string name="customer_checkout_delivery_fee">Taxa de entrega</string>

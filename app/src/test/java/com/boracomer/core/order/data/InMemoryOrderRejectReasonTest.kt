@@ -14,6 +14,7 @@ import com.boracomer.core.money.Money
 import com.boracomer.core.order.domain.OrderStatus
 import com.boracomer.core.order.domain.RejectOrderError
 import com.boracomer.core.order.domain.RestaurantRejectReasons
+import com.boracomer.core.order.domain.OrderFulfillment
 import com.boracomer.core.payment.data.PaymentMethodSeed
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.test.runTest
@@ -88,6 +89,6 @@ class InMemoryOrderRejectReasonTest {
     private class FakeCheckoutRepository(
         private val quoteResult: Result<CheckoutQuote>,
     ) : CheckoutRepository {
-        override suspend fun quote(): Result<CheckoutQuote> = quoteResult
+        override suspend fun quote(fulfillment: OrderFulfillment): Result<CheckoutQuote> = quoteResult
     }
 }

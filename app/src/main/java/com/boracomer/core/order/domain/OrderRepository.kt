@@ -12,6 +12,7 @@ interface OrderRepository {
         tip: Money = Money.brl(0),
         promoCode: String = "",
         promoDiscount: Money = Money.brl(0),
+        fulfillment: OrderFulfillment = OrderFulfillment.DELIVERY,
     ): Result<PlacedOrder>
 
     suspend fun getOrder(orderId: OrderId): Result<PlacedOrder>

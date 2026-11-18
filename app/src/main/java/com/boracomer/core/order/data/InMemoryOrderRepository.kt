@@ -7,6 +7,7 @@ import com.boracomer.core.checkout.domain.CheckoutRepository
 import com.boracomer.core.demo.DemoClock
 import com.boracomer.core.demo.DemoNetworkSimulator
 import com.boracomer.core.money.Money
+import com.boracomer.core.order.domain.OrderFulfillment
 import com.boracomer.core.order.domain.OrderId
 import com.boracomer.core.order.domain.OrderLine
 import com.boracomer.core.order.domain.OrderRepository
@@ -47,19 +48,21 @@ class InMemoryOrderRepository @Inject constructor(
         tip: Money,
         promoCode: String,
         promoDiscount: Money,
+        fulfillment: OrderFulfillment,
     ): Result<PlacedOrder> =
         networkSimulator.run {
             val paymentMethod = PaymentMethodSeed.findById(paymentMethodId)
                 ?: return@run Result.failure(PlaceOrderError.InvalidPaymentMethod)
 
-            val quoteResult = checkoutRepository.quote()
+            val quoteResult = checkoutRepository.quote(fulfillment)
             val quote = quoteResult.getOrElse { error ->
                 return@run Result.failure(PlaceOrderError.QuoteUnavailable(error))
             }
 
+            val effectiveTip = if (fulfillment == OrderFulfillment.PICKUP) Money.brl(0) else tip
             val orderTotal = Money(
                 amountMinor = (
-                    quote.total.amountMinor + tip.amountMinor - promoDiscount.amountMinor
+                    quote.total.amountMinor + effectiveTip.amountMinor - promoDiscount.amountMinor
                     ).coerceAtLeast(0),
                 currencyCode = quote.total.currencyCode,
             )
@@ -86,9 +89,10 @@ class InMemoryOrderRepository @Inject constructor(
                     )
                 },
                 deliveryInstructions = deliveryInstructions.trim(),
-                tip = tip,
+                tip = effectiveTip,
                 promoCode = promoCode.trim().uppercase(),
                 promoDiscount = promoDiscount,
+                fulfillment = fulfillment,
             )
             ordersState.update { current -> current + (order.id.value to order) }
             cartRepository.clear()

@@ -12,6 +12,7 @@ import com.boracomer.core.demo.DemoClock
 import com.boracomer.core.demo.DemoNetworkSimulator
 import com.boracomer.core.money.Money
 import com.boracomer.core.order.domain.OrderId
+import com.boracomer.core.order.domain.OrderFulfillment
 import com.boracomer.core.payment.data.PaymentMethodSeed
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.first
@@ -67,6 +68,6 @@ class InMemoryOrderObserveTest {
     private class FakeCheckoutRepository(
         private val quote: CheckoutQuote,
     ) : CheckoutRepository {
-        override suspend fun quote(): Result<CheckoutQuote> = Result.success(quote)
+        override suspend fun quote(fulfillment: OrderFulfillment): Result<CheckoutQuote> = Result.success(quote)
     }
 }
