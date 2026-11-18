@@ -52,6 +52,7 @@ fun RestaurantOrdersRoute(
         onAdvanceOrder = viewModel::onAdvanceOrder,
         onRejectOrder = viewModel::onRejectOrder,
         onBumpEta = viewModel::onBumpEta,
+        onConfirmCourierHandoff = viewModel::onConfirmCourierHandoff,
         onToggleStorePaused = viewModel::onToggleStorePaused,
         modifier = modifier,
     )
@@ -64,6 +65,7 @@ fun RestaurantOrdersScreen(
     onAdvanceOrder: (OrderId) -> Unit,
     onRejectOrder: (OrderId, String) -> Unit,
     onBumpEta: (OrderId, Int) -> Unit,
+    onConfirmCourierHandoff: (OrderId) -> Unit,
     onToggleStorePaused: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -141,6 +143,7 @@ fun RestaurantOrdersScreen(
                                 onAdvanceOrder = onAdvanceOrder,
                                 onRejectOrder = onRejectOrder,
                                 onBumpEta = onBumpEta,
+                                onConfirmCourierHandoff = onConfirmCourierHandoff,
                             )
                             HorizontalDivider()
                         }
@@ -163,6 +166,30 @@ fun RestaurantOrdersScreen(
                                 onAdvanceOrder = onAdvanceOrder,
                                 onRejectOrder = onRejectOrder,
                                 onBumpEta = onBumpEta,
+                                onConfirmCourierHandoff = onConfirmCourierHandoff,
+                            )
+                            HorizontalDivider()
+                        }
+                    }
+                    item {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(
+                            text = stringResource(R.string.restaurant_orders_handoff_section),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                    }
+                    if (uiState.awaitingHandoff.isEmpty()) {
+                        item {
+                            Text(text = stringResource(R.string.restaurant_orders_handoff_empty))
+                        }
+                    } else {
+                        items(uiState.awaitingHandoff, key = { "handoff_${it.id.value}" }) { order ->
+                            RestaurantOrderRow(
+                                order = order,
+                                onAdvanceOrder = onAdvanceOrder,
+                                onRejectOrder = onRejectOrder,
+                                onBumpEta = onBumpEta,
+                                onConfirmCourierHandoff = onConfirmCourierHandoff,
                             )
                             HorizontalDivider()
                         }
@@ -185,6 +212,7 @@ fun RestaurantOrdersScreen(
                                 onAdvanceOrder = onAdvanceOrder,
                                 onRejectOrder = onRejectOrder,
                                 onBumpEta = onBumpEta,
+                                onConfirmCourierHandoff = onConfirmCourierHandoff,
                             )
                             HorizontalDivider()
                         }
@@ -208,6 +236,7 @@ private fun RestaurantOrderRow(
     onAdvanceOrder: (OrderId) -> Unit,
     onRejectOrder: (OrderId, String) -> Unit,
     onBumpEta: (OrderId, Int) -> Unit,
+    onConfirmCourierHandoff: (OrderId) -> Unit,
 ) {
     var selectedReason by rememberSaveable(order.id.value) { mutableStateOf<String?>(null) }
     Column(
@@ -247,6 +276,14 @@ private fun RestaurantOrderRow(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(text = advanceLabel(order.status))
+            }
+        }
+        if (order.status == OrderStatus.OUT_FOR_DELIVERY && !order.collectedFromRestaurant) {
+            Button(
+                onClick = { onConfirmCourierHandoff(order.id) },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(text = stringResource(R.string.restaurant_orders_action_confirm_handoff))
             }
         }
         val canBumpEta = order.status == OrderStatus.ACCEPTED ||

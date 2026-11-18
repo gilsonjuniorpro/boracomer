@@ -34,6 +34,9 @@ class RestaurantOrdersViewModel @Inject constructor(
                     it.status == OrderStatus.PREPARING ||
                     it.status == OrderStatus.READY_FOR_PICKUP
             },
+            awaitingHandoff = orders.filter {
+                it.status == OrderStatus.OUT_FOR_DELIVERY && !it.collectedFromRestaurant
+            },
             cancelled = orders.filter {
                 it.status == OrderStatus.CANCELLED && !it.rejectionReason.isNullOrBlank()
             },
@@ -72,6 +75,12 @@ class RestaurantOrdersViewModel @Inject constructor(
                 etaMinutesMin = order.etaMinutesMin + extraMinutes,
                 etaMinutesMax = order.etaMinutesMax + extraMinutes,
             )
+        }
+    }
+
+    fun onConfirmCourierHandoff(orderId: OrderId) {
+        viewModelScope.launch {
+            orderRepository.markCollected(orderId)
         }
     }
 }
