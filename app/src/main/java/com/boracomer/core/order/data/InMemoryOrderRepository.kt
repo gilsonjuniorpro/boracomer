@@ -14,6 +14,7 @@ import com.boracomer.core.order.domain.OrderStatusTransitions
 import com.boracomer.core.order.domain.PlaceOrderError
 import com.boracomer.core.order.domain.PlacedOrder
 import com.boracomer.core.order.domain.RefundError
+import com.boracomer.core.order.domain.RejectOrderError
 import com.boracomer.core.order.domain.ReorderError
 import com.boracomer.core.order.domain.UpdateOrderStatusError
 import com.boracomer.core.payment.data.PaymentMethodSeed
@@ -170,6 +171,26 @@ class InMemoryOrderRepository @Inject constructor(
         ordersState.update { it + (orderId.value to updated) }
         Result.success(updated)
     }
+
+    override suspend fun rejectOrder(orderId: OrderId, reason: String): Result<PlacedOrder> =
+        networkSimulator.run {
+            val trimmed = reason.trim()
+            if (trimmed.isEmpty()) {
+                return@run Result.failure(RejectOrderError.BlankReason)
+            }
+            val current = ordersState.value[orderId.value]
+                ?: return@run Result.failure(RejectOrderError.NotFound)
+            if (current.status != OrderStatus.PLACED) {
+                return@run Result.failure(RejectOrderError.InvalidStatus)
+            }
+            val updated = current.copy(
+                status = OrderStatus.CANCELLED,
+                deliveryPin = null,
+                rejectionReason = trimmed,
+            )
+            ordersState.update { it + (orderId.value to updated) }
+            Result.success(updated)
+        }
 
     companion object {
         const val DEMO_DELIVERY_PIN = "4242"

@@ -1,11 +1,13 @@
 package com.boracomer.feature.restaurant.orders
 
+import com.boracomer.core.cart.domain.Cart
 import com.boracomer.core.catalog.domain.RestaurantId
 import com.boracomer.core.money.Money
 import com.boracomer.core.order.domain.OrderId
 import com.boracomer.core.order.domain.OrderRepository
 import com.boracomer.core.order.domain.OrderStatus
 import com.boracomer.core.order.domain.PlacedOrder
+import com.boracomer.core.order.domain.RestaurantRejectReasons
 import com.boracomer.core.payment.domain.PaymentMethodId
 import com.boracomer.core.restaurant.data.InMemoryRestaurantStoreRepository
 import com.google.common.truth.Truth.assertThat
@@ -39,29 +41,32 @@ class RestaurantOrdersRejectViewModelTest {
     }
 
     @Test
-    fun onRejectOrder_cancelsPlacedOrder() = runTest(dispatcher) {
+    fun onRejectOrder_cancelsPlacedOrderWithReason() = runTest(dispatcher) {
         val order = sampleOrder(OrderStatus.PLACED)
         val repo = FakeOrders(MutableStateFlow(listOf(order)))
         val viewModel = RestaurantOrdersViewModel(repo, InMemoryRestaurantStoreRepository())
         advanceUntilIdle()
 
-        viewModel.onRejectOrder(order.id)
+        viewModel.onRejectOrder(order.id, RestaurantRejectReasons.OUT_OF_STOCK)
         advanceUntilIdle()
 
-        assertThat(repo.lastStatus).isEqualTo(OrderStatus.CANCELLED)
+        assertThat(repo.lastRejectedReason).isEqualTo(RestaurantRejectReasons.OUT_OF_STOCK)
+        assertThat(repo.orders.value.single().status).isEqualTo(OrderStatus.CANCELLED)
+        assertThat(repo.orders.value.single().rejectionReason)
+            .isEqualTo(RestaurantRejectReasons.OUT_OF_STOCK)
     }
 
     @Test
-    fun onRejectOrder_ignoresNonPlaced() = runTest(dispatcher) {
+    fun onRejectOrder_forwardsReasonEvenWhenStatusInvalid() = runTest(dispatcher) {
         val order = sampleOrder(OrderStatus.PREPARING)
         val repo = FakeOrders(MutableStateFlow(listOf(order)))
         val viewModel = RestaurantOrdersViewModel(repo, InMemoryRestaurantStoreRepository())
         advanceUntilIdle()
 
-        viewModel.onRejectOrder(order.id)
+        viewModel.onRejectOrder(order.id, RestaurantRejectReasons.CLOSING_SOON)
         advanceUntilIdle()
 
-        assertThat(repo.lastStatus).isNull()
+        assertThat(repo.lastRejectedReason).isEqualTo(RestaurantRejectReasons.CLOSING_SOON)
     }
 
     private fun sampleOrder(status: OrderStatus) = PlacedOrder(
@@ -79,22 +84,28 @@ class RestaurantOrdersRejectViewModelTest {
     )
 
     private class FakeOrders(
-        private val orders: MutableStateFlow<List<PlacedOrder>>,
+        val orders: MutableStateFlow<List<PlacedOrder>>,
     ) : OrderRepository {
-        var lastStatus: OrderStatus? = null
+        var lastRejectedReason: String? = null
         override suspend fun placeOrder(paymentMethodId: PaymentMethodId) = error("unused")
         override suspend fun getOrder(orderId: OrderId): Result<PlacedOrder> =
             Result.success(orders.value.first { it.id == orderId })
         override fun observeOrder(orderId: OrderId): Flow<PlacedOrder?> =
             orders.map { list -> list.firstOrNull { it.id == orderId } }
         override fun observeOrders(): Flow<List<PlacedOrder>> = orders
-        override suspend fun updateStatus(orderId: OrderId, status: OrderStatus): Result<PlacedOrder> {
-            lastStatus = status
-            return Result.success(orders.value.first { it.id == orderId }.copy(status = status))
-        }
-
+        override suspend fun updateStatus(orderId: OrderId, status: OrderStatus) = error("unused")
         override suspend fun confirmDelivery(orderId: OrderId, pin: String) = error("unused")
-        override suspend fun reorder(orderId: OrderId) = error("unused")
+        override suspend fun reorder(orderId: OrderId): Result<Cart> = error("unused")
         override suspend fun refundOrder(orderId: OrderId) = error("unused")
+        override suspend fun rejectOrder(orderId: OrderId, reason: String): Result<PlacedOrder> {
+            lastRejectedReason = reason
+            val current = orders.value.first { it.id == orderId }
+            if (current.status != OrderStatus.PLACED) {
+                return Result.failure(IllegalStateException("invalid"))
+            }
+            val updated = current.copy(status = OrderStatus.CANCELLED, rejectionReason = reason)
+            orders.value = listOf(updated)
+            return Result.success(updated)
+        }
     }
 }
