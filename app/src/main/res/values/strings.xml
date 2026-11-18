@@ -199,6 +199,7 @@
     <string name="courier_offers_row_restaurant">Restaurante: %1$s</string>
     <string name="courier_offers_row_address">Entrega: %1$s</string>
     <string name="courier_offers_row_total">Total: %1$s</string>
+    <string name="courier_offers_row_instructions">Instruções: %1$s</string>
     <string name="courier_offers_action_accept">Aceitar entrega</string>
     <string name="courier_offers_action_delivered">Confirmar entrega com PIN</string>
     <string name="courier_delivery_pin_label">PIN do cliente</string>

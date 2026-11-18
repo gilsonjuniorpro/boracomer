@@ -28,6 +28,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.boracomer.R
 import com.boracomer.core.money.formatBrl
+import com.boracomer.core.order.domain.OrderDeliveryNotes
 import com.boracomer.core.order.domain.OrderId
 import com.boracomer.core.order.domain.PlacedOrder
 
@@ -204,6 +205,13 @@ private fun ActiveDeliveryCard(
         Text(text = stringResource(R.string.courier_offers_row_restaurant, order.restaurantName))
         Text(text = stringResource(R.string.courier_offers_row_address, order.addressShortLine))
         Text(text = stringResource(R.string.courier_offers_row_total, order.total.formatBrl()))
+        OrderDeliveryNotes.forCourier(order)?.let { instructions ->
+            Text(
+                text = stringResource(R.string.courier_offers_row_instructions, instructions),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.tertiary,
+            )
+        }
         order.deliveryPin?.let { pin ->
             Text(
                 text = stringResource(R.string.courier_delivery_pin_expected, pin),
@@ -249,6 +257,13 @@ private fun CourierOfferRow(
         Text(text = stringResource(R.string.courier_offers_row_restaurant, order.restaurantName))
         Text(text = stringResource(R.string.courier_offers_row_address, order.addressShortLine))
         Text(text = stringResource(R.string.courier_offers_row_total, order.total.formatBrl()))
+        OrderDeliveryNotes.forCourier(order)?.let { instructions ->
+            Text(
+                text = stringResource(R.string.courier_offers_row_instructions, instructions),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.tertiary,
+            )
+        }
         Button(onClick = onAccept, modifier = Modifier.fillMaxWidth()) {
             Text(text = stringResource(R.string.courier_offers_action_accept))
         }
