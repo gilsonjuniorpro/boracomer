@@ -162,6 +162,27 @@ fun RestaurantOrdersScreen(
                             HorizontalDivider()
                         }
                     }
+                    item {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(
+                            text = stringResource(R.string.restaurant_orders_cancelled_section),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                    }
+                    if (uiState.cancelled.isEmpty()) {
+                        item {
+                            Text(text = stringResource(R.string.restaurant_orders_cancelled_empty))
+                        }
+                    } else {
+                        items(uiState.cancelled, key = { "cancelled_${it.id.value}" }) { order ->
+                            RestaurantOrderRow(
+                                order = order,
+                                onAdvanceOrder = onAdvanceOrder,
+                                onRejectOrder = onRejectOrder,
+                            )
+                            HorizontalDivider()
+                        }
+                    }
                 }
             }
         }

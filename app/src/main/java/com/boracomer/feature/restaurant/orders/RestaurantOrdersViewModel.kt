@@ -34,6 +34,9 @@ class RestaurantOrdersViewModel @Inject constructor(
                     it.status == OrderStatus.PREPARING ||
                     it.status == OrderStatus.READY_FOR_PICKUP
             },
+            cancelled = orders.filter {
+                it.status == OrderStatus.CANCELLED && !it.rejectionReason.isNullOrBlank()
+            },
         )
     }.stateIn(
         scope = viewModelScope,
