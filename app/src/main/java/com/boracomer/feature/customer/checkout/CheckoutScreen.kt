@@ -59,6 +59,8 @@ fun CheckoutRoute(
         onSelectPaymentMethod = viewModel::onSelectPaymentMethod,
         onDeliveryInstructionsChange = viewModel::onDeliveryInstructionsChange,
         onSelectTip = viewModel::onSelectTip,
+        onPromoDraftChange = viewModel::onPromoDraftChange,
+        onApplyPromo = viewModel::onApplyPromo,
         onPlaceOrder = viewModel::onPlaceOrder,
         modifier = modifier,
     )
@@ -72,6 +74,8 @@ fun CheckoutScreen(
     onSelectPaymentMethod: (PaymentMethodId) -> Unit,
     onDeliveryInstructionsChange: (String) -> Unit,
     onSelectTip: (Money) -> Unit,
+    onPromoDraftChange: (String) -> Unit,
+    onApplyPromo: () -> Unit,
     onPlaceOrder: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -102,12 +106,18 @@ fun CheckoutScreen(
                     selectedPaymentMethodId = uiState.selectedPaymentMethodId,
                     deliveryInstructions = uiState.deliveryInstructions,
                     selectedTip = uiState.selectedTip,
+                    promoDraft = uiState.promoDraft,
+                    appliedPromoCode = uiState.appliedPromoCode,
+                    promoDiscount = uiState.promoDiscount,
+                    promoError = uiState.promoError,
                     payableTotal = uiState.payableTotal,
                     isPlacingOrder = uiState.isPlacingOrder,
                     placeOrderError = uiState.placeOrderError,
                     onSelectPaymentMethod = onSelectPaymentMethod,
                     onDeliveryInstructionsChange = onDeliveryInstructionsChange,
                     onSelectTip = onSelectTip,
+                    onPromoDraftChange = onPromoDraftChange,
+                    onApplyPromo = onApplyPromo,
                     onPlaceOrder = onPlaceOrder,
                 )
             }
@@ -146,12 +156,18 @@ private fun ColumnScope.CheckoutQuoteContent(
     selectedPaymentMethodId: PaymentMethodId,
     deliveryInstructions: String,
     selectedTip: Money,
+    promoDraft: String,
+    appliedPromoCode: String,
+    promoDiscount: Money,
+    promoError: Boolean,
     payableTotal: Money,
     isPlacingOrder: Boolean,
     placeOrderError: Boolean,
     onSelectPaymentMethod: (PaymentMethodId) -> Unit,
     onDeliveryInstructionsChange: (String) -> Unit,
     onSelectTip: (Money) -> Unit,
+    onPromoDraftChange: (String) -> Unit,
+    onApplyPromo: () -> Unit,
     onPlaceOrder: () -> Unit,
 ) {
     Text(
@@ -221,12 +237,53 @@ private fun ColumnScope.CheckoutQuoteContent(
                     selectedTip.formatBrl()
                 },
             )
+            if (promoDiscount.amountMinor > 0L) {
+                QuoteMoneyRow(
+                    label = stringResource(R.string.customer_checkout_promo_discount, appliedPromoCode),
+                    value = "-${promoDiscount.formatBrl()}",
+                )
+            }
             Spacer(modifier = Modifier.height(4.dp))
             QuoteMoneyRow(
                 label = stringResource(R.string.customer_checkout_total),
                 value = payableTotal.formatBrl(),
                 emphasize = true,
             )
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = stringResource(R.string.customer_checkout_promo_title),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                text = stringResource(R.string.customer_checkout_promo_supporting),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            OutlinedTextField(
+                value = promoDraft,
+                onValueChange = onPromoDraftChange,
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !isPlacingOrder,
+                singleLine = true,
+                label = { Text(text = stringResource(R.string.customer_checkout_promo_label)) },
+                placeholder = { Text(text = stringResource(R.string.customer_checkout_promo_hint)) },
+                isError = promoError,
+            )
+            if (promoError) {
+                Text(
+                    text = stringResource(R.string.customer_checkout_promo_error),
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            OutlinedButton(
+                onClick = onApplyPromo,
+                enabled = !isPlacingOrder && promoDraft.isNotBlank(),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(text = stringResource(R.string.customer_checkout_promo_apply))
+            }
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = stringResource(R.string.customer_checkout_tip_title),

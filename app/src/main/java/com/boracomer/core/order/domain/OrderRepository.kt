@@ -10,6 +10,8 @@ interface OrderRepository {
         paymentMethodId: PaymentMethodId,
         deliveryInstructions: String = "",
         tip: Money = Money.brl(0),
+        promoCode: String = "",
+        promoDiscount: Money = Money.brl(0),
     ): Result<PlacedOrder>
 
     suspend fun getOrder(orderId: OrderId): Result<PlacedOrder>

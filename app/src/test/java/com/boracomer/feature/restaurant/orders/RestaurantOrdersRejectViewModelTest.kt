@@ -87,7 +87,7 @@ class RestaurantOrdersRejectViewModelTest {
         val orders: MutableStateFlow<List<PlacedOrder>>,
     ) : OrderRepository {
         var lastRejectedReason: String? = null
-        override suspend fun placeOrder(paymentMethodId: PaymentMethodId, deliveryInstructions: String, tip: Money) = error("unused")
+        override suspend fun placeOrder(paymentMethodId: PaymentMethodId, deliveryInstructions: String, tip: Money, promoCode: String, promoDiscount: Money) = error("unused")
         override suspend fun getOrder(orderId: OrderId): Result<PlacedOrder> =
             Result.success(orders.value.first { it.id == orderId })
         override fun observeOrder(orderId: OrderId): Flow<PlacedOrder?> =

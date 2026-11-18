@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.boracomer.core.checkout.domain.CheckoutQuoteError
 import com.boracomer.core.checkout.domain.CheckoutRepository
+import com.boracomer.core.checkout.domain.DemoPromoCodes
 import com.boracomer.core.money.Money
 import com.boracomer.core.order.domain.CourierTipPresets
 import com.boracomer.core.order.domain.OrderRepository
@@ -29,6 +30,9 @@ class CheckoutViewModel @Inject constructor(
     private var selectedPaymentMethodId: PaymentMethodId = PaymentMethodSeed.defaultSelection().id
     private var deliveryInstructions: String = ""
     private var selectedTip: Money = CourierTipPresets.none
+    private var promoDraft: String = ""
+    private var appliedPromoCode: String = ""
+    private var promoDiscount: Money = Money.brl(0)
 
     private val _uiState = MutableStateFlow<CheckoutUiState>(CheckoutUiState.Loading)
     val uiState: StateFlow<CheckoutUiState> = _uiState.asStateFlow()
@@ -52,6 +56,9 @@ class CheckoutViewModel @Inject constructor(
                         selectedPaymentMethodId = selectedPaymentMethodId,
                         deliveryInstructions = deliveryInstructions,
                         selectedTip = selectedTip,
+                        promoDraft = promoDraft,
+                        appliedPromoCode = appliedPromoCode,
+                        promoDiscount = promoDiscount,
                     )
                 },
                 onFailure = { error ->
@@ -98,6 +105,37 @@ class CheckoutViewModel @Inject constructor(
         }
     }
 
+    fun onPromoDraftChange(value: String) {
+        promoDraft = value
+        val current = _uiState.value
+        if (current is CheckoutUiState.Ready && !current.isPlacingOrder) {
+            _uiState.value = current.copy(promoDraft = value, promoError = false)
+        }
+    }
+
+    fun onApplyPromo() {
+        val current = _uiState.value
+        if (current !is CheckoutUiState.Ready || current.isPlacingOrder) return
+        val discount = DemoPromoCodes.discountFor(promoDraft)
+        if (discount == null) {
+            appliedPromoCode = ""
+            promoDiscount = Money.brl(0)
+            _uiState.value = current.copy(
+                appliedPromoCode = "",
+                promoDiscount = Money.brl(0),
+                promoError = true,
+            )
+            return
+        }
+        appliedPromoCode = promoDraft.trim().uppercase()
+        promoDiscount = discount
+        _uiState.value = current.copy(
+            appliedPromoCode = appliedPromoCode,
+            promoDiscount = discount,
+            promoError = false,
+        )
+    }
+
     fun onPlaceOrder() {
         val current = _uiState.value
         if (current !is CheckoutUiState.Ready || current.isPlacingOrder) return
@@ -108,6 +146,8 @@ class CheckoutViewModel @Inject constructor(
                 paymentMethodId = selectedPaymentMethodId,
                 deliveryInstructions = deliveryInstructions,
                 tip = selectedTip,
+                promoCode = appliedPromoCode,
+                promoDiscount = promoDiscount,
             )
             result.fold(
                 onSuccess = { order ->

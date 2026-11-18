@@ -91,6 +91,13 @@
     <string name="customer_checkout_tip_title">Gorjeta para o entregador</string>
     <string name="customer_checkout_tip_supporting">Opcional. Soma ao total do pedido.</string>
     <string name="customer_checkout_tip_none">Sem gorjeta</string>
+    <string name="customer_checkout_promo_title">Cupom</string>
+    <string name="customer_checkout_promo_supporting">Demo: use BORA10 para R$ 10 de desconto.</string>
+    <string name="customer_checkout_promo_label">Código</string>
+    <string name="customer_checkout_promo_hint">Ex.: BORA10</string>
+    <string name="customer_checkout_promo_apply">Aplicar cupom</string>
+    <string name="customer_checkout_promo_error">Cupom inválido nesta demonstração.</string>
+    <string name="customer_checkout_promo_discount">Desconto (%1$s)</string>
     <string name="customer_checkout_instructions_title">Instruções de entrega</string>
     <string name="customer_checkout_instructions_supporting">Opcional. O entregador vê este texto no pedido.</string>
     <string name="customer_checkout_instructions_label">Instruções</string>
