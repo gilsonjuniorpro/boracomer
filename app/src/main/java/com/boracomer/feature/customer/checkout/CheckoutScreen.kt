@@ -37,6 +37,7 @@ import com.boracomer.core.money.Money
 import com.boracomer.core.money.formatBrl
 import com.boracomer.core.order.domain.CourierTipPresets
 import com.boracomer.core.order.domain.OrderFulfillment
+import com.boracomer.core.order.domain.OrderSchedulePresets
 import com.boracomer.core.payment.domain.PaymentMethod
 import com.boracomer.core.payment.domain.PaymentMethodId
 
@@ -58,6 +59,7 @@ fun CheckoutRoute(
         onBack = onBack,
         onRetry = viewModel::refresh,
         onSelectFulfillment = viewModel::onSelectFulfillment,
+        onSelectScheduleDelay = viewModel::onSelectScheduleDelay,
         onSelectPaymentMethod = viewModel::onSelectPaymentMethod,
         onDeliveryInstructionsChange = viewModel::onDeliveryInstructionsChange,
         onSelectTip = viewModel::onSelectTip,
@@ -74,6 +76,7 @@ fun CheckoutScreen(
     onBack: () -> Unit,
     onRetry: () -> Unit,
     onSelectFulfillment: (OrderFulfillment) -> Unit,
+    onSelectScheduleDelay: (Int) -> Unit,
     onSelectPaymentMethod: (PaymentMethodId) -> Unit,
     onDeliveryInstructionsChange: (String) -> Unit,
     onSelectTip: (Money) -> Unit,
@@ -108,6 +111,7 @@ fun CheckoutScreen(
                     paymentMethods = uiState.paymentMethods,
                     selectedPaymentMethodId = uiState.selectedPaymentMethodId,
                     fulfillment = uiState.fulfillment,
+                    scheduleDelayMinutes = uiState.scheduleDelayMinutes,
                     deliveryInstructions = uiState.deliveryInstructions,
                     selectedTip = uiState.effectiveTip,
                     promoDraft = uiState.promoDraft,
@@ -118,6 +122,7 @@ fun CheckoutScreen(
                     isPlacingOrder = uiState.isPlacingOrder,
                     placeOrderError = uiState.placeOrderError,
                     onSelectFulfillment = onSelectFulfillment,
+                    onSelectScheduleDelay = onSelectScheduleDelay,
                     onSelectPaymentMethod = onSelectPaymentMethod,
                     onDeliveryInstructionsChange = onDeliveryInstructionsChange,
                     onSelectTip = onSelectTip,
@@ -160,6 +165,7 @@ private fun ColumnScope.CheckoutQuoteContent(
     paymentMethods: List<PaymentMethod>,
     selectedPaymentMethodId: PaymentMethodId,
     fulfillment: OrderFulfillment,
+    scheduleDelayMinutes: Int,
     deliveryInstructions: String,
     selectedTip: Money,
     promoDraft: String,
@@ -170,6 +176,7 @@ private fun ColumnScope.CheckoutQuoteContent(
     isPlacingOrder: Boolean,
     placeOrderError: Boolean,
     onSelectFulfillment: (OrderFulfillment) -> Unit,
+    onSelectScheduleDelay: (Int) -> Unit,
     onSelectPaymentMethod: (PaymentMethodId) -> Unit,
     onDeliveryInstructionsChange: (String) -> Unit,
     onSelectTip: (Money) -> Unit,
@@ -232,6 +239,38 @@ private fun ColumnScope.CheckoutQuoteContent(
                     enabled = !isPlacingOrder,
                     label = { Text(text = stringResource(R.string.customer_checkout_fulfillment_pickup)) },
                 )
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = stringResource(R.string.customer_checkout_schedule_title),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                text = stringResource(R.string.customer_checkout_schedule_supporting),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                OrderSchedulePresets.delayMinutes.forEach { delay ->
+                    FilterChip(
+                        selected = scheduleDelayMinutes == delay,
+                        onClick = { onSelectScheduleDelay(delay) },
+                        enabled = !isPlacingOrder,
+                        label = {
+                            Text(
+                                text = if (delay == OrderSchedulePresets.ASAP_MINUTES) {
+                                    stringResource(R.string.customer_checkout_schedule_asap)
+                                } else {
+                                    stringResource(R.string.customer_checkout_schedule_later, delay)
+                                },
+                            )
+                        },
+                    )
+                }
             }
             Spacer(modifier = Modifier.height(12.dp))
         }

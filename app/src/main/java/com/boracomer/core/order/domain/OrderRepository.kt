@@ -13,6 +13,7 @@ interface OrderRepository {
         promoCode: String = "",
         promoDiscount: Money = Money.brl(0),
         fulfillment: OrderFulfillment = OrderFulfillment.DELIVERY,
+        scheduleDelayMinutes: Int = OrderSchedulePresets.ASAP_MINUTES,
     ): Result<PlacedOrder>
 
     suspend fun getOrder(orderId: OrderId): Result<PlacedOrder>

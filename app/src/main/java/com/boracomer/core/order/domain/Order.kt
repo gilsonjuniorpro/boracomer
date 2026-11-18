@@ -60,6 +60,7 @@ data class PlacedOrder(
     val fulfillment: OrderFulfillment = OrderFulfillment.DELIVERY,
     val collectedFromRestaurant: Boolean = false,
     val redistributionCount: Int = 0,
+    val scheduledForEpochMillis: Long? = null,
 ) {
     init {
         require(restaurantName.isNotBlank())
@@ -69,6 +70,7 @@ data class PlacedOrder(
         require(etaMinutesMax >= etaMinutesMin)
         require(placedAtEpochMillis > 0)
         require(redistributionCount >= 0)
+        scheduledForEpochMillis?.let { require(it >= placedAtEpochMillis) }
         rating?.let { require(it in 1..5) }
     }
 }
@@ -76,6 +78,10 @@ data class PlacedOrder(
 sealed class PlaceOrderError : Exception() {
     data object InvalidPaymentMethod : PlaceOrderError() {
         private fun readResolve(): Any = InvalidPaymentMethod
+    }
+
+    data object InvalidSchedule : PlaceOrderError() {
+        private fun readResolve(): Any = InvalidSchedule
     }
 
     data class QuoteUnavailable(override val cause: Throwable?) : PlaceOrderError()
