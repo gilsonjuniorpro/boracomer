@@ -181,6 +181,11 @@
     <string name="restaurant_store_paused_hint">Clientes veem a loja como pausada na descoberta.</string>
     <string name="courier_hub_title">Experiência do entregador</string>
     <string name="courier_hub_supporting">Em breve: disponibilidade, ofertas, coleta e entrega com PIN.</string>
+    <string name="courier_earnings_title">Ganhos da sessão</string>
+    <string name="courier_earnings_deliveries">Entregas concluídas: %1$d</string>
+    <string name="courier_earnings_base">Taxa base: %1$s</string>
+    <string name="courier_earnings_tips">Gorjetas: %1$s</string>
+    <string name="courier_earnings_total">Total: %1$s</string>
     <string name="courier_offers_title">Entregas disponíveis</string>
     <string name="courier_offers_supporting">Fique online para ver pedidos prontos para coleta na demonstração.</string>
     <string name="courier_offers_online">Online</string>

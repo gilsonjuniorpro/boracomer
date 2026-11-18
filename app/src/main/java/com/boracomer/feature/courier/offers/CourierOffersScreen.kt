@@ -94,6 +94,40 @@ fun CourierOffersScreen(
                     )
                 }
                 Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    text = stringResource(R.string.courier_earnings_title),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    text = stringResource(
+                        R.string.courier_earnings_deliveries,
+                        uiState.earnings.completedDeliveries,
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Text(
+                    text = stringResource(
+                        R.string.courier_earnings_base,
+                        uiState.earnings.baseEarnings.formatBrl(),
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Text(
+                    text = stringResource(
+                        R.string.courier_earnings_tips,
+                        uiState.earnings.tips.formatBrl(),
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Text(
+                    text = stringResource(
+                        R.string.courier_earnings_total,
+                        uiState.earnings.total.formatBrl(),
+                    ),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.secondary,
+                )
+                Spacer(modifier = Modifier.height(12.dp))
                 LazyColumn(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
