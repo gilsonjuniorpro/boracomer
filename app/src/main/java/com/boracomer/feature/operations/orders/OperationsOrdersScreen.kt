@@ -31,6 +31,7 @@ import com.boracomer.R
 import com.boracomer.core.demo.DemoNetworkSimulator
 import com.boracomer.core.money.Money
 import com.boracomer.core.money.formatBrl
+import com.boracomer.core.order.domain.OrderFulfillment
 import com.boracomer.core.order.domain.OrderId
 import com.boracomer.core.order.domain.OrderOpsFlagsMapper
 import com.boracomer.core.order.domain.OrderStatus
@@ -51,6 +52,7 @@ fun OperationsOrdersRoute(
         onSwitchProfile = onSwitchProfile,
         onCancelOrder = viewModel::onCancelOrder,
         onRefundOrder = viewModel::onRefundOrder,
+        onRedistributeCourier = viewModel::onRedistributeCourier,
         onLatencySelected = viewModel::onLatencySelected,
         onForceFailureChanged = viewModel::onForceFailureChanged,
         modifier = modifier,
@@ -63,6 +65,7 @@ fun OperationsOrdersScreen(
     onSwitchProfile: () -> Unit,
     onCancelOrder: (OrderId) -> Unit,
     onRefundOrder: (OrderId) -> Unit,
+    onRedistributeCourier: (OrderId) -> Unit,
     onLatencySelected: (Long) -> Unit,
     onForceFailureChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
@@ -168,6 +171,7 @@ fun OperationsOrdersScreen(
                                 order = order,
                                 onCancelOrder = onCancelOrder,
                                 onRefundOrder = onRefundOrder,
+                                onRedistributeCourier = onRedistributeCourier,
                             )
                             HorizontalDivider()
                         }
@@ -211,6 +215,7 @@ private fun OperationsOrderRow(
     order: PlacedOrder,
     onCancelOrder: (OrderId) -> Unit,
     onRefundOrder: (OrderId) -> Unit,
+    onRedistributeCourier: (OrderId) -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -225,6 +230,15 @@ private fun OperationsOrderRow(
         Text(text = stringResource(R.string.operations_orders_row_restaurant, order.restaurantName))
         Text(text = stringResource(R.string.operations_orders_row_status, statusLabel(order.status)))
         Text(text = stringResource(R.string.operations_orders_row_total, order.total.formatBrl()))
+        if (order.redistributionCount > 0) {
+            Text(
+                text = stringResource(
+                    R.string.operations_orders_row_redistributions,
+                    order.redistributionCount,
+                ),
+                color = MaterialTheme.colorScheme.tertiary,
+            )
+        }
         val flags = OrderOpsFlagsMapper.from(order)
         if (flags.tipMinor > 0L) {
             Text(
@@ -259,6 +273,17 @@ private fun OperationsOrderRow(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(text = stringResource(R.string.operations_orders_action_cancel))
+            }
+        }
+        val canRedistribute = order.fulfillment == OrderFulfillment.DELIVERY &&
+            (order.status == OrderStatus.READY_FOR_PICKUP ||
+                order.status == OrderStatus.OUT_FOR_DELIVERY)
+        if (canRedistribute) {
+            OutlinedButton(
+                onClick = { onRedistributeCourier(order.id) },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(text = stringResource(R.string.operations_orders_action_redistribute))
             }
         }
         val canRefund = !order.refunded &&

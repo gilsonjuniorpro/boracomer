@@ -59,6 +59,7 @@ data class PlacedOrder(
     val promoDiscount: Money = Money.brl(0),
     val fulfillment: OrderFulfillment = OrderFulfillment.DELIVERY,
     val collectedFromRestaurant: Boolean = false,
+    val redistributionCount: Int = 0,
 ) {
     init {
         require(restaurantName.isNotBlank())
@@ -67,6 +68,7 @@ data class PlacedOrder(
         require(etaMinutesMin > 0)
         require(etaMinutesMax >= etaMinutesMin)
         require(placedAtEpochMillis > 0)
+        require(redistributionCount >= 0)
         rating?.let { require(it in 1..5) }
     }
 }
@@ -219,5 +221,19 @@ sealed class MarkCollectedError : Exception() {
 
     data object AlreadyCollected : MarkCollectedError() {
         private fun readResolve(): Any = AlreadyCollected
+    }
+}
+
+sealed class RedistributeCourierError : Exception() {
+    data object NotFound : RedistributeCourierError() {
+        private fun readResolve(): Any = NotFound
+    }
+
+    data object InvalidStatus : RedistributeCourierError() {
+        private fun readResolve(): Any = InvalidStatus
+    }
+
+    data object PickupOnly : RedistributeCourierError() {
+        private fun readResolve(): Any = PickupOnly
     }
 }

@@ -52,6 +52,12 @@ class OperationsOrdersViewModel @Inject constructor(
         }
     }
 
+    fun onRedistributeCourier(orderId: OrderId) {
+        viewModelScope.launch {
+            orderRepository.redistributeCourier(orderId)
+        }
+    }
+
     fun onLatencySelected(latencyMillis: Long) {
         networkSimulator.latencyMillis = latencyMillis
     }
