@@ -1,6 +1,7 @@
 package com.boracomer.feature.customer.restaurants
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,12 +13,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -31,6 +36,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.boracomer.R
 import com.boracomer.core.catalog.domain.FulfillmentMode
 import com.boracomer.core.catalog.domain.RestaurantAvailability
+import com.boracomer.core.catalog.domain.RestaurantDiscoveryFilter
 import com.boracomer.core.catalog.domain.RestaurantId
 import com.boracomer.core.catalog.domain.RestaurantSummary
 import com.boracomer.core.money.Money
@@ -49,6 +55,11 @@ fun RestaurantListRoute(
         onRetry = viewModel::refresh,
         onSwitchProfile = onSwitchProfile,
         onRestaurantClick = onRestaurantClick,
+        onQueryChange = viewModel::onQueryChange,
+        onCuisineSelected = viewModel::onCuisineSelected,
+        onMaxPriceTierSelected = viewModel::onMaxPriceTierSelected,
+        onMaxEtaMinutesSelected = viewModel::onMaxEtaMinutesSelected,
+        onClearFilters = viewModel::clearFilters,
         modifier = modifier,
     )
 }
@@ -59,6 +70,11 @@ fun RestaurantListScreen(
     onRetry: () -> Unit,
     onSwitchProfile: () -> Unit,
     onRestaurantClick: (RestaurantId) -> Unit,
+    onQueryChange: (String) -> Unit,
+    onCuisineSelected: (String?) -> Unit,
+    onMaxPriceTierSelected: (Int?) -> Unit,
+    onMaxEtaMinutesSelected: (Int?) -> Unit,
+    onClearFilters: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -118,20 +134,36 @@ fun RestaurantListScreen(
             }
 
             is RestaurantListUiState.Success -> {
-                LazyColumn(
-                    modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(bottom = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(0.dp),
-                ) {
-                    items(
-                        items = uiState.restaurants,
-                        key = { it.id.value },
-                    ) { restaurant ->
-                        RestaurantRow(
-                            restaurant = restaurant,
-                            onClick = { onRestaurantClick(restaurant.id) },
-                        )
-                        HorizontalDivider()
+                DiscoveryControls(
+                    filter = uiState.filter,
+                    availableCuisines = uiState.availableCuisines,
+                    onQueryChange = onQueryChange,
+                    onCuisineSelected = onCuisineSelected,
+                    onMaxPriceTierSelected = onMaxPriceTierSelected,
+                    onMaxEtaMinutesSelected = onMaxEtaMinutesSelected,
+                    onClearFilters = onClearFilters,
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                if (uiState.restaurants.isEmpty()) {
+                    Text(
+                        text = stringResource(R.string.customer_restaurants_no_matches),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(bottom = 16.dp),
+                    ) {
+                        items(
+                            items = uiState.restaurants,
+                            key = { it.id.value },
+                        ) { restaurant ->
+                            RestaurantRow(
+                                restaurant = restaurant,
+                                onClick = { onRestaurantClick(restaurant.id) },
+                            )
+                            HorizontalDivider()
+                        }
                     }
                 }
             }
@@ -144,6 +176,121 @@ fun RestaurantListScreen(
                 .padding(top = 8.dp),
         ) {
             Text(text = stringResource(R.string.action_switch_demo_profile))
+        }
+    }
+}
+
+@Composable
+private fun DiscoveryControls(
+    filter: RestaurantDiscoveryFilter,
+    availableCuisines: List<String>,
+    onQueryChange: (String) -> Unit,
+    onCuisineSelected: (String?) -> Unit,
+    onMaxPriceTierSelected: (Int?) -> Unit,
+    onMaxEtaMinutesSelected: (Int?) -> Unit,
+    onClearFilters: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val searchDescription = stringResource(R.string.customer_restaurants_search_a11y)
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedTextField(
+            value = filter.query,
+            onValueChange = onQueryChange,
+            modifier = Modifier
+                .fillMaxWidth()
+                .semantics { contentDescription = searchDescription },
+            singleLine = true,
+            label = { Text(text = stringResource(R.string.customer_restaurants_search_label)) },
+            placeholder = { Text(text = stringResource(R.string.customer_restaurants_search_hint)) },
+        )
+
+        Text(
+            text = stringResource(R.string.customer_restaurants_filter_cuisine),
+            style = MaterialTheme.typography.labelLarge,
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            FilterChip(
+                selected = filter.cuisine == null,
+                onClick = { onCuisineSelected(null) },
+                label = { Text(text = stringResource(R.string.customer_restaurants_filter_all)) },
+            )
+            availableCuisines.forEach { cuisine ->
+                FilterChip(
+                    selected = filter.cuisine == cuisine,
+                    onClick = {
+                        onCuisineSelected(if (filter.cuisine == cuisine) null else cuisine)
+                    },
+                    label = { Text(text = cuisine) },
+                )
+            }
+        }
+
+        Text(
+            text = stringResource(R.string.customer_restaurants_filter_price),
+            style = MaterialTheme.typography.labelLarge,
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            listOf(null, 1, 2, 3, 4).forEach { tier ->
+                FilterChip(
+                    selected = filter.maxPriceTier == tier,
+                    onClick = { onMaxPriceTierSelected(tier) },
+                    label = {
+                        Text(
+                            text = if (tier == null) {
+                                stringResource(R.string.customer_restaurants_filter_all)
+                            } else {
+                                stringResource(
+                                    R.string.customer_restaurants_filter_price_tier,
+                                    "R$".repeat(tier),
+                                )
+                            },
+                        )
+                    },
+                )
+            }
+        }
+
+        Text(
+            text = stringResource(R.string.customer_restaurants_filter_eta),
+            style = MaterialTheme.typography.labelLarge,
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            listOf(null, 30, 45, 60).forEach { eta ->
+                FilterChip(
+                    selected = filter.maxEtaMinutes == eta,
+                    onClick = { onMaxEtaMinutesSelected(eta) },
+                    label = {
+                        Text(
+                            text = if (eta == null) {
+                                stringResource(R.string.customer_restaurants_filter_all)
+                            } else {
+                                stringResource(R.string.customer_restaurants_filter_eta_value, eta)
+                            },
+                        )
+                    },
+                )
+            }
+        }
+
+        if (filter.hasActiveConstraints) {
+            TextButton(onClick = onClearFilters) {
+                Text(text = stringResource(R.string.customer_restaurants_clear_filters))
+            }
         }
     }
 }

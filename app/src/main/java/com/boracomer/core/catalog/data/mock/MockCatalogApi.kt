@@ -1,10 +1,16 @@
 package com.boracomer.core.catalog.data.mock
 
 import com.boracomer.core.catalog.data.CatalogDataSource
+import com.boracomer.core.catalog.data.dto.DiscoverRestaurantsRequestDto
+import com.boracomer.core.catalog.data.dto.DiscoverRestaurantsResponseDto
 import com.boracomer.core.catalog.data.dto.ListRestaurantsResponseDto
 import com.boracomer.core.catalog.data.dto.RestaurantMenuResponseDto
 import com.boracomer.core.catalog.data.dto.RestaurantResponseDto
+import com.boracomer.core.catalog.data.mapper.toDomain
 import com.boracomer.core.catalog.domain.CatalogError
+import com.boracomer.core.catalog.domain.RestaurantDiscoveryFilter
+import com.boracomer.core.catalog.domain.RestaurantId
+import com.boracomer.core.catalog.domain.applyDiscoveryFilter
 import com.boracomer.core.demo.DemoNetworkSimulator
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -20,6 +26,30 @@ class MockCatalogApi @Inject constructor(
     override suspend fun listRestaurants(): ListRestaurantsResponseDto =
         networkSimulator.run {
             ListRestaurantsResponseDto(restaurants = CatalogSeed.restaurants)
+        }
+
+    override suspend fun discoverRestaurants(
+        request: DiscoverRestaurantsRequestDto,
+    ): DiscoverRestaurantsResponseDto =
+        networkSimulator.run {
+            val filter = RestaurantDiscoveryFilter(
+                query = request.query,
+                cuisine = request.cuisine,
+                maxPriceTier = request.maxPriceTier,
+                maxEtaMinutes = request.maxEtaMinutes,
+            )
+            val dishMatches = CatalogSeed.restaurantIdsMatchingDishQuery(filter.normalizedQuery)
+                .map(::RestaurantId)
+                .toSet()
+            val filtered = CatalogSeed.restaurants
+                .map { it.toDomain() }
+                .applyDiscoveryFilter(filter, dishMatches)
+            DiscoverRestaurantsResponseDto(
+                restaurants = filtered.map { summary ->
+                    checkNotNull(CatalogSeed.restaurantById(summary.id.value))
+                },
+                availableCuisines = CatalogSeed.availableCuisines(),
+            )
         }
 
     override suspend fun getRestaurant(restaurantId: String): RestaurantResponseDto =

@@ -1,6 +1,8 @@
 package com.boracomer.core.catalog.fakes
 
 import com.boracomer.core.catalog.data.CatalogDataSource
+import com.boracomer.core.catalog.data.dto.DiscoverRestaurantsRequestDto
+import com.boracomer.core.catalog.data.dto.DiscoverRestaurantsResponseDto
 import com.boracomer.core.catalog.data.dto.ListRestaurantsResponseDto
 import com.boracomer.core.catalog.data.dto.RestaurantMenuResponseDto
 import com.boracomer.core.catalog.data.dto.RestaurantResponseDto
@@ -9,6 +11,7 @@ import com.boracomer.core.catalog.domain.CatalogError
 
 class FakeCatalogDataSource(
     var response: ListRestaurantsResponseDto = ListRestaurantsResponseDto(emptyList()),
+    var discoverResponse: DiscoverRestaurantsResponseDto? = null,
     var restaurantResponse: RestaurantResponseDto? = null,
     var menuResponse: RestaurantMenuResponseDto? = null,
     var error: Throwable? = null,
@@ -16,6 +19,16 @@ class FakeCatalogDataSource(
     override suspend fun listRestaurants(): ListRestaurantsResponseDto {
         error?.let { throw it }
         return response
+    }
+
+    override suspend fun discoverRestaurants(
+        request: DiscoverRestaurantsRequestDto,
+    ): DiscoverRestaurantsResponseDto {
+        error?.let { throw it }
+        return discoverResponse ?: DiscoverRestaurantsResponseDto(
+            restaurants = response.restaurants,
+            availableCuisines = response.restaurants.map { it.cuisine }.distinct().sorted(),
+        )
     }
 
     override suspend fun getRestaurant(restaurantId: String): RestaurantResponseDto {

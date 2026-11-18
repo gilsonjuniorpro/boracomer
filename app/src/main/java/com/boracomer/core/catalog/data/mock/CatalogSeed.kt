@@ -89,6 +89,22 @@ object CatalogSeed {
     fun menuByRestaurantId(id: String): RestaurantMenuResponseDto? =
         menusByRestaurantId[id]
 
+    fun availableCuisines(): List<String> =
+        restaurants.map { it.cuisine }.distinct().sorted()
+
+    fun restaurantIdsMatchingDishQuery(query: String): Set<String> {
+        val normalized = query.trim().lowercase()
+        if (normalized.isEmpty()) return emptySet()
+        return menusByRestaurantId.filterValues { menu ->
+            menu.categories.any { category ->
+                category.items.any { item ->
+                    item.name.lowercase().contains(normalized) ||
+                        item.description.lowercase().contains(normalized)
+                }
+            }
+        }.keys
+    }
+
     private fun botecoMenu() = RestaurantMenuResponseDto(
         restaurantId = "rst_boteco_do_centro",
         categories = listOf(
