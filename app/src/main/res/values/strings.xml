@@ -190,6 +190,9 @@
     <string name="restaurant_orders_action_accept">Aceitar pedido</string>
     <string name="restaurant_orders_action_start_prep">Iniciar preparo</string>
     <string name="restaurant_orders_action_mark_ready">Marcar pronto para coleta</string>
+    <string name="restaurant_orders_eta">Prazo: %1$d–%2$d min</string>
+    <string name="restaurant_orders_eta_bump">Ajustar prazo</string>
+    <string name="restaurant_orders_eta_bump_value">+%1$d min</string>
     <string name="restaurant_store_managed">Loja: %1$s</string>
     <string name="restaurant_store_open">Aberta</string>
     <string name="restaurant_store_paused">Pausada</string>

@@ -188,3 +188,21 @@ sealed class RateOrderError : Exception() {
         private fun readResolve(): Any = InvalidRating
     }
 }
+
+sealed class UpdateOrderEtaError : Exception() {
+    data object NotFound : UpdateOrderEtaError() {
+        private fun readResolve(): Any = NotFound
+    }
+
+    data object InvalidStatus : UpdateOrderEtaError() {
+        private fun readResolve(): Any = InvalidStatus
+    }
+
+    data object InvalidRange : UpdateOrderEtaError() {
+        private fun readResolve(): Any = InvalidRange
+    }
+}
+
+object RestaurantEtaPresets {
+    val bumpMinutes: List<Int> = listOf(10, 20)
+}

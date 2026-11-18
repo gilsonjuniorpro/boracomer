@@ -19,6 +19,7 @@ import com.boracomer.core.order.domain.RateOrderError
 import com.boracomer.core.order.domain.RefundError
 import com.boracomer.core.order.domain.RejectOrderError
 import com.boracomer.core.order.domain.ReorderError
+import com.boracomer.core.order.domain.UpdateOrderEtaError
 import com.boracomer.core.order.domain.UpdateOrderStatusError
 import com.boracomer.core.payment.data.PaymentMethodSeed
 import com.boracomer.core.payment.domain.PaymentMethodId
@@ -231,6 +232,29 @@ class InMemoryOrderRepository @Inject constructor(
             ordersState.update { it + (orderId.value to updated) }
             Result.success(updated)
         }
+
+    override suspend fun updateEta(
+        orderId: OrderId,
+        etaMinutesMin: Int,
+        etaMinutesMax: Int,
+    ): Result<PlacedOrder> = networkSimulator.run {
+        if (etaMinutesMin <= 0 || etaMinutesMax < etaMinutesMin) {
+            return@run Result.failure(UpdateOrderEtaError.InvalidRange)
+        }
+        val current = ordersState.value[orderId.value]
+            ?: return@run Result.failure(UpdateOrderEtaError.NotFound)
+        val editable = current.status == OrderStatus.ACCEPTED ||
+            current.status == OrderStatus.PREPARING
+        if (!editable) {
+            return@run Result.failure(UpdateOrderEtaError.InvalidStatus)
+        }
+        val updated = current.copy(
+            etaMinutesMin = etaMinutesMin,
+            etaMinutesMax = etaMinutesMax,
+        )
+        ordersState.update { it + (orderId.value to updated) }
+        Result.success(updated)
+    }
 
     companion object {
         const val DEMO_DELIVERY_PIN = "4242"

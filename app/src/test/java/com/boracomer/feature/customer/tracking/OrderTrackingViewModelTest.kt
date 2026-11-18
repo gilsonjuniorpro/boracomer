@@ -92,5 +92,6 @@ class OrderTrackingViewModelTest {
         override suspend fun refundOrder(orderId: OrderId) = error("unused")
         override suspend fun rejectOrder(orderId: OrderId, reason: String) = error("unused")
         override suspend fun rateOrder(orderId: OrderId, rating: Int) = error("unused")
+        override suspend fun updateEta(orderId: OrderId, etaMinutesMin: Int, etaMinutesMax: Int) = error("unused")
     }
 }
