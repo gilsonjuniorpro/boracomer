@@ -39,6 +39,7 @@ class InMemoryOrderDeliveryPinTest {
         repository.updateStatus(order.id, OrderStatus.PREPARING).getOrThrow()
         repository.updateStatus(order.id, OrderStatus.READY_FOR_PICKUP).getOrThrow()
         val out = repository.updateStatus(order.id, OrderStatus.OUT_FOR_DELIVERY).getOrThrow()
+        repository.markCollected(order.id).getOrThrow()
 
         assertThat(out.deliveryPin).isEqualTo(InMemoryOrderRepository.DEMO_DELIVERY_PIN)
         assertThat(repository.confirmDelivery(order.id, "0000").exceptionOrNull())
