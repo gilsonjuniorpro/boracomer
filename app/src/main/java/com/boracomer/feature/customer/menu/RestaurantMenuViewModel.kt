@@ -31,6 +31,8 @@ class RestaurantMenuViewModel @Inject constructor(
     private val _uiState = MutableStateFlow<RestaurantMenuUiState>(RestaurantMenuUiState.Loading)
     val uiState: StateFlow<RestaurantMenuUiState> = _uiState.asStateFlow()
 
+    private var query: String = ""
+
     init {
         refresh()
     }
@@ -49,8 +51,17 @@ class RestaurantMenuViewModel @Inject constructor(
                 else -> RestaurantMenuUiState.Success(
                     restaurant = restaurantResult.getOrThrow(),
                     menu = menuResult.getOrThrow(),
+                    query = query,
                 )
             }
+        }
+    }
+
+    fun onQueryChange(value: String) {
+        query = value
+        val current = _uiState.value
+        if (current is RestaurantMenuUiState.Success) {
+            _uiState.value = current.copy(query = value)
         }
     }
 }

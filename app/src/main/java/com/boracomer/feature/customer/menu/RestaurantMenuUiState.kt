@@ -2,6 +2,7 @@ package com.boracomer.feature.customer.menu
 
 import com.boracomer.core.catalog.domain.RestaurantMenu
 import com.boracomer.core.catalog.domain.RestaurantSummary
+import com.boracomer.core.catalog.domain.filterByQuery
 
 enum class RestaurantMenuErrorReason {
     NOT_FOUND,
@@ -15,7 +16,11 @@ sealed interface RestaurantMenuUiState {
     data class Success(
         val restaurant: RestaurantSummary,
         val menu: RestaurantMenu,
-    ) : RestaurantMenuUiState
+        val query: String = "",
+    ) : RestaurantMenuUiState {
+        val visibleMenu: RestaurantMenu
+            get() = menu.filterByQuery(query)
+    }
 
     data class Error(
         val reason: RestaurantMenuErrorReason,

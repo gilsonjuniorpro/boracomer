@@ -39,6 +39,9 @@
     <string name="customer_restaurants_no_matches">Nenhum restaurante corresponde à busca ou aos filtros.</string>
     <string name="action_back">Voltar</string>
     <string name="customer_menu_loading">Carregando cardápio</string>
+    <string name="customer_menu_search_label">Buscar no cardápio</string>
+    <string name="customer_menu_search_hint">Ex.: burger, temaki, sobremesa</string>
+    <string name="customer_menu_search_empty">Nenhum item corresponde à busca.</string>
     <string name="customer_menu_error_not_found">Restaurante ou cardápio não encontrado.</string>
     <string name="customer_menu_error_unavailable">Cardápio indisponível no momento.</string>
     <string name="customer_menu_error_unknown">Não foi possível carregar o cardápio.</string>

@@ -17,6 +17,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -50,6 +51,7 @@ fun RestaurantMenuRoute(
         onBack = onBack,
         onOpenCart = onOpenCart,
         onMenuItemClick = onMenuItemClick,
+        onQueryChange = viewModel::onQueryChange,
         modifier = modifier,
     )
 }
@@ -61,6 +63,7 @@ fun RestaurantMenuScreen(
     onBack: () -> Unit,
     onOpenCart: () -> Unit,
     onMenuItemClick: (MenuItemId) -> Unit,
+    onQueryChange: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -107,32 +110,46 @@ fun RestaurantMenuScreen(
 
             is RestaurantMenuUiState.Success -> {
                 RestaurantHeader(restaurant = uiState.restaurant)
-                Spacer(modifier = Modifier.height(16.dp))
-                LazyColumn(
-                    modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(bottom = 16.dp),
-                ) {
-                    uiState.menu.categories.forEach { category ->
-                        item(key = "cat_${category.id}") {
-                            Text(
-                                text = category.name,
-                                style = MaterialTheme.typography.titleLarge,
-                                modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
-                            )
-                        }
-                        items(
-                            items = category.items,
-                            key = { it.id.value },
-                        ) { item ->
-                            MenuItemRow(
-                                item = item,
-                                onClick = {
-                                    if (item.available) {
-                                        onMenuItemClick(item.id)
-                                    }
-                                },
-                            )
-                            HorizontalDivider()
+                Spacer(modifier = Modifier.height(12.dp))
+                OutlinedTextField(
+                    value = uiState.query,
+                    onValueChange = onQueryChange,
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(text = stringResource(R.string.customer_menu_search_label)) },
+                    placeholder = { Text(text = stringResource(R.string.customer_menu_search_hint)) },
+                    singleLine = true,
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                val visibleMenu = uiState.visibleMenu
+                if (visibleMenu.categories.isEmpty()) {
+                    Text(text = stringResource(R.string.customer_menu_search_empty))
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(bottom = 16.dp),
+                    ) {
+                        visibleMenu.categories.forEach { category ->
+                            item(key = "cat_${category.id}") {
+                                Text(
+                                    text = category.name,
+                                    style = MaterialTheme.typography.titleLarge,
+                                    modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
+                                )
+                            }
+                            items(
+                                items = category.items,
+                                key = { it.id.value },
+                            ) { item ->
+                                MenuItemRow(
+                                    item = item,
+                                    onClick = {
+                                        if (item.available) {
+                                            onMenuItemClick(item.id)
+                                        }
+                                    },
+                                )
+                                HorizontalDivider()
+                            }
                         }
                     }
                 }
