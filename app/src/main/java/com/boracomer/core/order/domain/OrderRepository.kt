@@ -27,4 +27,6 @@ interface OrderRepository {
     suspend fun refundOrder(orderId: OrderId): Result<PlacedOrder>
 
     suspend fun rejectOrder(orderId: OrderId, reason: String): Result<PlacedOrder>
+
+    suspend fun rateOrder(orderId: OrderId, rating: Int): Result<PlacedOrder>
 }

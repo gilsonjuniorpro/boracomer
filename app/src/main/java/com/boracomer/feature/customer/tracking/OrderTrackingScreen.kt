@@ -1,13 +1,18 @@
 package com.boracomer.feature.customer.tracking
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -34,6 +39,7 @@ fun OrderTrackingRoute(
         uiState = uiState,
         onBack = onBack,
         onDone = onDone,
+        onRateOrder = viewModel::onRateOrder,
         modifier = modifier,
     )
 }
@@ -43,6 +49,7 @@ fun OrderTrackingScreen(
     uiState: OrderTrackingUiState,
     onBack: () -> Unit,
     onDone: () -> Unit,
+    onRateOrder: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -101,6 +108,49 @@ fun OrderTrackingScreen(
                         },
                     )
                     Spacer(modifier = Modifier.height(8.dp))
+                }
+                if (uiState.order.status == OrderStatus.DELIVERED) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(R.string.customer_order_tracking_rating_title),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    val rating = uiState.order.rating
+                    if (rating != null) {
+                        Text(
+                            text = stringResource(
+                                R.string.customer_order_tracking_rating_saved,
+                                rating,
+                            ),
+                            color = MaterialTheme.colorScheme.secondary,
+                        )
+                    } else {
+                        Text(
+                            text = stringResource(R.string.customer_order_tracking_rating_supporting),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Row(
+                            modifier = Modifier.horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            (1..5).forEach { stars ->
+                                FilterChip(
+                                    selected = false,
+                                    onClick = { onRateOrder(stars) },
+                                    label = {
+                                        Text(
+                                            text = stringResource(
+                                                R.string.customer_order_tracking_rating_value,
+                                                stars,
+                                            ),
+                                        )
+                                    },
+                                )
+                            }
+                        }
+                    }
                 }
                 Spacer(modifier = Modifier.height(16.dp))
                 Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) {

@@ -103,5 +103,6 @@ class OperationsOrdersViewModelTest {
         override suspend fun reorder(orderId: OrderId) = error("unused")
         override suspend fun refundOrder(orderId: OrderId) = error("unused")
         override suspend fun rejectOrder(orderId: OrderId, reason: String) = error("unused")
+        override suspend fun rateOrder(orderId: OrderId, rating: Int) = error("unused")
     }
 }
