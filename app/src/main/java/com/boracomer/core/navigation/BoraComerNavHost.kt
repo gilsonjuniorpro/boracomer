@@ -19,6 +19,7 @@ import com.boracomer.core.demo.domain.DemoProfile
 import com.boracomer.feature.courier.CourierHubRoute
 import com.boracomer.feature.customer.CustomerHubRoute
 import com.boracomer.feature.customer.cart.CartRoute
+import com.boracomer.feature.customer.checkout.CheckoutRoute
 import com.boracomer.feature.customer.menu.MenuItemConfiguratorRoute
 import com.boracomer.feature.customer.menu.RestaurantMenuRoute
 import com.boracomer.feature.operations.OperationsHubRoute
@@ -99,7 +100,13 @@ fun BoraComerNavHost(
             )
         }
         composable<CartRoute> {
-            CartRoute(onBack = { navController.popBackStack() })
+            CartRoute(
+                onBack = { navController.popBackStack() },
+                onCheckout = { navController.navigate(CheckoutRoute) },
+            )
+        }
+        composable<CheckoutRoute> {
+            CheckoutRoute(onBack = { navController.popBackStack() })
         }
         composable<RestaurantHubRoute> {
             RestaurantHubRoute(onSwitchProfile = ::switchProfile)
