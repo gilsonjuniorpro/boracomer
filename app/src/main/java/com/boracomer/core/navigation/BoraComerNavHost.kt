@@ -84,6 +84,7 @@ fun BoraComerNavHost(
                 onOrderClick = { orderId ->
                     navController.navigate(OrderTrackingRoute(orderId = orderId))
                 },
+                onOpenCart = { navController.navigate(CartRoute) },
             )
         }
         composable<RestaurantMenuRoute> { entry ->

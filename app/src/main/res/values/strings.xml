@@ -105,6 +105,8 @@
     <string name="customer_order_history_row_restaurant">Restaurante: %1$s</string>
     <string name="customer_order_history_row_total">Total: %1$s</string>
     <string name="customer_order_history_row_status">Status: %1$s</string>
+    <string name="customer_order_history_reorder">Pedir de novo</string>
+    <string name="customer_order_history_reorder_error">Não foi possível montar o carrinho a partir deste pedido.</string>
     <string name="order_status_placed">Pedido recebido</string>
     <string name="order_status_accepted">Restaurante aceitou</string>
     <string name="order_status_preparing">Em preparo</string>

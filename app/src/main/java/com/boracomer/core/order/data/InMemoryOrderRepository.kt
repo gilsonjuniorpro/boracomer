@@ -1,15 +1,19 @@
 package com.boracomer.core.order.data
 
+import com.boracomer.core.cart.domain.AddCartItemRequest
+import com.boracomer.core.cart.domain.Cart
 import com.boracomer.core.cart.domain.CartRepository
 import com.boracomer.core.checkout.domain.CheckoutRepository
 import com.boracomer.core.demo.DemoClock
 import com.boracomer.core.demo.DemoNetworkSimulator
 import com.boracomer.core.order.domain.OrderId
+import com.boracomer.core.order.domain.OrderLine
 import com.boracomer.core.order.domain.OrderRepository
 import com.boracomer.core.order.domain.OrderStatus
 import com.boracomer.core.order.domain.OrderStatusTransitions
 import com.boracomer.core.order.domain.PlaceOrderError
 import com.boracomer.core.order.domain.PlacedOrder
+import com.boracomer.core.order.domain.ReorderError
 import com.boracomer.core.order.domain.UpdateOrderStatusError
 import com.boracomer.core.payment.data.PaymentMethodSeed
 import com.boracomer.core.payment.domain.PaymentMethodId
@@ -55,6 +59,16 @@ class InMemoryOrderRepository @Inject constructor(
                 etaMinutesMax = quote.etaMinutesMax,
                 placedAtEpochMillis = clock.nowEpochMillis(),
                 status = OrderStatus.PLACED,
+                lines = quote.lines.map { line ->
+                    OrderLine(
+                        menuItemId = line.menuItemId,
+                        name = line.name,
+                        unitPrice = line.unitPrice,
+                        quantity = line.quantity,
+                        notes = line.notes,
+                        selectedModifiers = line.selectedModifiers,
+                    )
+                },
             )
             ordersState.update { current -> current + (order.id.value to order) }
             cartRepository.clear()
@@ -114,6 +128,31 @@ class InMemoryOrderRepository @Inject constructor(
             ordersState.update { it + (orderId.value to updated) }
             Result.success(updated)
         }
+
+    override suspend fun reorder(orderId: OrderId): Result<Cart> = networkSimulator.run {
+        val order = ordersState.value[orderId.value]
+            ?: return@run Result.failure(ReorderError.NotFound)
+        if (order.lines.isEmpty()) {
+            return@run Result.failure(ReorderError.EmptyLines)
+        }
+        cartRepository.replaceWith(
+            restaurantId = order.restaurantId,
+            restaurantName = order.restaurantName,
+            lines = order.lines.map { line ->
+                AddCartItemRequest(
+                    restaurantId = order.restaurantId,
+                    restaurantName = order.restaurantName,
+                    menuItemId = line.menuItemId,
+                    name = line.name,
+                    unitPrice = line.unitPrice,
+                    quantity = line.quantity,
+                    notes = line.notes,
+                    selectedModifiers = line.selectedModifiers,
+                    replaceExistingRestaurant = true,
+                )
+            },
+        )
+    }
 
     companion object {
         const val DEMO_DELIVERY_PIN = "4242"
