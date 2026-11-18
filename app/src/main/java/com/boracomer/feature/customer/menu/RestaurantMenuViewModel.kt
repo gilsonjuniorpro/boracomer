@@ -32,6 +32,7 @@ class RestaurantMenuViewModel @Inject constructor(
     val uiState: StateFlow<RestaurantMenuUiState> = _uiState.asStateFlow()
 
     private var query: String = ""
+    private var excludedAllergens: Set<String> = emptySet()
 
     init {
         refresh()
@@ -52,6 +53,7 @@ class RestaurantMenuViewModel @Inject constructor(
                     restaurant = restaurantResult.getOrThrow(),
                     menu = menuResult.getOrThrow(),
                     query = query,
+                    excludedAllergens = excludedAllergens,
                 )
             }
         }
@@ -62,6 +64,18 @@ class RestaurantMenuViewModel @Inject constructor(
         val current = _uiState.value
         if (current is RestaurantMenuUiState.Success) {
             _uiState.value = current.copy(query = value)
+        }
+    }
+
+    fun onToggleExcludedAllergen(allergen: String) {
+        excludedAllergens = if (allergen in excludedAllergens) {
+            excludedAllergens - allergen
+        } else {
+            excludedAllergens + allergen
+        }
+        val current = _uiState.value
+        if (current is RestaurantMenuUiState.Success) {
+            _uiState.value = current.copy(excludedAllergens = excludedAllergens)
         }
     }
 }

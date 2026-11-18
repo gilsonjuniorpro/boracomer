@@ -1,6 +1,7 @@
 package com.boracomer.feature.customer.menu
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,8 +13,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -52,6 +55,7 @@ fun RestaurantMenuRoute(
         onOpenCart = onOpenCart,
         onMenuItemClick = onMenuItemClick,
         onQueryChange = viewModel::onQueryChange,
+        onToggleExcludedAllergen = viewModel::onToggleExcludedAllergen,
         modifier = modifier,
     )
 }
@@ -64,6 +68,7 @@ fun RestaurantMenuScreen(
     onOpenCart: () -> Unit,
     onMenuItemClick: (MenuItemId) -> Unit,
     onQueryChange: (String) -> Unit,
+    onToggleExcludedAllergen: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -119,6 +124,33 @@ fun RestaurantMenuScreen(
                     placeholder = { Text(text = stringResource(R.string.customer_menu_search_hint)) },
                     singleLine = true,
                 )
+                if (uiState.availableAllergens.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(R.string.customer_menu_allergens_filter_label),
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                    Text(
+                        text = stringResource(R.string.customer_menu_allergens_filter_supporting),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        uiState.availableAllergens.forEach { allergen ->
+                            FilterChip(
+                                selected = allergen in uiState.excludedAllergens,
+                                onClick = { onToggleExcludedAllergen(allergen) },
+                                label = { Text(text = allergen) },
+                            )
+                        }
+                    }
+                }
                 Spacer(modifier = Modifier.height(12.dp))
                 val visibleMenu = uiState.visibleMenu
                 if (visibleMenu.categories.isEmpty()) {
