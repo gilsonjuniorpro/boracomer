@@ -46,6 +46,8 @@ import com.boracomer.core.money.formatBrl
 fun RestaurantListRoute(
     onSwitchProfile: () -> Unit,
     onRestaurantClick: (RestaurantId) -> Unit,
+    onChangeAddress: () -> Unit,
+    selectedAddressLabel: String?,
     modifier: Modifier = Modifier,
     viewModel: RestaurantListViewModel = hiltViewModel(),
 ) {
@@ -55,6 +57,8 @@ fun RestaurantListRoute(
         onRetry = viewModel::refresh,
         onSwitchProfile = onSwitchProfile,
         onRestaurantClick = onRestaurantClick,
+        onChangeAddress = onChangeAddress,
+        selectedAddressLabel = selectedAddressLabel,
         onQueryChange = viewModel::onQueryChange,
         onCuisineSelected = viewModel::onCuisineSelected,
         onMaxPriceTierSelected = viewModel::onMaxPriceTierSelected,
@@ -70,6 +74,8 @@ fun RestaurantListScreen(
     onRetry: () -> Unit,
     onSwitchProfile: () -> Unit,
     onRestaurantClick: (RestaurantId) -> Unit,
+    onChangeAddress: () -> Unit,
+    selectedAddressLabel: String?,
     onQueryChange: (String) -> Unit,
     onCuisineSelected: (String?) -> Unit,
     onMaxPriceTierSelected: (Int?) -> Unit,
@@ -96,6 +102,15 @@ fun RestaurantListScreen(
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        if (!selectedAddressLabel.isNullOrBlank()) {
+            Text(
+                text = stringResource(R.string.customer_address_serving, selectedAddressLabel),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            TextButton(onClick = onChangeAddress) {
+                Text(text = stringResource(R.string.customer_address_change))
+            }
+        }
         Spacer(modifier = Modifier.height(16.dp))
 
         when (uiState) {
