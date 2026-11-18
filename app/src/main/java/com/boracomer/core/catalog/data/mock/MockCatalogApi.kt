@@ -10,8 +10,10 @@ import com.boracomer.core.catalog.data.mapper.toDomain
 import com.boracomer.core.catalog.domain.CatalogError
 import com.boracomer.core.catalog.domain.RestaurantDiscoveryFilter
 import com.boracomer.core.catalog.domain.RestaurantId
+import com.boracomer.core.catalog.data.dto.RestaurantSummaryDto
 import com.boracomer.core.catalog.domain.applyDiscoveryFilter
 import com.boracomer.core.demo.DemoNetworkSimulator
+import com.boracomer.core.restaurant.domain.RestaurantStoreRepository
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -22,10 +24,11 @@ import javax.inject.Singleton
 @Singleton
 class MockCatalogApi @Inject constructor(
     private val networkSimulator: DemoNetworkSimulator,
+    private val restaurantStoreRepository: RestaurantStoreRepository,
 ) : CatalogDataSource {
     override suspend fun listRestaurants(): ListRestaurantsResponseDto =
         networkSimulator.run {
-            ListRestaurantsResponseDto(restaurants = CatalogSeed.restaurants)
+            ListRestaurantsResponseDto(restaurants = CatalogSeed.restaurants.map(::withStoreAvailability))
         }
 
     override suspend fun discoverRestaurants(
@@ -42,11 +45,12 @@ class MockCatalogApi @Inject constructor(
                 .map(::RestaurantId)
                 .toSet()
             val filtered = CatalogSeed.restaurants
+                .map(::withStoreAvailability)
                 .map { it.toDomain() }
                 .applyDiscoveryFilter(filter, dishMatches)
             DiscoverRestaurantsResponseDto(
                 restaurants = filtered.map { summary ->
-                    checkNotNull(CatalogSeed.restaurantById(summary.id.value))
+                    withStoreAvailability(checkNotNull(CatalogSeed.restaurantById(summary.id.value)))
                 },
                 availableCuisines = CatalogSeed.availableCuisines(),
             )
@@ -56,8 +60,18 @@ class MockCatalogApi @Inject constructor(
         networkSimulator.run {
             val restaurant = CatalogSeed.restaurantById(restaurantId)
                 ?: throw CatalogError.NotFound
-            RestaurantResponseDto(restaurant = restaurant)
+            RestaurantResponseDto(restaurant = withStoreAvailability(restaurant))
         }
+
+    private fun withStoreAvailability(restaurant: RestaurantSummaryDto): RestaurantSummaryDto {
+        val managed = restaurantStoreRepository.managedRestaurantId.value
+        if (restaurant.id != managed) return restaurant
+        return if (restaurantStoreRepository.isPausedNow()) {
+            restaurant.copy(availability = "PAUSED")
+        } else {
+            restaurant.copy(availability = "OPEN")
+        }
+    }
 
     override suspend fun getMenu(restaurantId: String): RestaurantMenuResponseDto =
         networkSimulator.run {

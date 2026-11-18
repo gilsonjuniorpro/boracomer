@@ -9,8 +9,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -41,6 +43,7 @@ fun RestaurantOrdersRoute(
         uiState = uiState,
         onSwitchProfile = onSwitchProfile,
         onAdvanceOrder = viewModel::onAdvanceOrder,
+        onToggleStorePaused = viewModel::onToggleStorePaused,
         modifier = modifier,
     )
 }
@@ -50,6 +53,7 @@ fun RestaurantOrdersScreen(
     uiState: RestaurantOrdersUiState,
     onSwitchProfile: () -> Unit,
     onAdvanceOrder: (OrderId) -> Unit,
+    onToggleStorePaused: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -74,6 +78,37 @@ fun RestaurantOrdersScreen(
             }
 
             is RestaurantOrdersUiState.Ready -> {
+                Text(
+                    text = stringResource(
+                        R.string.restaurant_store_managed,
+                        uiState.managedRestaurantName,
+                    ),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = !uiState.storePaused,
+                        onClick = { onToggleStorePaused(false) },
+                        label = { Text(text = stringResource(R.string.restaurant_store_open)) },
+                    )
+                    FilterChip(
+                        selected = uiState.storePaused,
+                        onClick = { onToggleStorePaused(true) },
+                        label = { Text(text = stringResource(R.string.restaurant_store_paused)) },
+                    )
+                }
+                Text(
+                    text = stringResource(
+                        if (uiState.storePaused) {
+                            R.string.restaurant_store_paused_hint
+                        } else {
+                            R.string.restaurant_store_open_hint
+                        },
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(modifier = Modifier.height(12.dp))
                 LazyColumn(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(8.dp),

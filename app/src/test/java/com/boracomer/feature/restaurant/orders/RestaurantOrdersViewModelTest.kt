@@ -7,6 +7,7 @@ import com.boracomer.core.order.domain.OrderRepository
 import com.boracomer.core.order.domain.OrderStatus
 import com.boracomer.core.order.domain.PlacedOrder
 import com.boracomer.core.payment.domain.PaymentMethodId
+import com.boracomer.core.restaurant.data.InMemoryRestaurantStoreRepository
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -44,7 +45,10 @@ class RestaurantOrdersViewModelTest {
             sampleOrder("ord_2", OrderStatus.PREPARING, placedAt = 2),
             sampleOrder("ord_3", OrderStatus.DELIVERED, placedAt = 1),
         )
-        val viewModel = RestaurantOrdersViewModel(FakeOrderRepository(MutableStateFlow(orders)))
+        val viewModel = RestaurantOrdersViewModel(
+            FakeOrderRepository(MutableStateFlow(orders)),
+            InMemoryRestaurantStoreRepository(),
+        )
         advanceUntilIdle()
 
         val state = viewModel.uiState.value as RestaurantOrdersUiState.Ready
