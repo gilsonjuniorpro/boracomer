@@ -157,5 +157,6 @@ class CheckoutViewModelPlaceOrderTest {
         override suspend fun confirmDelivery(orderId: OrderId, pin: String) = error("unused")
         override suspend fun reorder(orderId: OrderId) = error("unused")
         override suspend fun refundOrder(orderId: OrderId) = error("unused")
+        override suspend fun rejectOrder(orderId: OrderId, reason: String) = error("unused")
     }
 }

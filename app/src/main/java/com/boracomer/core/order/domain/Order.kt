@@ -51,6 +51,7 @@ data class PlacedOrder(
     val deliveryPin: String? = null,
     val lines: List<OrderLine> = emptyList(),
     val refunded: Boolean = false,
+    val rejectionReason: String? = null,
 ) {
     init {
         require(restaurantName.isNotBlank())
@@ -139,4 +140,26 @@ sealed class RefundError : Exception() {
     data object AlreadyRefunded : RefundError() {
         private fun readResolve(): Any = AlreadyRefunded
     }
+}
+
+sealed class RejectOrderError : Exception() {
+    data object NotFound : RejectOrderError() {
+        private fun readResolve(): Any = NotFound
+    }
+
+    data object InvalidStatus : RejectOrderError() {
+        private fun readResolve(): Any = InvalidStatus
+    }
+
+    data object BlankReason : RejectOrderError() {
+        private fun readResolve(): Any = BlankReason
+    }
+}
+
+object RestaurantRejectReasons {
+    const val OUT_OF_STOCK = "Sem ingredientes"
+    const val CLOSING_SOON = "Loja fechando"
+    const val INVALID_ORDER = "Pedido inválido"
+
+    val presets: List<String> = listOf(OUT_OF_STOCK, CLOSING_SOON, INVALID_ORDER)
 }
