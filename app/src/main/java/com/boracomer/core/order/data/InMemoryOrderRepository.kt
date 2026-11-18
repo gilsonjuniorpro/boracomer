@@ -70,4 +70,9 @@ class InMemoryOrderRepository @Inject constructor(
 
     override fun observeOrder(orderId: OrderId): Flow<PlacedOrder?> =
         ordersState.asStateFlow().map { it[orderId.value] }
+
+    override fun observeOrders(): Flow<List<PlacedOrder>> =
+        ordersState.asStateFlow().map { orders ->
+            orders.values.sortedByDescending { it.placedAtEpochMillis }
+        }
 }

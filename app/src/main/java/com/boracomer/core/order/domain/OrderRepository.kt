@@ -9,4 +9,6 @@ interface OrderRepository {
     suspend fun getOrder(orderId: OrderId): Result<PlacedOrder>
 
     fun observeOrder(orderId: OrderId): Flow<PlacedOrder?>
+
+    fun observeOrders(): Flow<List<PlacedOrder>>
 }

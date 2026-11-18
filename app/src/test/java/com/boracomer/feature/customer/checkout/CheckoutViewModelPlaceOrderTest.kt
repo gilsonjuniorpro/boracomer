@@ -152,5 +152,6 @@ class CheckoutViewModelPlaceOrderTest {
         }
 
         override fun observeOrder(orderId: OrderId): Flow<PlacedOrder?> = flowOf(null)
+        override fun observeOrders(): Flow<List<PlacedOrder>> = flowOf(emptyList())
     }
 }

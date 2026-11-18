@@ -129,6 +129,16 @@
     <string name="fulfillment_delivery_and_pickup">Entrega e retirada</string>
     <string name="restaurant_hub_title">Experiência do restaurante</string>
     <string name="restaurant_hub_supporting">Em breve: fila de pedidos, cardápio, pausa da loja e confirmação de retirada.</string>
+    <string name="restaurant_orders_title">Pedidos do restaurante</string>
+    <string name="restaurant_orders_supporting">Novos pedidos da demonstração aparecem aqui assim que o cliente confirma.</string>
+    <string name="restaurant_orders_incoming_section">Novos</string>
+    <string name="restaurant_orders_incoming_empty">Nenhum pedido novo no momento.</string>
+    <string name="restaurant_orders_active_section">Em andamento</string>
+    <string name="restaurant_orders_active_empty">Nenhum pedido em preparo.</string>
+    <string name="restaurant_orders_row_id">Pedido %1$s</string>
+    <string name="restaurant_orders_row_address">Entrega: %1$s</string>
+    <string name="restaurant_orders_row_total">Total: %1$s</string>
+    <string name="restaurant_orders_row_status">Status: %1$s</string>
     <string name="courier_hub_title">Experiência do entregador</string>
     <string name="courier_hub_supporting">Em breve: disponibilidade, ofertas, coleta e entrega com PIN.</string>
     <string name="operations_hub_title">Experiência da operação</string>
