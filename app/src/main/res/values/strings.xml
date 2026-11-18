@@ -46,6 +46,8 @@
     <string name="customer_menu_search_label">Buscar no cardápio</string>
     <string name="customer_menu_search_hint">Ex.: burger, temaki, sobremesa</string>
     <string name="customer_menu_search_empty">Nenhum item corresponde à busca.</string>
+    <string name="customer_menu_allergens_filter_label">Excluir alérgenos</string>
+    <string name="customer_menu_allergens_filter_supporting">Toque para esconder itens que contenham o alérgeno.</string>
     <string name="customer_menu_error_not_found">Restaurante ou cardápio não encontrado.</string>
     <string name="customer_menu_error_unavailable">Cardápio indisponível no momento.</string>
     <string name="customer_menu_error_unknown">Não foi possível carregar o cardápio.</string>
