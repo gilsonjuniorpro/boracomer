@@ -46,8 +46,9 @@ class CartViewModelEditingTest {
         viewModel.onIncreaseQuantity(lineId)
         advanceUntilIdle()
 
-        val state = viewModel.uiState.value as CartUiState.Content
-        assertThat(state.cart.lines.single().quantity).isEqualTo(2)
+        val state = viewModel.uiState.first {
+            it is CartUiState.Content && it.cart.lines.singleOrNull()?.quantity == 2
+        } as CartUiState.Content
         assertThat(state.cart.subtotal.amountMinor).isEqualTo(4000)
     }
 
@@ -62,7 +63,9 @@ class CartViewModelEditingTest {
         viewModel.onDecreaseQuantity(lineId)
         advanceUntilIdle()
 
-        val state = viewModel.uiState.value as CartUiState.Content
+        val state = viewModel.uiState.first {
+            it is CartUiState.Content && it.cart.isEmpty
+        } as CartUiState.Content
         assertThat(state.cart.isEmpty).isTrue()
     }
 
@@ -77,7 +80,9 @@ class CartViewModelEditingTest {
         viewModel.onNotesChange(lineId, "Bem passado")
         advanceUntilIdle()
 
-        val state = viewModel.uiState.value as CartUiState.Content
+        val state = viewModel.uiState.first {
+            it is CartUiState.Content && it.cart.lines.singleOrNull()?.notes == "Bem passado"
+        } as CartUiState.Content
         assertThat(state.cart.lines.single().notes).isEqualTo("Bem passado")
     }
 
