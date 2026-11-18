@@ -7,5 +7,7 @@ sealed interface OperationsOrdersUiState {
 
     data class Ready(
         val orders: List<PlacedOrder>,
+        val latencyMillis: Long,
+        val forceFailure: Boolean,
     ) : OperationsOrdersUiState
 }
