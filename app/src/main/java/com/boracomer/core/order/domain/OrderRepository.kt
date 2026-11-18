@@ -18,4 +18,6 @@ interface OrderRepository {
     suspend fun confirmDelivery(orderId: OrderId, pin: String): Result<PlacedOrder>
 
     suspend fun reorder(orderId: OrderId): Result<Cart>
+
+    suspend fun refundOrder(orderId: OrderId): Result<PlacedOrder>
 }

@@ -45,6 +45,7 @@ fun OperationsOrdersRoute(
         uiState = uiState,
         onSwitchProfile = onSwitchProfile,
         onCancelOrder = viewModel::onCancelOrder,
+        onRefundOrder = viewModel::onRefundOrder,
         onLatencySelected = viewModel::onLatencySelected,
         onForceFailureChanged = viewModel::onForceFailureChanged,
         modifier = modifier,
@@ -56,6 +57,7 @@ fun OperationsOrdersScreen(
     uiState: OperationsOrdersUiState,
     onSwitchProfile: () -> Unit,
     onCancelOrder: (OrderId) -> Unit,
+    onRefundOrder: (OrderId) -> Unit,
     onLatencySelected: (Long) -> Unit,
     onForceFailureChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
@@ -137,6 +139,7 @@ fun OperationsOrdersScreen(
                             OperationsOrderRow(
                                 order = order,
                                 onCancelOrder = onCancelOrder,
+                                onRefundOrder = onRefundOrder,
                             )
                             HorizontalDivider()
                         }
@@ -155,6 +158,7 @@ fun OperationsOrdersScreen(
 private fun OperationsOrderRow(
     order: PlacedOrder,
     onCancelOrder: (OrderId) -> Unit,
+    onRefundOrder: (OrderId) -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -169,6 +173,12 @@ private fun OperationsOrderRow(
         Text(text = stringResource(R.string.operations_orders_row_restaurant, order.restaurantName))
         Text(text = stringResource(R.string.operations_orders_row_status, statusLabel(order.status)))
         Text(text = stringResource(R.string.operations_orders_row_total, order.total.formatBrl()))
+        if (order.refunded) {
+            Text(
+                text = stringResource(R.string.operations_orders_row_refunded),
+                color = MaterialTheme.colorScheme.tertiary,
+            )
+        }
         val canCancel = order.status != OrderStatus.CANCELLED && order.status != OrderStatus.DELIVERED
         if (canCancel) {
             Button(
@@ -176,6 +186,16 @@ private fun OperationsOrderRow(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(text = stringResource(R.string.operations_orders_action_cancel))
+            }
+        }
+        val canRefund = !order.refunded &&
+            (order.status == OrderStatus.CANCELLED || order.status == OrderStatus.DELIVERED)
+        if (canRefund) {
+            OutlinedButton(
+                onClick = { onRefundOrder(order.id) },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(text = stringResource(R.string.operations_orders_action_refund))
             }
         }
     }
