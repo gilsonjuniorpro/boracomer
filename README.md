@@ -15,7 +15,7 @@ Bora Comer walks through a full delivery loop in São Paulo–style demo data:
 | **Customer** | Pick a delivery address and coverage area, discover restaurants, browse menus with modifiers, build a single-restaurant cart, check out with fees and payment method, place an order, and track status live. |
 | **Restaurant** | See incoming orders, accept them, start preparation, and mark them ready for pickup. |
 | **Courier** | Go online/offline, accept ready-for-pickup offers, and mark deliveries as completed. |
-| **Operations** | *(Next slices)* Oversee coverage, cancellations, and support-style actions across the demo marketplace. |
+| **Operations** | View all demo orders and cancel non-terminal ones. |
 
 Money is stored in **minor units (BRL cents)** end-to-end so catalog, cart, checkout, and orders stay integer-safe.
 
@@ -154,10 +154,10 @@ If the cart already has items from another restaurant, the app asks before repla
 
 Planned or partial next slices:
 
-- Operations hub: marketplace-wide order overview, cancel / refund flows
 - Restaurant: pause store, reject order with reason
 - Courier: delivery PIN / proof of delivery
 - Customer: order history and reorder
+- Operations: refund / redistribution flows
 - Stronger demo controls (latency / failure toggles in UI)
 
 ---
