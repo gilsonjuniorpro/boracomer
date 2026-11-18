@@ -172,7 +172,10 @@
     <string name="courier_offers_row_address">Entrega: %1$s</string>
     <string name="courier_offers_row_total">Total: %1$s</string>
     <string name="courier_offers_action_accept">Aceitar entrega</string>
-    <string name="courier_offers_action_delivered">Marcar como entregue</string>
+    <string name="courier_offers_action_delivered">Confirmar entrega com PIN</string>
+    <string name="courier_delivery_pin_label">PIN do cliente</string>
+    <string name="courier_delivery_pin_expected">PIN da demo: %1$s</string>
+    <string name="courier_delivery_pin_error">PIN incorreto. Use o PIN da demonstração.</string>
     <string name="operations_hub_title">Experiência da operação</string>
     <string name="operations_hub_supporting">Em breve: cobertura, redistribuição, cancelamentos, reembolsos e suporte.</string>
     <string name="operations_orders_title">Visão operacional de pedidos</string>

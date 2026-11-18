@@ -92,5 +92,7 @@ class RestaurantOrdersRejectViewModelTest {
             lastStatus = status
             return Result.success(orders.value.first { it.id == orderId }.copy(status = status))
         }
+
+        override suspend fun confirmDelivery(orderId: OrderId, pin: String) = error("unused")
     }
 }

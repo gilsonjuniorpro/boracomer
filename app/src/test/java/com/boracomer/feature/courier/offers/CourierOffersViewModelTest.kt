@@ -104,5 +104,6 @@ class CourierOffersViewModelTest {
             flowOf(orders.firstOrNull { it.id == orderId })
         override fun observeOrders(): Flow<List<PlacedOrder>> = flowOf(orders)
         override suspend fun updateStatus(orderId: OrderId, status: OrderStatus) = error("unused")
+        override suspend fun confirmDelivery(orderId: OrderId, pin: String) = error("unused")
     }
 }

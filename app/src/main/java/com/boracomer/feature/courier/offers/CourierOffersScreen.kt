@@ -16,6 +16,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -42,7 +43,8 @@ fun CourierOffersRoute(
         onSwitchProfile = onSwitchProfile,
         onToggleOnline = viewModel::onToggleOnline,
         onAcceptOffer = viewModel::onAcceptOffer,
-        onMarkDelivered = viewModel::onMarkDelivered,
+        onPinDraftChange = viewModel::onPinDraftChange,
+        onConfirmDelivery = viewModel::onConfirmDelivery,
         modifier = modifier,
     )
 }
@@ -53,7 +55,8 @@ fun CourierOffersScreen(
     onSwitchProfile: () -> Unit,
     onToggleOnline: (Boolean) -> Unit,
     onAcceptOffer: (OrderId) -> Unit,
-    onMarkDelivered: (OrderId) -> Unit,
+    onPinDraftChange: (String) -> Unit,
+    onConfirmDelivery: (OrderId) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -106,10 +109,12 @@ fun CourierOffersScreen(
                         item { Text(text = stringResource(R.string.courier_offers_active_empty)) }
                     } else {
                         item {
-                            CourierOrderRow(
+                            ActiveDeliveryCard(
                                 order = active,
-                                actionLabel = stringResource(R.string.courier_offers_action_delivered),
-                                onAction = { onMarkDelivered(active.id) },
+                                pinDraft = uiState.pinDraft,
+                                pinError = uiState.pinError,
+                                onPinDraftChange = onPinDraftChange,
+                                onConfirmDelivery = { onConfirmDelivery(active.id) },
                             )
                             HorizontalDivider()
                         }
@@ -127,10 +132,9 @@ fun CourierOffersScreen(
                         item { Text(text = stringResource(R.string.courier_offers_available_empty)) }
                     } else {
                         items(uiState.offers, key = { it.id.value }) { order ->
-                            CourierOrderRow(
+                            CourierOfferRow(
                                 order = order,
-                                actionLabel = stringResource(R.string.courier_offers_action_accept),
-                                onAction = { onAcceptOffer(order.id) },
+                                onAccept = { onAcceptOffer(order.id) },
                             )
                             HorizontalDivider()
                         }
@@ -146,10 +150,12 @@ fun CourierOffersScreen(
 }
 
 @Composable
-private fun CourierOrderRow(
+private fun ActiveDeliveryCard(
     order: PlacedOrder,
-    actionLabel: String,
-    onAction: () -> Unit,
+    pinDraft: String,
+    pinError: Boolean,
+    onPinDraftChange: (String) -> Unit,
+    onConfirmDelivery: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -164,8 +170,53 @@ private fun CourierOrderRow(
         Text(text = stringResource(R.string.courier_offers_row_restaurant, order.restaurantName))
         Text(text = stringResource(R.string.courier_offers_row_address, order.addressShortLine))
         Text(text = stringResource(R.string.courier_offers_row_total, order.total.formatBrl()))
-        Button(onClick = onAction, modifier = Modifier.fillMaxWidth()) {
-            Text(text = actionLabel)
+        order.deliveryPin?.let { pin ->
+            Text(
+                text = stringResource(R.string.courier_delivery_pin_expected, pin),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.secondary,
+            )
+        }
+        OutlinedTextField(
+            value = pinDraft,
+            onValueChange = onPinDraftChange,
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(text = stringResource(R.string.courier_delivery_pin_label)) },
+            singleLine = true,
+            isError = pinError,
+        )
+        if (pinError) {
+            Text(
+                text = stringResource(R.string.courier_delivery_pin_error),
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+        Button(onClick = onConfirmDelivery, modifier = Modifier.fillMaxWidth()) {
+            Text(text = stringResource(R.string.courier_offers_action_delivered))
+        }
+    }
+}
+
+@Composable
+private fun CourierOfferRow(
+    order: PlacedOrder,
+    onAccept: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.courier_offers_row_id, order.id.value),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Text(text = stringResource(R.string.courier_offers_row_restaurant, order.restaurantName))
+        Text(text = stringResource(R.string.courier_offers_row_address, order.addressShortLine))
+        Text(text = stringResource(R.string.courier_offers_row_total, order.total.formatBrl()))
+        Button(onClick = onAccept, modifier = Modifier.fillMaxWidth()) {
+            Text(text = stringResource(R.string.courier_offers_action_accept))
         }
     }
 }
