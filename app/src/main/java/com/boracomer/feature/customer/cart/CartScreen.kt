@@ -35,6 +35,7 @@ import com.boracomer.core.money.formatBrl
 @Composable
 fun CartRoute(
     onBack: () -> Unit,
+    onCheckout: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: CartViewModel = hiltViewModel(),
 ) {
@@ -42,6 +43,7 @@ fun CartRoute(
     CartScreen(
         uiState = uiState,
         onBack = onBack,
+        onCheckout = onCheckout,
         onIncreaseQuantity = viewModel::onIncreaseQuantity,
         onDecreaseQuantity = viewModel::onDecreaseQuantity,
         onNotesChange = viewModel::onNotesChange,
@@ -55,6 +57,7 @@ fun CartRoute(
 fun CartScreen(
     uiState: CartUiState,
     onBack: () -> Unit,
+    onCheckout: () -> Unit,
     onIncreaseQuantity: (CartLineId) -> Unit,
     onDecreaseQuantity: (CartLineId) -> Unit,
     onNotesChange: (CartLineId, String) -> Unit,
@@ -112,6 +115,13 @@ fun CartScreen(
                         ),
                         style = MaterialTheme.typography.titleMedium,
                     )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Button(
+                        onClick = onCheckout,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(text = stringResource(R.string.customer_cart_checkout))
+                    }
                     Spacer(modifier = Modifier.height(8.dp))
                     OutlinedButton(
                         onClick = onClearCart,

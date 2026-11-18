@@ -1,0 +1,209 @@
+package com.boracomer.feature.customer.checkout
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.boracomer.R
+import com.boracomer.core.checkout.domain.CheckoutQuote
+import com.boracomer.core.money.formatBrl
+
+@Composable
+fun CheckoutRoute(
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: CheckoutViewModel = hiltViewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    CheckoutScreen(
+        uiState = uiState,
+        onBack = onBack,
+        onRetry = viewModel::refresh,
+        modifier = modifier,
+    )
+}
+
+@Composable
+fun CheckoutScreen(
+    uiState: CheckoutUiState,
+    onBack: () -> Unit,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 24.dp, vertical = 24.dp),
+    ) {
+        OutlinedButton(onClick = onBack) {
+            Text(text = stringResource(R.string.action_back))
+        }
+        Spacer(modifier = Modifier.height(12.dp))
+        Text(
+            text = stringResource(R.string.customer_checkout_title),
+            style = MaterialTheme.typography.headlineSmall,
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+
+        when (uiState) {
+            CheckoutUiState.Loading -> {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
+            }
+
+            is CheckoutUiState.Ready -> {
+                CheckoutQuoteContent(quote = uiState.quote)
+            }
+
+            is CheckoutUiState.Blocked -> {
+                Text(
+                    text = stringResource(
+                        when (uiState.reason) {
+                            CheckoutBlockedReason.EMPTY_CART -> R.string.customer_checkout_blocked_empty_cart
+                            CheckoutBlockedReason.MISSING_ADDRESS -> R.string.customer_checkout_blocked_missing_address
+                            CheckoutBlockedReason.OUT_OF_COVERAGE -> R.string.customer_checkout_blocked_out_of_coverage
+                        },
+                    ),
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                Button(onClick = onBack) {
+                    Text(text = stringResource(R.string.action_back))
+                }
+            }
+
+            CheckoutUiState.Failure -> {
+                Text(text = stringResource(R.string.customer_checkout_error_unknown))
+                Spacer(modifier = Modifier.height(12.dp))
+                Button(onClick = onRetry) {
+                    Text(text = stringResource(R.string.action_retry))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ColumnScope.CheckoutQuoteContent(quote: CheckoutQuote) {
+    Text(
+        text = stringResource(R.string.customer_checkout_restaurant, quote.restaurantName),
+        style = MaterialTheme.typography.titleMedium,
+    )
+    Text(
+        text = stringResource(R.string.customer_checkout_address, quote.address.shortLine),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Text(
+        text = stringResource(
+            R.string.customer_checkout_eta,
+            quote.coverageAreaName,
+            quote.etaMinutesMin,
+            quote.etaMinutesMax,
+        ),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Spacer(modifier = Modifier.height(12.dp))
+    LazyColumn(
+        modifier = Modifier.weight(1f),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        items(quote.lines, key = { it.id.value }) { line ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text = stringResource(
+                        R.string.customer_cart_line_title,
+                        line.quantity,
+                        line.name,
+                    ),
+                    modifier = Modifier.weight(1f),
+                )
+                Text(text = line.lineTotal.formatBrl())
+            }
+            HorizontalDivider()
+        }
+    }
+    Spacer(modifier = Modifier.height(8.dp))
+    QuoteMoneyRow(
+        label = stringResource(R.string.customer_checkout_subtotal),
+        value = quote.subtotal.formatBrl(),
+    )
+    QuoteMoneyRow(
+        label = stringResource(R.string.customer_checkout_delivery_fee),
+        value = if (quote.deliveryFee.amountMinor == 0L) {
+            stringResource(R.string.customer_checkout_delivery_free)
+        } else {
+            quote.deliveryFee.formatBrl()
+        },
+    )
+    QuoteMoneyRow(
+        label = stringResource(R.string.customer_checkout_service_fee),
+        value = quote.serviceFee.formatBrl(),
+    )
+    Spacer(modifier = Modifier.height(4.dp))
+    QuoteMoneyRow(
+        label = stringResource(R.string.customer_checkout_total),
+        value = quote.total.formatBrl(),
+        emphasize = true,
+    )
+    Spacer(modifier = Modifier.height(16.dp))
+    Text(
+        text = stringResource(R.string.customer_checkout_payment_placeholder),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+@Composable
+private fun QuoteMoneyRow(
+    label: String,
+    value: String,
+    emphasize: Boolean = false,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            text = label,
+            style = if (emphasize) {
+                MaterialTheme.typography.titleMedium
+            } else {
+                MaterialTheme.typography.bodyLarge
+            },
+        )
+        Text(
+            text = value,
+            style = if (emphasize) {
+                MaterialTheme.typography.titleMedium
+            } else {
+                MaterialTheme.typography.bodyLarge
+            },
+        )
+    }
+}

@@ -1,0 +1,29 @@
+package com.boracomer.core.checkout.data
+
+import com.boracomer.core.address.domain.AddressRepository
+import com.boracomer.core.cart.domain.CartRepository
+import com.boracomer.core.checkout.domain.CheckoutQuote
+import com.boracomer.core.checkout.domain.CheckoutRepository
+import com.boracomer.core.demo.DemoNetworkSimulator
+import kotlinx.coroutines.flow.first
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class CheckoutRepositoryImpl @Inject constructor(
+    private val cartRepository: CartRepository,
+    private val addressRepository: AddressRepository,
+    private val networkSimulator: DemoNetworkSimulator,
+) : CheckoutRepository {
+
+    override suspend fun quote(): Result<CheckoutQuote> = networkSimulator.run {
+        val cart = cartRepository.cart.first()
+        val address = addressRepository.selectedAddress.first()
+        val coverage = if (address == null) {
+            null
+        } else {
+            addressRepository.checkCoverage(address).getOrNull()
+        }
+        CheckoutQuoteCalculator.build(cart = cart, address = address, coverage = coverage)
+    }
+}

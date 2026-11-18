@@ -31,6 +31,9 @@ data class MenuItemConfiguratorRoute(
 @Serializable
 data object CartRoute
 
+@Serializable
+data object CheckoutRoute
+
 fun NavController.navigateToProfileHub(profile: DemoProfile) {
     when (profile) {
         DemoProfile.CUSTOMER -> navigate(CustomerHubRoute) { launchSingleTop = true }
