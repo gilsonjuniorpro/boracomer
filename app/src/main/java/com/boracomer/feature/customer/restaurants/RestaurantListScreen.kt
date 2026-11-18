@@ -1,5 +1,6 @@
 package com.boracomer.feature.customer.restaurants
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -30,15 +31,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.boracomer.R
 import com.boracomer.core.catalog.domain.FulfillmentMode
 import com.boracomer.core.catalog.domain.RestaurantAvailability
+import com.boracomer.core.catalog.domain.RestaurantId
 import com.boracomer.core.catalog.domain.RestaurantSummary
 import com.boracomer.core.money.Money
-import java.text.NumberFormat
-import java.util.Currency
-import java.util.Locale
+import com.boracomer.core.money.formatBrl
 
 @Composable
 fun RestaurantListRoute(
     onSwitchProfile: () -> Unit,
+    onRestaurantClick: (RestaurantId) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RestaurantListViewModel = hiltViewModel(),
 ) {
@@ -47,6 +48,7 @@ fun RestaurantListRoute(
         uiState = uiState,
         onRetry = viewModel::refresh,
         onSwitchProfile = onSwitchProfile,
+        onRestaurantClick = onRestaurantClick,
         modifier = modifier,
     )
 }
@@ -56,6 +58,7 @@ fun RestaurantListScreen(
     uiState: RestaurantListUiState,
     onRetry: () -> Unit,
     onSwitchProfile: () -> Unit,
+    onRestaurantClick: (RestaurantId) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -124,7 +127,10 @@ fun RestaurantListScreen(
                         items = uiState.restaurants,
                         key = { it.id.value },
                     ) { restaurant ->
-                        RestaurantRow(restaurant = restaurant)
+                        RestaurantRow(
+                            restaurant = restaurant,
+                            onClick = { onRestaurantClick(restaurant.id) },
+                        )
                         HorizontalDivider()
                     }
                 }
@@ -145,6 +151,7 @@ fun RestaurantListScreen(
 @Composable
 private fun RestaurantRow(
     restaurant: RestaurantSummary,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val rowDescription = stringResource(
@@ -155,6 +162,7 @@ private fun RestaurantRow(
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .clickable(onClick = onClick)
             .semantics { contentDescription = rowDescription }
             .padding(vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -220,7 +228,7 @@ private fun formatDeliveryFeeLabel(money: Money): String {
     if (money.amountMinor == 0L) {
         return stringResource(R.string.customer_restaurant_delivery_free)
     }
-    return formatDeliveryFee(money)
+    return money.formatBrl()
 }
 
 private fun RestaurantListErrorReason.messageRes(): Int = when (this) {
@@ -238,10 +246,4 @@ private fun FulfillmentMode.labelRes(): Int = when (this) {
     FulfillmentMode.DELIVERY -> R.string.fulfillment_delivery
     FulfillmentMode.PICKUP -> R.string.fulfillment_pickup
     FulfillmentMode.DELIVERY_AND_PICKUP -> R.string.fulfillment_delivery_and_pickup
-}
-
-private fun formatDeliveryFee(money: Money): String {
-    val format = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("pt-BR"))
-    format.currency = Currency.getInstance(money.currencyCode)
-    return format.format(money.amountMinor / 100.0)
 }

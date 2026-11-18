@@ -17,6 +17,7 @@ import com.boracomer.core.demo.DemoSessionViewModel
 import com.boracomer.core.demo.domain.DemoProfile
 import com.boracomer.feature.courier.CourierHubRoute
 import com.boracomer.feature.customer.CustomerHubRoute
+import com.boracomer.feature.customer.menu.RestaurantMenuRoute
 import com.boracomer.feature.operations.OperationsHubRoute
 import com.boracomer.feature.profileselection.ProfileSelectionRoute
 import com.boracomer.feature.restaurant.RestaurantHubRoute
@@ -62,7 +63,17 @@ fun BoraComerNavHost(
             ProfileSelectionRoute(onProfileChosen = ::navigateToProfile)
         }
         composable<CustomerHubRoute> {
-            CustomerHubRoute(onSwitchProfile = ::switchProfile)
+            CustomerHubRoute(
+                onSwitchProfile = ::switchProfile,
+                onRestaurantClick = { restaurantId ->
+                    navController.navigate(RestaurantMenuRoute(restaurantId = restaurantId.value))
+                },
+            )
+        }
+        composable<RestaurantMenuRoute> {
+            RestaurantMenuRoute(
+                onBack = { navController.popBackStack() },
+            )
         }
         composable<RestaurantHubRoute> {
             RestaurantHubRoute(onSwitchProfile = ::switchProfile)

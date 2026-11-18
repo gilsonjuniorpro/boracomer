@@ -19,6 +19,9 @@ data object CourierHubRoute
 @Serializable
 data object OperationsHubRoute
 
+@Serializable
+data class RestaurantMenuRoute(val restaurantId: String)
+
 fun NavController.navigateToProfileHub(profile: DemoProfile) {
     when (profile) {
         DemoProfile.CUSTOMER -> navigate(CustomerHubRoute) { launchSingleTop = true }

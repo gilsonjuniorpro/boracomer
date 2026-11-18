@@ -3,6 +3,8 @@ package com.boracomer.core.catalog.data
 import com.boracomer.core.catalog.data.mapper.toDomain
 import com.boracomer.core.catalog.domain.CatalogError
 import com.boracomer.core.catalog.domain.CatalogRepository
+import com.boracomer.core.catalog.domain.RestaurantId
+import com.boracomer.core.catalog.domain.RestaurantMenu
 import com.boracomer.core.catalog.domain.RestaurantSummary
 import com.boracomer.core.demo.DemoNetworkSimulator
 import javax.inject.Inject
@@ -15,13 +17,24 @@ class CatalogRepositoryImpl @Inject constructor(
     override suspend fun listRestaurants(): Result<List<RestaurantSummary>> =
         runCatching {
             dataSource.listRestaurants().restaurants.map { it.toDomain() }
-        }.fold(
-            onSuccess = { Result.success(it) },
-            onFailure = { throwable ->
-                Result.failure(throwable.toCatalogError())
-            },
-        )
+        }.toCatalogResult()
+
+    override suspend fun getRestaurant(restaurantId: RestaurantId): Result<RestaurantSummary> =
+        runCatching {
+            dataSource.getRestaurant(restaurantId.value).restaurant.toDomain()
+        }.toCatalogResult()
+
+    override suspend fun getMenu(restaurantId: RestaurantId): Result<RestaurantMenu> =
+        runCatching {
+            dataSource.getMenu(restaurantId.value).toDomain()
+        }.toCatalogResult()
 }
+
+private fun <T> Result<T>.toCatalogResult(): Result<T> =
+    fold(
+        onSuccess = { Result.success(it) },
+        onFailure = { Result.failure(it.toCatalogError()) },
+    )
 
 private fun Throwable.toCatalogError(): CatalogError =
     when {

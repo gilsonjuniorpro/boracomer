@@ -5,5 +5,9 @@ sealed class CatalogError : Exception() {
         private fun readResolve(): Any = Unavailable
     }
 
+    data object NotFound : CatalogError() {
+        private fun readResolve(): Any = NotFound
+    }
+
     data class Unknown(override val message: String) : CatalogError()
 }
