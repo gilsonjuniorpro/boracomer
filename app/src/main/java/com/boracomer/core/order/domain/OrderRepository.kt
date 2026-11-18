@@ -13,4 +13,6 @@ interface OrderRepository {
     fun observeOrders(): Flow<List<PlacedOrder>>
 
     suspend fun updateStatus(orderId: OrderId, status: OrderStatus): Result<PlacedOrder>
+
+    suspend fun confirmDelivery(orderId: OrderId, pin: String): Result<PlacedOrder>
 }

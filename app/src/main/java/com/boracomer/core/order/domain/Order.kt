@@ -32,6 +32,7 @@ data class PlacedOrder(
     val etaMinutesMax: Int,
     val placedAtEpochMillis: Long,
     val status: OrderStatus = OrderStatus.PLACED,
+    val deliveryPin: String? = null,
 ) {
     init {
         require(restaurantName.isNotBlank())
@@ -91,5 +92,9 @@ sealed class UpdateOrderStatusError : Exception() {
 
     data object InvalidTransition : UpdateOrderStatusError() {
         private fun readResolve(): Any = InvalidTransition
+    }
+
+    data object InvalidDeliveryPin : UpdateOrderStatusError() {
+        private fun readResolve(): Any = InvalidDeliveryPin
     }
 }

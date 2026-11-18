@@ -9,5 +9,7 @@ sealed interface CourierOffersUiState {
         val isOnline: Boolean,
         val offers: List<PlacedOrder>,
         val activeDelivery: PlacedOrder?,
+        val pinDraft: String = "",
+        val pinError: Boolean = false,
     ) : CourierOffersUiState
 }

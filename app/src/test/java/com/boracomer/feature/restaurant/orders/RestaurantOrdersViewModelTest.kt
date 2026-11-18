@@ -79,5 +79,6 @@ class RestaurantOrdersViewModelTest {
             orders.map { list -> list.firstOrNull { it.id == orderId } }
         override fun observeOrders(): Flow<List<PlacedOrder>> = orders
         override suspend fun updateStatus(orderId: OrderId, status: com.boracomer.core.order.domain.OrderStatus) = error("unused")
+        override suspend fun confirmDelivery(orderId: OrderId, pin: String) = error("unused")
     }
 }

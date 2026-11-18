@@ -94,5 +94,7 @@ class OperationsOrdersViewModelTest {
             orders.value = updated
             return Result.success(updated.first { it.id == orderId })
         }
+
+        override suspend fun confirmDelivery(orderId: OrderId, pin: String) = error("unused")
     }
 }

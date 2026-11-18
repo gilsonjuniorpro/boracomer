@@ -85,8 +85,37 @@ class InMemoryOrderRepository @Inject constructor(
             if (!OrderStatusTransitions.canTransition(current.status, status)) {
                 return@run Result.failure(UpdateOrderStatusError.InvalidTransition)
             }
-            val updated = current.copy(status = status)
+            val updated = when (status) {
+                OrderStatus.OUT_FOR_DELIVERY -> current.copy(
+                    status = status,
+                    deliveryPin = DEMO_DELIVERY_PIN,
+                )
+                OrderStatus.DELIVERED, OrderStatus.CANCELLED -> current.copy(
+                    status = status,
+                    deliveryPin = null,
+                )
+                else -> current.copy(status = status)
+            }
             ordersState.update { it + (orderId.value to updated) }
             Result.success(updated)
         }
+
+    override suspend fun confirmDelivery(orderId: OrderId, pin: String): Result<PlacedOrder> =
+        networkSimulator.run {
+            val current = ordersState.value[orderId.value]
+                ?: return@run Result.failure(UpdateOrderStatusError.NotFound)
+            if (current.status != OrderStatus.OUT_FOR_DELIVERY) {
+                return@run Result.failure(UpdateOrderStatusError.InvalidTransition)
+            }
+            if (pin != current.deliveryPin) {
+                return@run Result.failure(UpdateOrderStatusError.InvalidDeliveryPin)
+            }
+            val updated = current.copy(status = OrderStatus.DELIVERED, deliveryPin = null)
+            ordersState.update { it + (orderId.value to updated) }
+            Result.success(updated)
+        }
+
+    companion object {
+        const val DEMO_DELIVERY_PIN = "4242"
+    }
 }
