@@ -153,6 +153,14 @@
     <string name="customer_order_history_row_status">Status: %1$s</string>
     <string name="customer_order_history_reorder">Pedir de novo</string>
     <string name="customer_order_history_reorder_error">Não foi possível montar o carrinho a partir deste pedido.</string>
+    <string name="customer_order_history_receipt_title">Comprovante simulado</string>
+    <string name="customer_order_history_receipt_payment">Pagamento: %1$s</string>
+    <string name="customer_order_history_receipt_address">Endereço: %1$s</string>
+    <string name="customer_order_history_receipt_line">%1$dx %2$s · %3$s</string>
+    <string name="customer_order_history_receipt_tip">Gorjeta: %1$s</string>
+    <string name="customer_order_history_receipt_promo">Desconto (%1$s): -%2$s</string>
+    <string name="customer_order_history_receipt_fulfillment_delivery">Modalidade: entrega</string>
+    <string name="customer_order_history_receipt_fulfillment_pickup">Modalidade: retirada</string>
     <string name="order_status_placed">Pedido recebido</string>
     <string name="order_status_accepted">Restaurante aceitou</string>
     <string name="order_status_preparing">Em preparo</string>
