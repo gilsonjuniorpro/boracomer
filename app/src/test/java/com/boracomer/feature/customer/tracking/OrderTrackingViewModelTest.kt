@@ -14,6 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -83,5 +84,6 @@ class OrderTrackingViewModelTest {
         override suspend fun placeOrder(paymentMethodId: PaymentMethodId) = error("unused")
         override suspend fun getOrder(orderId: OrderId) = error("unused")
         override fun observeOrder(orderId: OrderId): Flow<PlacedOrder?> = orderFlow
+        override fun observeOrders(): Flow<List<PlacedOrder>> = flowOf(emptyList())
     }
 }
