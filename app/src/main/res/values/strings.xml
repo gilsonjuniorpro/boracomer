@@ -191,6 +191,8 @@
     <string name="operations_orders_row_status">Status: %1$s</string>
     <string name="operations_orders_row_total">Total: %1$s</string>
     <string name="operations_orders_action_cancel">Cancelar pedido</string>
+    <string name="operations_orders_action_refund">Marcar reembolso</string>
+    <string name="operations_orders_row_refunded">Reembolso registrado</string>
     <string name="operations_network_title">Controles da rede demo</string>
     <string name="operations_network_supporting">Ajuste latência e falhas forçadas do backend mock.</string>
     <string name="operations_network_latency_value">%1$d ms</string>

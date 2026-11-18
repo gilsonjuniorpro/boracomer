@@ -42,6 +42,12 @@ class OperationsOrdersViewModel @Inject constructor(
         }
     }
 
+    fun onRefundOrder(orderId: OrderId) {
+        viewModelScope.launch {
+            orderRepository.refundOrder(orderId)
+        }
+    }
+
     fun onLatencySelected(latencyMillis: Long) {
         networkSimulator.latencyMillis = latencyMillis
     }

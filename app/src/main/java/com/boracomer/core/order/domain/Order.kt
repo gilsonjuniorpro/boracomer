@@ -50,6 +50,7 @@ data class PlacedOrder(
     val status: OrderStatus = OrderStatus.PLACED,
     val deliveryPin: String? = null,
     val lines: List<OrderLine> = emptyList(),
+    val refunded: Boolean = false,
 ) {
     init {
         require(restaurantName.isNotBlank())
@@ -123,5 +124,19 @@ sealed class ReorderError : Exception() {
 
     data object EmptyLines : ReorderError() {
         private fun readResolve(): Any = EmptyLines
+    }
+}
+
+sealed class RefundError : Exception() {
+    data object NotFound : RefundError() {
+        private fun readResolve(): Any = NotFound
+    }
+
+    data object NotEligible : RefundError() {
+        private fun readResolve(): Any = NotEligible
+    }
+
+    data object AlreadyRefunded : RefundError() {
+        private fun readResolve(): Any = AlreadyRefunded
     }
 }

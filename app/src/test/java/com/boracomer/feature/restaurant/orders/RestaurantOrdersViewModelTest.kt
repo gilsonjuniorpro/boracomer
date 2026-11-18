@@ -81,5 +81,6 @@ class RestaurantOrdersViewModelTest {
         override suspend fun updateStatus(orderId: OrderId, status: com.boracomer.core.order.domain.OrderStatus) = error("unused")
         override suspend fun confirmDelivery(orderId: OrderId, pin: String) = error("unused")
         override suspend fun reorder(orderId: OrderId) = error("unused")
+        override suspend fun refundOrder(orderId: OrderId) = error("unused")
     }
 }

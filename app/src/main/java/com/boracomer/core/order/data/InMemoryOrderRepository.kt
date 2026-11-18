@@ -13,6 +13,7 @@ import com.boracomer.core.order.domain.OrderStatus
 import com.boracomer.core.order.domain.OrderStatusTransitions
 import com.boracomer.core.order.domain.PlaceOrderError
 import com.boracomer.core.order.domain.PlacedOrder
+import com.boracomer.core.order.domain.RefundError
 import com.boracomer.core.order.domain.ReorderError
 import com.boracomer.core.order.domain.UpdateOrderStatusError
 import com.boracomer.core.payment.data.PaymentMethodSeed
@@ -152,6 +153,22 @@ class InMemoryOrderRepository @Inject constructor(
                 )
             },
         )
+    }
+
+    override suspend fun refundOrder(orderId: OrderId): Result<PlacedOrder> = networkSimulator.run {
+        val current = ordersState.value[orderId.value]
+            ?: return@run Result.failure(RefundError.NotFound)
+        if (current.refunded) {
+            return@run Result.failure(RefundError.AlreadyRefunded)
+        }
+        val eligible = current.status == OrderStatus.CANCELLED ||
+            current.status == OrderStatus.DELIVERED
+        if (!eligible) {
+            return@run Result.failure(RefundError.NotEligible)
+        }
+        val updated = current.copy(refunded = true)
+        ordersState.update { it + (orderId.value to updated) }
+        Result.success(updated)
     }
 
     companion object {
