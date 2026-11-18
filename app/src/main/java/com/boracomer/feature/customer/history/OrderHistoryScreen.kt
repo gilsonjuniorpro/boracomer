@@ -27,7 +27,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.boracomer.R
 import com.boracomer.core.money.formatBrl
+import com.boracomer.core.order.domain.OrderFulfillment
 import com.boracomer.core.order.domain.OrderId
+import com.boracomer.core.order.domain.OrderReceiptMapper
 import com.boracomer.core.order.domain.OrderStatus
 import com.boracomer.core.order.domain.PlacedOrder
 import kotlinx.coroutines.flow.collectLatest
@@ -142,6 +144,69 @@ private fun OrderHistoryRow(
             text = stringResource(R.string.customer_order_history_row_status, statusLabel(order.status)),
             color = MaterialTheme.colorScheme.secondary,
         )
+        if (order.lines.isNotEmpty()) {
+            val receipt = OrderReceiptMapper.from(order)
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = stringResource(R.string.customer_order_history_receipt_title),
+                style = MaterialTheme.typography.titleSmall,
+            )
+            Text(
+                text = stringResource(
+                    if (receipt.fulfillment == OrderFulfillment.PICKUP) {
+                        R.string.customer_order_history_receipt_fulfillment_pickup
+                    } else {
+                        R.string.customer_order_history_receipt_fulfillment_delivery
+                    },
+                ),
+                style = MaterialTheme.typography.bodySmall,
+            )
+            Text(
+                text = stringResource(
+                    R.string.customer_order_history_receipt_payment,
+                    receipt.paymentMethodTitle,
+                ),
+                style = MaterialTheme.typography.bodySmall,
+            )
+            Text(
+                text = stringResource(
+                    R.string.customer_order_history_receipt_address,
+                    receipt.addressShortLine,
+                ),
+                style = MaterialTheme.typography.bodySmall,
+            )
+            receipt.lines.forEach { line ->
+                Text(
+                    text = stringResource(
+                        R.string.customer_order_history_receipt_line,
+                        line.quantity,
+                        line.label,
+                        line.lineTotal.formatBrl(),
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (receipt.tip.amountMinor > 0L) {
+                Text(
+                    text = stringResource(
+                        R.string.customer_order_history_receipt_tip,
+                        receipt.tip.formatBrl(),
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            if (receipt.promoDiscount.amountMinor > 0L) {
+                Text(
+                    text = stringResource(
+                        R.string.customer_order_history_receipt_promo,
+                        receipt.promoCode,
+                        receipt.promoDiscount.formatBrl(),
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        }
         TextButton(
             onClick = onReorder,
             enabled = reorderEnabled,
