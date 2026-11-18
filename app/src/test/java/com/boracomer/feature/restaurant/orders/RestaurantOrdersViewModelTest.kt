@@ -56,6 +56,23 @@ class RestaurantOrdersViewModelTest {
         assertThat(state.active.map { it.id.value }).containsExactly("ord_2")
     }
 
+    @Test
+    fun observeOrders_listsCancelledWithReason() = runTest(dispatcher) {
+        val orders = listOf(
+            sampleOrder("ord_1", OrderStatus.CANCELLED, placedAt = 2).copy(rejectionReason = "Sem ingredientes"),
+            sampleOrder("ord_2", OrderStatus.CANCELLED, placedAt = 1),
+            sampleOrder("ord_3", OrderStatus.PLACED, placedAt = 3),
+        )
+        val viewModel = RestaurantOrdersViewModel(
+            FakeOrderRepository(MutableStateFlow(orders)),
+            InMemoryRestaurantStoreRepository(),
+        )
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value as RestaurantOrdersUiState.Ready
+        assertThat(state.cancelled.map { it.id.value }).containsExactly("ord_1")
+    }
+
     private fun sampleOrder(id: String, status: OrderStatus, placedAt: Long) = PlacedOrder(
         id = OrderId(id),
         restaurantId = RestaurantId("rst_demo"),
@@ -86,3 +103,4 @@ class RestaurantOrdersViewModelTest {
         override suspend fun rateOrder(orderId: OrderId, rating: Int) = error("unused")
     }
 }
+
