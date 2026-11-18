@@ -3,11 +3,9 @@ package com.boracomer.feature.customer.menu
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.navigation.toRoute
 import com.boracomer.core.catalog.domain.CatalogError
 import com.boracomer.core.catalog.domain.CatalogRepository
 import com.boracomer.core.catalog.domain.RestaurantId
-import com.boracomer.core.navigation.RestaurantMenuRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,8 +20,12 @@ class RestaurantMenuViewModel @Inject constructor(
     private val catalogRepository: CatalogRepository,
 ) : ViewModel() {
 
+    // Read the typed-nav argument directly so JVM unit tests can supply SavedStateHandle
+    // without Android Bundle APIs required by SavedStateHandle.toRoute().
     private val restaurantId = RestaurantId(
-        savedStateHandle.toRoute<RestaurantMenuRoute>().restaurantId,
+        checkNotNull(savedStateHandle.get<String>("restaurantId")) {
+            "restaurantId is required"
+        },
     )
 
     private val _uiState = MutableStateFlow<RestaurantMenuUiState>(RestaurantMenuUiState.Loading)
