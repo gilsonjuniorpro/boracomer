@@ -22,9 +22,29 @@ class CartViewModel @Inject constructor(
         .map<Cart, CartUiState> { CartUiState.Content(it) }
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
+            started = SharingStarted.Eagerly,
             initialValue = CartUiState.Loading,
         )
+
+    fun onIncreaseQuantity(lineId: CartLineId) {
+        viewModelScope.launch {
+            val line = currentLine(lineId) ?: return@launch
+            cartRepository.updateLineQuantity(lineId, line.quantity + 1)
+        }
+    }
+
+    fun onDecreaseQuantity(lineId: CartLineId) {
+        viewModelScope.launch {
+            val line = currentLine(lineId) ?: return@launch
+            cartRepository.updateLineQuantity(lineId, line.quantity - 1)
+        }
+    }
+
+    fun onNotesChange(lineId: CartLineId, notes: String) {
+        viewModelScope.launch {
+            cartRepository.updateLineNotes(lineId, notes)
+        }
+    }
 
     fun onRemoveLine(lineId: CartLineId) {
         viewModelScope.launch {
@@ -37,4 +57,7 @@ class CartViewModel @Inject constructor(
             cartRepository.clear()
         }
     }
+
+    private fun currentLine(lineId: CartLineId) =
+        (uiState.value as? CartUiState.Content)?.cart?.lines?.firstOrNull { it.id == lineId }
 }

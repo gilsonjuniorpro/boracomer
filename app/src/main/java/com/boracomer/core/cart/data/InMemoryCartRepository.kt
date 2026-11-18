@@ -55,13 +55,27 @@ class InMemoryCartRepository @Inject constructor(
         return Result.success(updated)
     }
 
+    override suspend fun updateLineQuantity(lineId: CartLineId, quantity: Int): Result<Cart> {
+        if (quantity < 1) {
+            return removeLine(lineId)
+        }
+        return updateLine(lineId) { line -> line.copy(quantity = quantity) }
+    }
+
+    override suspend fun updateLineNotes(lineId: CartLineId, notes: String): Result<Cart> =
+        updateLine(lineId) { line -> line.copy(notes = notes) }
+
     override suspend fun removeLine(lineId: CartLineId): Result<Cart> {
-        mutableCart.update { current ->
-            val remaining = current.lines.filterNot { it.id == lineId }
+        val current = mutableCart.value
+        if (current.lines.none { it.id == lineId }) {
+            return Result.failure(CartError.LineNotFound)
+        }
+        mutableCart.update { cart ->
+            val remaining = cart.lines.filterNot { it.id == lineId }
             if (remaining.isEmpty()) {
                 Cart(restaurantId = null, restaurantName = null, lines = emptyList())
             } else {
-                current.copy(lines = remaining)
+                cart.copy(lines = remaining)
             }
         }
         return Result.success(mutableCart.value)
@@ -71,5 +85,21 @@ class InMemoryCartRepository @Inject constructor(
         val empty = Cart(restaurantId = null, restaurantName = null, lines = emptyList())
         mutableCart.value = empty
         return Result.success(empty)
+    }
+
+    private fun updateLine(
+        lineId: CartLineId,
+        transform: (CartLine) -> CartLine,
+    ): Result<Cart> {
+        val current = mutableCart.value
+        val index = current.lines.indexOfFirst { it.id == lineId }
+        if (index < 0) {
+            return Result.failure(CartError.LineNotFound)
+        }
+        val updatedLines = current.lines.toMutableList()
+        updatedLines[index] = transform(updatedLines[index])
+        val updated = current.copy(lines = updatedLines)
+        mutableCart.value = updated
+        return Result.success(updated)
     }
 }

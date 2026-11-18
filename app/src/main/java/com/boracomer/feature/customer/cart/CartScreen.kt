@@ -15,12 +15,15 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -39,6 +42,9 @@ fun CartRoute(
     CartScreen(
         uiState = uiState,
         onBack = onBack,
+        onIncreaseQuantity = viewModel::onIncreaseQuantity,
+        onDecreaseQuantity = viewModel::onDecreaseQuantity,
+        onNotesChange = viewModel::onNotesChange,
         onRemoveLine = viewModel::onRemoveLine,
         onClearCart = viewModel::onClearCart,
         modifier = modifier,
@@ -49,6 +55,9 @@ fun CartRoute(
 fun CartScreen(
     uiState: CartUiState,
     onBack: () -> Unit,
+    onIncreaseQuantity: (CartLineId) -> Unit,
+    onDecreaseQuantity: (CartLineId) -> Unit,
+    onNotesChange: (CartLineId, String) -> Unit,
     onRemoveLine: (CartLineId) -> Unit,
     onClearCart: () -> Unit,
     modifier: Modifier = Modifier,
@@ -86,7 +95,13 @@ fun CartScreen(
                     )
                     LazyColumn(modifier = Modifier.weight(1f)) {
                         items(uiState.cart.lines, key = { it.id.value }) { line ->
-                            CartLineRow(line = line, onRemove = { onRemoveLine(line.id) })
+                            CartLineRow(
+                                line = line,
+                                onIncreaseQuantity = { onIncreaseQuantity(line.id) },
+                                onDecreaseQuantity = { onDecreaseQuantity(line.id) },
+                                onNotesChange = { notes -> onNotesChange(line.id, notes) },
+                                onRemove = { onRemoveLine(line.id) },
+                            )
                             HorizontalDivider()
                         }
                     }
@@ -113,46 +128,67 @@ fun CartScreen(
 @Composable
 private fun CartLineRow(
     line: CartLine,
+    onIncreaseQuantity: () -> Unit,
+    onDecreaseQuantity: () -> Unit,
+    onNotesChange: (String) -> Unit,
     onRemove: () -> Unit,
 ) {
+    val decreaseDescription = stringResource(R.string.customer_cart_decrease_quantity_a11y, line.name)
+    val increaseDescription = stringResource(R.string.customer_cart_increase_quantity_a11y, line.name)
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(
-                text = stringResource(
-                    R.string.customer_cart_line_title,
-                    line.quantity,
-                    line.name,
-                ),
+                text = line.name,
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f),
             )
             Text(text = line.lineTotal.formatBrl())
         }
-        line.selectedModifiers.forEach { modifier ->
+        line.selectedModifiers.forEach { modifierSelection ->
             Text(
                 text = stringResource(
                     R.string.customer_cart_line_modifier,
-                    modifier.groupName,
-                    modifier.optionName,
+                    modifierSelection.groupName,
+                    modifierSelection.optionName,
                 ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        if (line.notes.isNotBlank()) {
-            Text(
-                text = stringResource(R.string.customer_cart_line_notes, line.notes),
-                style = MaterialTheme.typography.bodySmall,
-            )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(text = stringResource(R.string.customer_cart_quantity))
+            OutlinedButton(
+                onClick = onDecreaseQuantity,
+                modifier = Modifier.semantics { contentDescription = decreaseDescription },
+            ) {
+                Text(text = "-")
+            }
+            Text(text = line.quantity.toString())
+            OutlinedButton(
+                onClick = onIncreaseQuantity,
+                modifier = Modifier.semantics { contentDescription = increaseDescription },
+            ) {
+                Text(text = "+")
+            }
         }
+        OutlinedTextField(
+            value = line.notes,
+            onValueChange = onNotesChange,
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(text = stringResource(R.string.customer_cart_notes)) },
+            singleLine = true,
+        )
         Button(onClick = onRemove) {
             Text(text = stringResource(R.string.customer_cart_remove_line))
         }
