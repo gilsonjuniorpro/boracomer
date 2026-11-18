@@ -1,5 +1,6 @@
 package com.boracomer.feature.customer.restaurants
 
+import com.boracomer.core.catalog.domain.RestaurantDiscoveryFilter
 import com.boracomer.core.catalog.domain.RestaurantSummary
 
 enum class RestaurantListErrorReason {
@@ -14,6 +15,9 @@ sealed interface RestaurantListUiState {
 
     data class Success(
         val restaurants: List<RestaurantSummary>,
+        val filter: RestaurantDiscoveryFilter = RestaurantDiscoveryFilter(),
+        val availableCuisines: List<String> = emptyList(),
+        val isFiltering: Boolean = false,
     ) : RestaurantListUiState
 
     data class Error(

@@ -44,7 +44,7 @@ class RestaurantListViewModelTest {
 
         val state = viewModel.uiState.value as RestaurantListUiState.Success
         assertThat(state.restaurants).containsExactly(restaurant)
-        assertThat(repository.listCalls).isEqualTo(1)
+        assertThat(repository.discoverCalls).isEqualTo(1)
     }
 
     @Test
@@ -80,7 +80,7 @@ class RestaurantListViewModelTest {
         advanceUntilIdle()
 
         assertThat(viewModel.uiState.value).isInstanceOf(RestaurantListUiState.Success::class.java)
-        assertThat(repository.listCalls).isEqualTo(2)
+        assertThat(repository.discoverCalls).isEqualTo(2)
     }
 
     private fun sampleRestaurant(): RestaurantSummary =

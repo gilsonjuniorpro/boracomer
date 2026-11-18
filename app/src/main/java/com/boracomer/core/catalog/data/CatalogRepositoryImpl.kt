@@ -1,8 +1,11 @@
 package com.boracomer.core.catalog.data
 
+import com.boracomer.core.catalog.data.dto.DiscoverRestaurantsRequestDto
 import com.boracomer.core.catalog.data.mapper.toDomain
 import com.boracomer.core.catalog.domain.CatalogError
 import com.boracomer.core.catalog.domain.CatalogRepository
+import com.boracomer.core.catalog.domain.RestaurantDiscoveryFilter
+import com.boracomer.core.catalog.domain.RestaurantDiscoveryResult
 import com.boracomer.core.catalog.domain.RestaurantId
 import com.boracomer.core.catalog.domain.RestaurantMenu
 import com.boracomer.core.catalog.domain.RestaurantSummary
@@ -17,6 +20,24 @@ class CatalogRepositoryImpl @Inject constructor(
     override suspend fun listRestaurants(): Result<List<RestaurantSummary>> =
         runCatching {
             dataSource.listRestaurants().restaurants.map { it.toDomain() }
+        }.toCatalogResult()
+
+    override suspend fun discoverRestaurants(
+        filter: RestaurantDiscoveryFilter,
+    ): Result<RestaurantDiscoveryResult> =
+        runCatching {
+            val response = dataSource.discoverRestaurants(
+                DiscoverRestaurantsRequestDto(
+                    query = filter.query,
+                    cuisine = filter.cuisine,
+                    maxPriceTier = filter.maxPriceTier,
+                    maxEtaMinutes = filter.maxEtaMinutes,
+                ),
+            )
+            RestaurantDiscoveryResult(
+                restaurants = response.restaurants.map { it.toDomain() },
+                availableCuisines = response.availableCuisines,
+            )
         }.toCatalogResult()
 
     override suspend fun getRestaurant(restaurantId: RestaurantId): Result<RestaurantSummary> =

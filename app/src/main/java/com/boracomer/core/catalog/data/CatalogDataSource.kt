@@ -1,5 +1,7 @@
 package com.boracomer.core.catalog.data
 
+import com.boracomer.core.catalog.data.dto.DiscoverRestaurantsRequestDto
+import com.boracomer.core.catalog.data.dto.DiscoverRestaurantsResponseDto
 import com.boracomer.core.catalog.data.dto.ListRestaurantsResponseDto
 import com.boracomer.core.catalog.data.dto.RestaurantMenuResponseDto
 import com.boracomer.core.catalog.data.dto.RestaurantResponseDto
@@ -9,6 +11,10 @@ import com.boracomer.core.catalog.data.dto.RestaurantResponseDto
  */
 interface CatalogDataSource {
     suspend fun listRestaurants(): ListRestaurantsResponseDto
+
+    suspend fun discoverRestaurants(
+        request: DiscoverRestaurantsRequestDto,
+    ): DiscoverRestaurantsResponseDto
 
     suspend fun getRestaurant(restaurantId: String): RestaurantResponseDto
 
