@@ -1,7 +1,9 @@
 package com.boracomer.feature.operations.orders
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -9,8 +11,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -24,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.boracomer.R
+import com.boracomer.core.demo.DemoNetworkSimulator
 import com.boracomer.core.money.formatBrl
 import com.boracomer.core.order.domain.OrderId
 import com.boracomer.core.order.domain.OrderStatus
@@ -40,6 +45,8 @@ fun OperationsOrdersRoute(
         uiState = uiState,
         onSwitchProfile = onSwitchProfile,
         onCancelOrder = viewModel::onCancelOrder,
+        onLatencySelected = viewModel::onLatencySelected,
+        onForceFailureChanged = viewModel::onForceFailureChanged,
         modifier = modifier,
     )
 }
@@ -49,6 +56,8 @@ fun OperationsOrdersScreen(
     uiState: OperationsOrdersUiState,
     onSwitchProfile: () -> Unit,
     onCancelOrder: (OrderId) -> Unit,
+    onLatencySelected: (Long) -> Unit,
+    onForceFailureChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -73,6 +82,49 @@ fun OperationsOrdersScreen(
             }
 
             is OperationsOrdersUiState.Ready -> {
+                Text(
+                    text = stringResource(R.string.operations_network_title),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    text = stringResource(R.string.operations_network_supporting),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    DemoNetworkSimulator.LATENCY_PRESETS_MILLIS.forEach { latency ->
+                        FilterChip(
+                            selected = uiState.latencyMillis == latency,
+                            onClick = { onLatencySelected(latency) },
+                            label = {
+                                Text(
+                                    text = stringResource(
+                                        R.string.operations_network_latency_value,
+                                        latency.toInt(),
+                                    ),
+                                )
+                            },
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = !uiState.forceFailure,
+                        onClick = { onForceFailureChanged(false) },
+                        label = { Text(text = stringResource(R.string.operations_network_stable)) },
+                    )
+                    FilterChip(
+                        selected = uiState.forceFailure,
+                        onClick = { onForceFailureChanged(true) },
+                        label = { Text(text = stringResource(R.string.operations_network_failing)) },
+                    )
+                }
+                Spacer(modifier = Modifier.height(16.dp))
                 if (uiState.orders.isEmpty()) {
                     Text(text = stringResource(R.string.operations_orders_empty))
                     Spacer(modifier = Modifier.weight(1f))
