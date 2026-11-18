@@ -29,8 +29,10 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.boracomer.R
 import com.boracomer.core.demo.DemoNetworkSimulator
+import com.boracomer.core.money.Money
 import com.boracomer.core.money.formatBrl
 import com.boracomer.core.order.domain.OrderId
+import com.boracomer.core.order.domain.OrderOpsFlagsMapper
 import com.boracomer.core.order.domain.OrderStatus
 import com.boracomer.core.order.domain.PlacedOrder
 
@@ -173,7 +175,28 @@ private fun OperationsOrderRow(
         Text(text = stringResource(R.string.operations_orders_row_restaurant, order.restaurantName))
         Text(text = stringResource(R.string.operations_orders_row_status, statusLabel(order.status)))
         Text(text = stringResource(R.string.operations_orders_row_total, order.total.formatBrl()))
-        if (order.refunded) {
+        val flags = OrderOpsFlagsMapper.from(order)
+        if (flags.tipMinor > 0L) {
+            Text(
+                text = stringResource(
+                    R.string.operations_orders_row_tip,
+                    Money.brl(flags.tipMinor).formatBrl(),
+                ),
+            )
+        }
+        flags.promoCode?.let { code ->
+            Text(text = stringResource(R.string.operations_orders_row_promo, code))
+        }
+        flags.rating?.let { rating ->
+            Text(text = stringResource(R.string.operations_orders_row_rating, rating))
+        }
+        flags.rejectionReason?.let { reason ->
+            Text(
+                text = stringResource(R.string.operations_orders_row_reject_reason, reason),
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+        if (flags.refunded) {
             Text(
                 text = stringResource(R.string.operations_orders_row_refunded),
                 color = MaterialTheme.colorScheme.tertiary,
