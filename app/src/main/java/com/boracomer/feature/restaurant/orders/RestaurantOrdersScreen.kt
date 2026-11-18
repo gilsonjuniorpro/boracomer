@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -24,7 +25,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.boracomer.R
 import com.boracomer.core.money.formatBrl
+import com.boracomer.core.order.domain.OrderId
 import com.boracomer.core.order.domain.OrderStatus
+import com.boracomer.core.order.domain.OrderStatusTransitions
 import com.boracomer.core.order.domain.PlacedOrder
 
 @Composable
@@ -37,6 +40,7 @@ fun RestaurantOrdersRoute(
     RestaurantOrdersScreen(
         uiState = uiState,
         onSwitchProfile = onSwitchProfile,
+        onAdvanceOrder = viewModel::onAdvanceOrder,
         modifier = modifier,
     )
 }
@@ -45,6 +49,7 @@ fun RestaurantOrdersRoute(
 fun RestaurantOrdersScreen(
     uiState: RestaurantOrdersUiState,
     onSwitchProfile: () -> Unit,
+    onAdvanceOrder: (OrderId) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -85,7 +90,10 @@ fun RestaurantOrdersScreen(
                         }
                     } else {
                         items(uiState.incoming, key = { it.id.value }) { order ->
-                            RestaurantOrderRow(order = order)
+                            RestaurantOrderRow(
+                                order = order,
+                                onAdvanceOrder = onAdvanceOrder,
+                            )
                             HorizontalDivider()
                         }
                     }
@@ -102,7 +110,10 @@ fun RestaurantOrdersScreen(
                         }
                     } else {
                         items(uiState.active, key = { "active_${it.id.value}" }) { order ->
-                            RestaurantOrderRow(order = order)
+                            RestaurantOrderRow(
+                                order = order,
+                                onAdvanceOrder = onAdvanceOrder,
+                            )
                             HorizontalDivider()
                         }
                     }
@@ -120,7 +131,10 @@ fun RestaurantOrdersScreen(
 }
 
 @Composable
-private fun RestaurantOrderRow(order: PlacedOrder) {
+private fun RestaurantOrderRow(
+    order: PlacedOrder,
+    onAdvanceOrder: (OrderId) -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -137,8 +151,27 @@ private fun RestaurantOrderRow(order: PlacedOrder) {
             text = stringResource(R.string.restaurant_orders_row_status, statusLabel(order.status)),
             color = MaterialTheme.colorScheme.secondary,
         )
+        val next = OrderStatusTransitions.nextRestaurantStatus(order.status)
+        if (next != null) {
+            Button(
+                onClick = { onAdvanceOrder(order.id) },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(text = advanceLabel(order.status))
+            }
+        }
     }
 }
+
+@Composable
+private fun advanceLabel(status: OrderStatus): String = stringResource(
+    when (status) {
+        OrderStatus.PLACED -> R.string.restaurant_orders_action_accept
+        OrderStatus.ACCEPTED -> R.string.restaurant_orders_action_start_prep
+        OrderStatus.PREPARING -> R.string.restaurant_orders_action_mark_ready
+        else -> R.string.restaurant_orders_action_accept
+    },
+)
 
 @Composable
 private fun statusLabel(status: OrderStatus): String = stringResource(

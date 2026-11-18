@@ -7,8 +7,10 @@ import com.boracomer.core.demo.DemoNetworkSimulator
 import com.boracomer.core.order.domain.OrderId
 import com.boracomer.core.order.domain.OrderRepository
 import com.boracomer.core.order.domain.OrderStatus
+import com.boracomer.core.order.domain.OrderStatusTransitions
 import com.boracomer.core.order.domain.PlaceOrderError
 import com.boracomer.core.order.domain.PlacedOrder
+import com.boracomer.core.order.domain.UpdateOrderStatusError
 import com.boracomer.core.payment.data.PaymentMethodSeed
 import com.boracomer.core.payment.domain.PaymentMethodId
 import kotlinx.coroutines.flow.Flow
@@ -74,5 +76,17 @@ class InMemoryOrderRepository @Inject constructor(
     override fun observeOrders(): Flow<List<PlacedOrder>> =
         ordersState.asStateFlow().map { orders ->
             orders.values.sortedByDescending { it.placedAtEpochMillis }
+        }
+
+    override suspend fun updateStatus(orderId: OrderId, status: OrderStatus): Result<PlacedOrder> =
+        networkSimulator.run {
+            val current = ordersState.value[orderId.value]
+                ?: return@run Result.failure(UpdateOrderStatusError.NotFound)
+            if (!OrderStatusTransitions.canTransition(current.status, status)) {
+                return@run Result.failure(UpdateOrderStatusError.InvalidTransition)
+            }
+            val updated = current.copy(status = status)
+            ordersState.update { it + (orderId.value to updated) }
+            Result.success(updated)
         }
 }
