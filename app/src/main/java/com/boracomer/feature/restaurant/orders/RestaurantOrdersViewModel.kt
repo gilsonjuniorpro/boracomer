@@ -54,4 +54,12 @@ class RestaurantOrdersViewModel @Inject constructor(
             restaurantStoreRepository.setPaused(paused)
         }
     }
+
+    fun onRejectOrder(orderId: OrderId) {
+        viewModelScope.launch {
+            val order = orderRepository.getOrder(orderId).getOrNull() ?: return@launch
+            if (order.status != OrderStatus.PLACED) return@launch
+            orderRepository.updateStatus(orderId, OrderStatus.CANCELLED)
+        }
+    }
 }
