@@ -22,7 +22,7 @@ class CartViewModel @Inject constructor(
         .map<Cart, CartUiState> { CartUiState.Content(it) }
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
+            started = SharingStarted.Eagerly,
             initialValue = CartUiState.Loading,
         )
 
