@@ -13,10 +13,13 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.boracomer.core.demo.DemoSessionViewModel
 import com.boracomer.core.demo.domain.DemoProfile
 import com.boracomer.feature.courier.CourierHubRoute
 import com.boracomer.feature.customer.CustomerHubRoute
+import com.boracomer.feature.customer.cart.CartRoute
+import com.boracomer.feature.customer.menu.MenuItemConfiguratorRoute
 import com.boracomer.feature.customer.menu.RestaurantMenuRoute
 import com.boracomer.feature.operations.OperationsHubRoute
 import com.boracomer.feature.profileselection.ProfileSelectionRoute
@@ -70,10 +73,33 @@ fun BoraComerNavHost(
                 },
             )
         }
-        composable<RestaurantMenuRoute> {
+        composable<RestaurantMenuRoute> { entry ->
+            val route = entry.toRoute<RestaurantMenuRoute>()
             RestaurantMenuRoute(
                 onBack = { navController.popBackStack() },
+                onOpenCart = { navController.navigate(CartRoute) },
+                onMenuItemClick = { menuItemId ->
+                    navController.navigate(
+                        MenuItemConfiguratorRoute(
+                            restaurantId = route.restaurantId,
+                            menuItemId = menuItemId.value,
+                        ),
+                    )
+                },
             )
+        }
+        composable<MenuItemConfiguratorRoute> {
+            MenuItemConfiguratorRoute(
+                onBack = { navController.popBackStack() },
+                onAdded = {
+                    navController.navigate(CartRoute) {
+                        popUpTo(CustomerHubRoute)
+                    }
+                },
+            )
+        }
+        composable<CartRoute> {
+            CartRoute(onBack = { navController.popBackStack() })
         }
         composable<RestaurantHubRoute> {
             RestaurantHubRoute(onSwitchProfile = ::switchProfile)

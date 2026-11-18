@@ -1,5 +1,6 @@
 package com.boracomer.feature.customer.menu
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -29,6 +30,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.boracomer.R
 import com.boracomer.core.catalog.domain.MenuItem
+import com.boracomer.core.catalog.domain.MenuItemId
 import com.boracomer.core.catalog.domain.ModifierGroup
 import com.boracomer.core.catalog.domain.RestaurantSummary
 import com.boracomer.core.money.formatBrl
@@ -36,6 +38,8 @@ import com.boracomer.core.money.formatBrl
 @Composable
 fun RestaurantMenuRoute(
     onBack: () -> Unit,
+    onOpenCart: () -> Unit,
+    onMenuItemClick: (MenuItemId) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RestaurantMenuViewModel = hiltViewModel(),
 ) {
@@ -44,6 +48,8 @@ fun RestaurantMenuRoute(
         uiState = uiState,
         onRetry = viewModel::refresh,
         onBack = onBack,
+        onOpenCart = onOpenCart,
+        onMenuItemClick = onMenuItemClick,
         modifier = modifier,
     )
 }
@@ -53,6 +59,8 @@ fun RestaurantMenuScreen(
     uiState: RestaurantMenuUiState,
     onRetry: () -> Unit,
     onBack: () -> Unit,
+    onOpenCart: () -> Unit,
+    onMenuItemClick: (MenuItemId) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -60,8 +68,16 @@ fun RestaurantMenuScreen(
             .fillMaxSize()
             .padding(horizontal = 24.dp, vertical = 24.dp),
     ) {
-        OutlinedButton(onClick = onBack) {
-            Text(text = stringResource(R.string.action_back))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            OutlinedButton(onClick = onBack) {
+                Text(text = stringResource(R.string.action_back))
+            }
+            OutlinedButton(onClick = onOpenCart) {
+                Text(text = stringResource(R.string.customer_cart_open))
+            }
         }
         Spacer(modifier = Modifier.height(12.dp))
 
@@ -108,7 +124,14 @@ fun RestaurantMenuScreen(
                             items = category.items,
                             key = { it.id.value },
                         ) { item ->
-                            MenuItemRow(item = item)
+                            MenuItemRow(
+                                item = item,
+                                onClick = {
+                                    if (item.available) {
+                                        onMenuItemClick(item.id)
+                                    }
+                                },
+                            )
                             HorizontalDivider()
                         }
                     }
@@ -147,12 +170,14 @@ private fun RestaurantHeader(
 @Composable
 private fun MenuItemRow(
     item: MenuItem,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val rowDescription = stringResource(R.string.customer_menu_item_a11y, item.name)
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .clickable(enabled = item.available, onClick = onClick)
             .semantics { contentDescription = rowDescription }
             .padding(vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
