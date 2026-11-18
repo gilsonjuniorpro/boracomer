@@ -1,0 +1,247 @@
+package com.boracomer.feature.customer.restaurants
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.boracomer.R
+import com.boracomer.core.catalog.domain.FulfillmentMode
+import com.boracomer.core.catalog.domain.RestaurantAvailability
+import com.boracomer.core.catalog.domain.RestaurantSummary
+import com.boracomer.core.money.Money
+import java.text.NumberFormat
+import java.util.Currency
+import java.util.Locale
+
+@Composable
+fun RestaurantListRoute(
+    onSwitchProfile: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: RestaurantListViewModel = hiltViewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    RestaurantListScreen(
+        uiState = uiState,
+        onRetry = viewModel::refresh,
+        onSwitchProfile = onSwitchProfile,
+        modifier = modifier,
+    )
+}
+
+@Composable
+fun RestaurantListScreen(
+    uiState: RestaurantListUiState,
+    onRetry: () -> Unit,
+    onSwitchProfile: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 24.dp, vertical = 24.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.app_name),
+            style = MaterialTheme.typography.displaySmall,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        Text(
+            text = stringResource(R.string.customer_restaurants_title),
+            style = MaterialTheme.typography.headlineSmall,
+        )
+        Text(
+            text = stringResource(R.string.customer_restaurants_supporting),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+
+        when (uiState) {
+            RestaurantListUiState.Loading -> {
+                val loadingDescription = stringResource(R.string.customer_restaurants_loading)
+                CircularProgressIndicator(
+                    modifier = Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .semantics { contentDescription = loadingDescription },
+                )
+            }
+
+            RestaurantListUiState.Empty -> {
+                Text(
+                    text = stringResource(R.string.customer_restaurants_empty),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                Button(onClick = onRetry) {
+                    Text(text = stringResource(R.string.action_retry))
+                }
+            }
+
+            is RestaurantListUiState.Error -> {
+                Text(
+                    text = stringResource(uiState.reason.messageRes()),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.error,
+                )
+                if (uiState.canRetry) {
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Button(onClick = onRetry) {
+                        Text(text = stringResource(R.string.action_retry))
+                    }
+                }
+            }
+
+            is RestaurantListUiState.Success -> {
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(bottom = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(0.dp),
+                ) {
+                    items(
+                        items = uiState.restaurants,
+                        key = { it.id.value },
+                    ) { restaurant ->
+                        RestaurantRow(restaurant = restaurant)
+                        HorizontalDivider()
+                    }
+                }
+            }
+        }
+
+        OutlinedButton(
+            onClick = onSwitchProfile,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp),
+        ) {
+            Text(text = stringResource(R.string.action_switch_demo_profile))
+        }
+    }
+}
+
+@Composable
+private fun RestaurantRow(
+    restaurant: RestaurantSummary,
+    modifier: Modifier = Modifier,
+) {
+    val rowDescription = stringResource(
+        R.string.customer_restaurant_row_a11y,
+        restaurant.name,
+        restaurant.cuisine,
+    )
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .semantics { contentDescription = rowDescription }
+            .padding(vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(
+            text = restaurant.name,
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Text(
+            text = restaurant.cuisine,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = stringResource(restaurant.availability.labelRes()),
+                style = MaterialTheme.typography.labelLarge,
+                color = when (restaurant.availability) {
+                    RestaurantAvailability.OPEN -> MaterialTheme.colorScheme.secondary
+                    RestaurantAvailability.PAUSED,
+                    RestaurantAvailability.CLOSED,
+                    -> MaterialTheme.colorScheme.error
+                },
+            )
+            Text(
+                text = stringResource(
+                    R.string.customer_restaurant_eta,
+                    restaurant.etaMinutesMin,
+                    restaurant.etaMinutesMax,
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = stringResource(restaurant.fulfillmentMode.labelRes()),
+                style = MaterialTheme.typography.bodySmall,
+            )
+            Text(
+                text = formatDeliveryFeeLabel(restaurant.deliveryFee),
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+        Text(
+            text = stringResource(
+                R.string.customer_restaurant_price_tier,
+                "R$".repeat(restaurant.priceTier),
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun formatDeliveryFeeLabel(money: Money): String {
+    if (money.amountMinor == 0L) {
+        return stringResource(R.string.customer_restaurant_delivery_free)
+    }
+    return formatDeliveryFee(money)
+}
+
+private fun RestaurantListErrorReason.messageRes(): Int = when (this) {
+    RestaurantListErrorReason.UNAVAILABLE -> R.string.customer_restaurants_error_unavailable
+    RestaurantListErrorReason.UNKNOWN -> R.string.customer_restaurants_error_unknown
+}
+
+private fun RestaurantAvailability.labelRes(): Int = when (this) {
+    RestaurantAvailability.OPEN -> R.string.restaurant_availability_open
+    RestaurantAvailability.CLOSED -> R.string.restaurant_availability_closed
+    RestaurantAvailability.PAUSED -> R.string.restaurant_availability_paused
+}
+
+private fun FulfillmentMode.labelRes(): Int = when (this) {
+    FulfillmentMode.DELIVERY -> R.string.fulfillment_delivery
+    FulfillmentMode.PICKUP -> R.string.fulfillment_pickup
+    FulfillmentMode.DELIVERY_AND_PICKUP -> R.string.fulfillment_delivery_and_pickup
+}
+
+private fun formatDeliveryFee(money: Money): String {
+    val format = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("pt-BR"))
+    format.currency = Currency.getInstance(money.currencyCode)
+    return format.format(money.amountMinor / 100.0)
+}
