@@ -66,6 +66,8 @@ fun RestaurantListRoute(
         onMaxPriceTierSelected = viewModel::onMaxPriceTierSelected,
         onMaxEtaMinutesSelected = viewModel::onMaxEtaMinutesSelected,
         onClearFilters = viewModel::clearFilters,
+        onFavoritesOnlyChanged = viewModel::onFavoritesOnlyChanged,
+        onToggleFavorite = viewModel::onToggleFavorite,
         modifier = modifier,
     )
 }
@@ -84,6 +86,8 @@ fun RestaurantListScreen(
     onMaxPriceTierSelected: (Int?) -> Unit,
     onMaxEtaMinutesSelected: (Int?) -> Unit,
     onClearFilters: () -> Unit,
+    onFavoritesOnlyChanged: (Boolean) -> Unit,
+    onToggleFavorite: (RestaurantId) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -158,16 +162,24 @@ fun RestaurantListScreen(
                 DiscoveryControls(
                     filter = uiState.filter,
                     availableCuisines = uiState.availableCuisines,
+                    favoritesOnly = uiState.favoritesOnly,
                     onQueryChange = onQueryChange,
                     onCuisineSelected = onCuisineSelected,
                     onMaxPriceTierSelected = onMaxPriceTierSelected,
                     onMaxEtaMinutesSelected = onMaxEtaMinutesSelected,
                     onClearFilters = onClearFilters,
+                    onFavoritesOnlyChanged = onFavoritesOnlyChanged,
                 )
                 Spacer(modifier = Modifier.height(8.dp))
-                if (uiState.restaurants.isEmpty()) {
+                if (uiState.visibleRestaurants.isEmpty()) {
                     Text(
-                        text = stringResource(R.string.customer_restaurants_no_matches),
+                        text = stringResource(
+                            if (uiState.favoritesOnly) {
+                                R.string.customer_restaurants_favorites_empty
+                            } else {
+                                R.string.customer_restaurants_no_matches
+                            },
+                        ),
                         style = MaterialTheme.typography.bodyLarge,
                     )
                 } else {
@@ -176,12 +188,14 @@ fun RestaurantListScreen(
                         contentPadding = PaddingValues(bottom = 16.dp),
                     ) {
                         items(
-                            items = uiState.restaurants,
+                            items = uiState.visibleRestaurants,
                             key = { it.id.value },
                         ) { restaurant ->
                             RestaurantRow(
                                 restaurant = restaurant,
+                                isFavorite = restaurant.id in uiState.favoriteIds,
                                 onClick = { onRestaurantClick(restaurant.id) },
+                                onToggleFavorite = { onToggleFavorite(restaurant.id) },
                             )
                             HorizontalDivider()
                         }
@@ -205,11 +219,13 @@ fun RestaurantListScreen(
 private fun DiscoveryControls(
     filter: RestaurantDiscoveryFilter,
     availableCuisines: List<String>,
+    favoritesOnly: Boolean,
     onQueryChange: (String) -> Unit,
     onCuisineSelected: (String?) -> Unit,
     onMaxPriceTierSelected: (Int?) -> Unit,
     onMaxEtaMinutesSelected: (Int?) -> Unit,
     onClearFilters: () -> Unit,
+    onFavoritesOnlyChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val searchDescription = stringResource(R.string.customer_restaurants_search_a11y)
@@ -308,7 +324,13 @@ private fun DiscoveryControls(
             }
         }
 
-        if (filter.hasActiveConstraints) {
+        FilterChip(
+            selected = favoritesOnly,
+            onClick = { onFavoritesOnlyChanged(!favoritesOnly) },
+            label = { Text(text = stringResource(R.string.customer_restaurants_favorites_only)) },
+        )
+
+        if (filter.hasActiveConstraints || favoritesOnly) {
             TextButton(onClick = onClearFilters) {
                 Text(text = stringResource(R.string.customer_restaurants_clear_filters))
             }
@@ -319,7 +341,9 @@ private fun DiscoveryControls(
 @Composable
 private fun RestaurantRow(
     restaurant: RestaurantSummary,
+    isFavorite: Boolean,
     onClick: () -> Unit,
+    onToggleFavorite: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val rowDescription = stringResource(
@@ -388,6 +412,17 @@ private fun RestaurantRow(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        TextButton(onClick = onToggleFavorite) {
+            Text(
+                text = stringResource(
+                    if (isFavorite) {
+                        R.string.customer_restaurants_unfavorite
+                    } else {
+                        R.string.customer_restaurants_favorite
+                    },
+                ),
+            )
+        }
     }
 }
 

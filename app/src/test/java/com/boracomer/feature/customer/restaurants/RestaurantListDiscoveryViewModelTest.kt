@@ -4,6 +4,7 @@ import com.boracomer.core.catalog.domain.FulfillmentMode
 import com.boracomer.core.catalog.domain.RestaurantAvailability
 import com.boracomer.core.catalog.domain.RestaurantId
 import com.boracomer.core.catalog.domain.RestaurantSummary
+import com.boracomer.core.catalog.data.InMemoryFavoriteRestaurantsRepository
 import com.boracomer.core.catalog.fakes.FakeCatalogRepository
 import com.boracomer.core.money.Money
 import com.google.common.truth.Truth.assertThat
@@ -38,7 +39,7 @@ class RestaurantListDiscoveryViewModelTest {
         val boteco = sampleRestaurant(id = "rst_boteco", name = "Boteco", cuisine = "Brasileira")
         val napoli = sampleRestaurant(id = "rst_napoli", name = "Napoli", cuisine = "Italiana")
         val repository = FakeCatalogRepository(Result.success(listOf(boteco, napoli)))
-        val viewModel = RestaurantListViewModel(repository)
+        val viewModel = RestaurantListViewModel(repository, InMemoryFavoriteRestaurantsRepository())
         advanceUntilIdle()
 
         viewModel.onQueryChange("napoli")
@@ -58,7 +59,7 @@ class RestaurantListDiscoveryViewModelTest {
             sampleRestaurant(id = "rst_b", name = "B", cuisine = "Italiana"),
         )
         val repository = FakeCatalogRepository(Result.success(restaurants))
-        val viewModel = RestaurantListViewModel(repository)
+        val viewModel = RestaurantListViewModel(repository, InMemoryFavoriteRestaurantsRepository())
         advanceUntilIdle()
 
         viewModel.onCuisineSelected("Italiana")
@@ -78,7 +79,7 @@ class RestaurantListDiscoveryViewModelTest {
                 listOf(sampleRestaurant(id = "rst_a", name = "A", cuisine = "Brasileira")),
             ),
         )
-        val viewModel = RestaurantListViewModel(repository)
+        val viewModel = RestaurantListViewModel(repository, InMemoryFavoriteRestaurantsRepository())
         advanceUntilIdle()
 
         viewModel.onCuisineSelected("Japonesa")
