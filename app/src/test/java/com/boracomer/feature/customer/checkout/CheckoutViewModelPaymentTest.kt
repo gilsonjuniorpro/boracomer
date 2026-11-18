@@ -8,6 +8,9 @@ import com.boracomer.core.catalog.domain.RestaurantId
 import com.boracomer.core.checkout.domain.CheckoutQuote
 import com.boracomer.core.checkout.domain.CheckoutRepository
 import com.boracomer.core.money.Money
+import com.boracomer.core.order.domain.OrderId
+import com.boracomer.core.order.domain.OrderRepository
+import com.boracomer.core.order.domain.PlacedOrder
 import com.boracomer.core.payment.data.PaymentMethodSeed
 import com.boracomer.core.payment.domain.PaymentMethodId
 import com.google.common.truth.Truth.assertThat
@@ -40,7 +43,10 @@ class CheckoutViewModelPaymentTest {
 
     @Test
     fun refresh_defaultsToFirstPaymentMethod() = runTest(dispatcher) {
-        val viewModel = CheckoutViewModel(FakeCheckoutRepository(sampleQuote()))
+        val viewModel = CheckoutViewModel(
+            FakeCheckoutRepository(sampleQuote()),
+            UnusedOrderRepository(),
+        )
         advanceUntilIdle()
 
         val state = viewModel.uiState.value as CheckoutUiState.Ready
@@ -51,7 +57,10 @@ class CheckoutViewModelPaymentTest {
 
     @Test
     fun onSelectPaymentMethod_updatesReadyState() = runTest(dispatcher) {
-        val viewModel = CheckoutViewModel(FakeCheckoutRepository(sampleQuote()))
+        val viewModel = CheckoutViewModel(
+            FakeCheckoutRepository(sampleQuote()),
+            UnusedOrderRepository(),
+        )
         advanceUntilIdle()
 
         val cardId = PaymentMethodId("pay_card_demo")
@@ -66,7 +75,10 @@ class CheckoutViewModelPaymentTest {
 
     @Test
     fun onSelectPaymentMethod_ignoresUnknownId() = runTest(dispatcher) {
-        val viewModel = CheckoutViewModel(FakeCheckoutRepository(sampleQuote()))
+        val viewModel = CheckoutViewModel(
+            FakeCheckoutRepository(sampleQuote()),
+            UnusedOrderRepository(),
+        )
         advanceUntilIdle()
         val before = (viewModel.uiState.value as CheckoutUiState.Ready).selectedPaymentMethodId
 
@@ -107,5 +119,15 @@ class CheckoutViewModelPaymentTest {
         private val quote: CheckoutQuote,
     ) : CheckoutRepository {
         override suspend fun quote(): Result<CheckoutQuote> = Result.success(quote)
+    }
+
+    private class UnusedOrderRepository : OrderRepository {
+        override suspend fun placeOrder(paymentMethodId: PaymentMethodId): Result<PlacedOrder> {
+            error("placeOrder should not be called in payment selection tests")
+        }
+
+        override suspend fun getOrder(orderId: OrderId): Result<PlacedOrder> {
+            error("getOrder should not be called in payment selection tests")
+        }
     }
 }

@@ -20,6 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,15 +37,22 @@ import com.boracomer.core.payment.domain.PaymentMethodId
 @Composable
 fun CheckoutRoute(
     onBack: () -> Unit,
+    onOrderPlaced: (orderId: String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: CheckoutViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(viewModel) {
+        viewModel.orderPlaced.collect { orderId ->
+            onOrderPlaced(orderId)
+        }
+    }
     CheckoutScreen(
         uiState = uiState,
         onBack = onBack,
         onRetry = viewModel::refresh,
         onSelectPaymentMethod = viewModel::onSelectPaymentMethod,
+        onPlaceOrder = viewModel::onPlaceOrder,
         modifier = modifier,
     )
 }
@@ -55,6 +63,7 @@ fun CheckoutScreen(
     onBack: () -> Unit,
     onRetry: () -> Unit,
     onSelectPaymentMethod: (PaymentMethodId) -> Unit,
+    onPlaceOrder: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -82,7 +91,10 @@ fun CheckoutScreen(
                     quote = uiState.quote,
                     paymentMethods = uiState.paymentMethods,
                     selectedPaymentMethodId = uiState.selectedPaymentMethodId,
+                    isPlacingOrder = uiState.isPlacingOrder,
+                    placeOrderError = uiState.placeOrderError,
                     onSelectPaymentMethod = onSelectPaymentMethod,
+                    onPlaceOrder = onPlaceOrder,
                 )
             }
 
@@ -118,7 +130,10 @@ private fun ColumnScope.CheckoutQuoteContent(
     quote: CheckoutQuote,
     paymentMethods: List<PaymentMethod>,
     selectedPaymentMethodId: PaymentMethodId,
+    isPlacingOrder: Boolean,
+    placeOrderError: Boolean,
     onSelectPaymentMethod: (PaymentMethodId) -> Unit,
+    onPlaceOrder: () -> Unit,
 ) {
     Text(
         text = stringResource(R.string.customer_checkout_restaurant, quote.restaurantName),
@@ -211,11 +226,26 @@ private fun ColumnScope.CheckoutQuoteContent(
                 ),
                 style = MaterialTheme.typography.bodyMedium,
             )
-            Text(
-                text = stringResource(R.string.customer_checkout_place_order_placeholder),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            if (placeOrderError) {
+                Text(
+                    text = stringResource(R.string.customer_checkout_place_order_error),
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            Button(
+                onClick = onPlaceOrder,
+                enabled = !isPlacingOrder,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    text = if (isPlacingOrder) {
+                        stringResource(R.string.customer_checkout_placing_order)
+                    } else {
+                        stringResource(R.string.customer_checkout_place_order)
+                    },
+                )
+            }
         }
     }
 }
