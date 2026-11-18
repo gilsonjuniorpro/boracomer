@@ -26,6 +26,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.boracomer.R
 import com.boracomer.core.order.domain.OrderStatus
+import com.boracomer.core.support.domain.SupportIssueType
+import com.boracomer.core.support.domain.SupportIssueTypes
 
 @Composable
 fun OrderTrackingRoute(
@@ -40,6 +42,8 @@ fun OrderTrackingRoute(
         onBack = onBack,
         onDone = onDone,
         onRateOrder = viewModel::onRateOrder,
+        onSelectSupportIssue = viewModel::onSelectSupportIssue,
+        onOpenSupportTicket = viewModel::onOpenSupportTicket,
         modifier = modifier,
     )
 }
@@ -50,6 +54,8 @@ fun OrderTrackingScreen(
     onBack: () -> Unit,
     onDone: () -> Unit,
     onRateOrder: (Int) -> Unit,
+    onSelectSupportIssue: (SupportIssueType) -> Unit,
+    onOpenSupportTicket: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -153,6 +159,54 @@ fun OrderTrackingScreen(
                     }
                 }
                 Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    text = stringResource(R.string.customer_order_tracking_support_title),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                val openTicket = uiState.openTicket
+                if (openTicket != null) {
+                    Text(
+                        text = stringResource(
+                            R.string.customer_order_tracking_support_opened,
+                            supportIssueLabel(openTicket.issueType),
+                        ),
+                        color = MaterialTheme.colorScheme.secondary,
+                    )
+                } else {
+                    Text(
+                        text = stringResource(R.string.customer_order_tracking_support_supporting),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        SupportIssueTypes.presets.forEach { issue ->
+                            FilterChip(
+                                selected = uiState.selectedIssueType == issue,
+                                onClick = { onSelectSupportIssue(issue) },
+                                label = { Text(text = supportIssueLabel(issue)) },
+                            )
+                        }
+                    }
+                    if (uiState.supportError) {
+                        Text(
+                            text = stringResource(R.string.customer_order_tracking_support_error),
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedButton(
+                        onClick = onOpenSupportTicket,
+                        enabled = uiState.selectedIssueType != null,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(text = stringResource(R.string.customer_order_tracking_support_open))
+                    }
+                }
+                Spacer(modifier = Modifier.height(16.dp))
                 Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) {
                     Text(text = stringResource(R.string.customer_order_tracking_done))
                 }
@@ -178,3 +232,13 @@ private fun statusLabelRes(status: OrderStatus): Int = when (status) {
     OrderStatus.DELIVERED -> R.string.order_status_delivered
     OrderStatus.CANCELLED -> R.string.order_status_cancelled
 }
+
+@Composable
+private fun supportIssueLabel(issueType: SupportIssueType): String = stringResource(
+    when (issueType) {
+        SupportIssueType.DELAY -> R.string.support_issue_delay
+        SupportIssueType.MISSING_ITEM -> R.string.support_issue_missing_item
+        SupportIssueType.WRONG_ORDER -> R.string.support_issue_wrong_order
+        SupportIssueType.DELIVERY_PROBLEM -> R.string.support_issue_delivery_problem
+    },
+)

@@ -9,6 +9,10 @@ import com.boracomer.core.order.domain.OrderStatus
 import com.boracomer.core.order.domain.PlacedOrder
 import com.boracomer.core.order.domain.OrderFulfillment
 import com.boracomer.core.payment.domain.PaymentMethodId
+import com.boracomer.core.support.domain.SupportIssueType
+import com.boracomer.core.support.domain.SupportRepository
+import com.boracomer.core.support.domain.SupportTicket
+import kotlinx.coroutines.flow.flowOf
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -47,6 +51,7 @@ class OperationsOrdersViewModelTest {
         )
         val viewModel = OperationsOrdersViewModel(
             FakeOrders(MutableStateFlow(orders)),
+            FakeSupport(),
             DemoNetworkSimulator(),
         )
         advanceUntilIdle()
@@ -58,7 +63,7 @@ class OperationsOrdersViewModelTest {
     @Test
     fun onCancelOrder_requestsCancelledStatus() = runTest(dispatcher) {
         val repo = FakeOrders(MutableStateFlow(listOf(sampleOrder("ord_1", OrderStatus.PREPARING))))
-        val viewModel = OperationsOrdersViewModel(repo, DemoNetworkSimulator())
+        val viewModel = OperationsOrdersViewModel(repo, FakeSupport(), DemoNetworkSimulator())
         advanceUntilIdle()
 
         viewModel.onCancelOrder(OrderId("ord_1"))
@@ -107,5 +112,11 @@ class OperationsOrdersViewModelTest {
         override suspend fun rateOrder(orderId: OrderId, rating: Int) = error("unused")
         override suspend fun updateEta(orderId: OrderId, etaMinutesMin: Int, etaMinutesMax: Int) = error("unused")
         override suspend fun markCollected(orderId: OrderId) = error("unused")
+    }
+
+    private class FakeSupport : SupportRepository {
+        override suspend fun openTicket(orderId: OrderId, issueType: SupportIssueType) = error("unused")
+        override fun observeTicketsForOrder(orderId: OrderId) = flowOf(emptyList<SupportTicket>())
+        override fun observeTickets() = flowOf(emptyList<SupportTicket>())
     }
 }

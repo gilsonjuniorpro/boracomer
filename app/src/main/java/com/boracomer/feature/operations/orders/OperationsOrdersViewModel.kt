@@ -6,6 +6,7 @@ import com.boracomer.core.demo.DemoNetworkSimulator
 import com.boracomer.core.order.domain.OrderId
 import com.boracomer.core.order.domain.OrderRepository
 import com.boracomer.core.order.domain.OrderStatus
+import com.boracomer.core.support.domain.SupportRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -17,16 +18,19 @@ import javax.inject.Inject
 @HiltViewModel
 class OperationsOrdersViewModel @Inject constructor(
     private val orderRepository: OrderRepository,
+    private val supportRepository: SupportRepository,
     private val networkSimulator: DemoNetworkSimulator,
 ) : ViewModel() {
 
     val uiState: StateFlow<OperationsOrdersUiState> = combine(
         orderRepository.observeOrders(),
+        supportRepository.observeTickets(),
         networkSimulator.latencyMillisFlow,
         networkSimulator.forceFailureFlow,
-    ) { orders, latency, forceFailure ->
+    ) { orders, tickets, latency, forceFailure ->
         OperationsOrdersUiState.Ready(
             orders = orders,
+            supportTickets = tickets,
             latencyMillis = latency,
             forceFailure = forceFailure,
         )
