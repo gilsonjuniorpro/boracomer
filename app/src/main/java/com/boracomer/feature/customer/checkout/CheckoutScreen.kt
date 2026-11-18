@@ -1,5 +1,6 @@
 package com.boracomer.feature.customer.checkout
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -13,6 +14,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -28,6 +30,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.boracomer.R
 import com.boracomer.core.checkout.domain.CheckoutQuote
 import com.boracomer.core.money.formatBrl
+import com.boracomer.core.payment.domain.PaymentMethod
+import com.boracomer.core.payment.domain.PaymentMethodId
 
 @Composable
 fun CheckoutRoute(
@@ -40,6 +44,7 @@ fun CheckoutRoute(
         uiState = uiState,
         onBack = onBack,
         onRetry = viewModel::refresh,
+        onSelectPaymentMethod = viewModel::onSelectPaymentMethod,
         modifier = modifier,
     )
 }
@@ -49,6 +54,7 @@ fun CheckoutScreen(
     uiState: CheckoutUiState,
     onBack: () -> Unit,
     onRetry: () -> Unit,
+    onSelectPaymentMethod: (PaymentMethodId) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -72,7 +78,12 @@ fun CheckoutScreen(
             }
 
             is CheckoutUiState.Ready -> {
-                CheckoutQuoteContent(quote = uiState.quote)
+                CheckoutQuoteContent(
+                    quote = uiState.quote,
+                    paymentMethods = uiState.paymentMethods,
+                    selectedPaymentMethodId = uiState.selectedPaymentMethodId,
+                    onSelectPaymentMethod = onSelectPaymentMethod,
+                )
             }
 
             is CheckoutUiState.Blocked -> {
@@ -103,7 +114,12 @@ fun CheckoutScreen(
 }
 
 @Composable
-private fun ColumnScope.CheckoutQuoteContent(quote: CheckoutQuote) {
+private fun ColumnScope.CheckoutQuoteContent(
+    quote: CheckoutQuote,
+    paymentMethods: List<PaymentMethod>,
+    selectedPaymentMethodId: PaymentMethodId,
+    onSelectPaymentMethod: (PaymentMethodId) -> Unit,
+) {
     Text(
         text = stringResource(R.string.customer_checkout_restaurant, quote.restaurantName),
         style = MaterialTheme.typography.titleMedium,
@@ -145,36 +161,88 @@ private fun ColumnScope.CheckoutQuoteContent(quote: CheckoutQuote) {
             }
             HorizontalDivider()
         }
+        item {
+            Spacer(modifier = Modifier.height(8.dp))
+            QuoteMoneyRow(
+                label = stringResource(R.string.customer_checkout_subtotal),
+                value = quote.subtotal.formatBrl(),
+            )
+            QuoteMoneyRow(
+                label = stringResource(R.string.customer_checkout_delivery_fee),
+                value = if (quote.deliveryFee.amountMinor == 0L) {
+                    stringResource(R.string.customer_checkout_delivery_free)
+                } else {
+                    quote.deliveryFee.formatBrl()
+                },
+            )
+            QuoteMoneyRow(
+                label = stringResource(R.string.customer_checkout_service_fee),
+                value = quote.serviceFee.formatBrl(),
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            QuoteMoneyRow(
+                label = stringResource(R.string.customer_checkout_total),
+                value = quote.total.formatBrl(),
+                emphasize = true,
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = stringResource(R.string.customer_checkout_payment_title),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                text = stringResource(R.string.customer_checkout_payment_supporting),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            paymentMethods.forEach { method ->
+                PaymentMethodOption(
+                    method = method,
+                    selected = method.id == selectedPaymentMethodId,
+                    onClick = { onSelectPaymentMethod(method.id) },
+                )
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = stringResource(
+                    R.string.customer_checkout_payment_selected,
+                    paymentMethods.first { it.id == selectedPaymentMethodId }.title,
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Text(
+                text = stringResource(R.string.customer_checkout_place_order_placeholder),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
-    Spacer(modifier = Modifier.height(8.dp))
-    QuoteMoneyRow(
-        label = stringResource(R.string.customer_checkout_subtotal),
-        value = quote.subtotal.formatBrl(),
-    )
-    QuoteMoneyRow(
-        label = stringResource(R.string.customer_checkout_delivery_fee),
-        value = if (quote.deliveryFee.amountMinor == 0L) {
-            stringResource(R.string.customer_checkout_delivery_free)
-        } else {
-            quote.deliveryFee.formatBrl()
-        },
-    )
-    QuoteMoneyRow(
-        label = stringResource(R.string.customer_checkout_service_fee),
-        value = quote.serviceFee.formatBrl(),
-    )
-    Spacer(modifier = Modifier.height(4.dp))
-    QuoteMoneyRow(
-        label = stringResource(R.string.customer_checkout_total),
-        value = quote.total.formatBrl(),
-        emphasize = true,
-    )
-    Spacer(modifier = Modifier.height(16.dp))
-    Text(
-        text = stringResource(R.string.customer_checkout_payment_placeholder),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+}
+
+@Composable
+private fun PaymentMethodOption(
+    method: PaymentMethod,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = 4.dp),
+    ) {
+        FilterChip(
+            selected = selected,
+            onClick = onClick,
+            label = { Text(text = method.title) },
+        )
+        Text(
+            text = method.subtitle,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }
 
 @Composable

@@ -80,7 +80,10 @@
     <string name="customer_checkout_delivery_free">Grátis</string>
     <string name="customer_checkout_service_fee">Taxa de serviço</string>
     <string name="customer_checkout_total">Total</string>
-    <string name="customer_checkout_payment_placeholder">Pagamento e confirmação chegam no próximo passo da demonstração.</string>
+    <string name="customer_checkout_payment_title">Forma de pagamento</string>
+    <string name="customer_checkout_payment_supporting">Escolha como pagar neste pedido de demonstração.</string>
+    <string name="customer_checkout_payment_selected">Selecionado: %1$s</string>
+    <string name="customer_checkout_place_order_placeholder">A confirmação do pedido chega no próximo passo da demonstração.</string>
     <string name="customer_checkout_blocked_empty_cart">Adicione itens ao carrinho para ver a cotação.</string>
     <string name="customer_checkout_blocked_missing_address">Escolha um endereço de entrega antes de continuar.</string>
     <string name="customer_checkout_blocked_out_of_coverage">O endereço selecionado está fora da área de atendimento.</string>
