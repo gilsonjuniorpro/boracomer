@@ -55,6 +55,8 @@ data class PlacedOrder(
     val deliveryInstructions: String = "",
     val tip: Money = Money.brl(0),
     val rating: Int? = null,
+    val promoCode: String = "",
+    val promoDiscount: Money = Money.brl(0),
 ) {
     init {
         require(restaurantName.isNotBlank())

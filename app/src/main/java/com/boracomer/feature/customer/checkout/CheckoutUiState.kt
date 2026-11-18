@@ -15,6 +15,10 @@ sealed interface CheckoutUiState {
         val selectedPaymentMethodId: PaymentMethodId,
         val deliveryInstructions: String = "",
         val selectedTip: Money = CourierTipPresets.none,
+        val promoDraft: String = "",
+        val appliedPromoCode: String = "",
+        val promoDiscount: Money = Money.brl(0),
+        val promoError: Boolean = false,
         val isPlacingOrder: Boolean = false,
         val placeOrderError: Boolean = false,
     ) : CheckoutUiState {
@@ -23,7 +27,9 @@ sealed interface CheckoutUiState {
 
         val payableTotal: Money
             get() = Money(
-                amountMinor = quote.total.amountMinor + selectedTip.amountMinor,
+                amountMinor = (
+                    quote.total.amountMinor + selectedTip.amountMinor - promoDiscount.amountMinor
+                    ).coerceAtLeast(0),
                 currencyCode = quote.total.currencyCode,
             )
     }

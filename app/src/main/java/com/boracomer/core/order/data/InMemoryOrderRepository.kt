@@ -45,6 +45,8 @@ class InMemoryOrderRepository @Inject constructor(
         paymentMethodId: PaymentMethodId,
         deliveryInstructions: String,
         tip: Money,
+        promoCode: String,
+        promoDiscount: Money,
     ): Result<PlacedOrder> =
         networkSimulator.run {
             val paymentMethod = PaymentMethodSeed.findById(paymentMethodId)
@@ -56,7 +58,9 @@ class InMemoryOrderRepository @Inject constructor(
             }
 
             val orderTotal = Money(
-                amountMinor = quote.total.amountMinor + tip.amountMinor,
+                amountMinor = (
+                    quote.total.amountMinor + tip.amountMinor - promoDiscount.amountMinor
+                    ).coerceAtLeast(0),
                 currencyCode = quote.total.currencyCode,
             )
             val order = PlacedOrder(
@@ -83,6 +87,8 @@ class InMemoryOrderRepository @Inject constructor(
                 },
                 deliveryInstructions = deliveryInstructions.trim(),
                 tip = tip,
+                promoCode = promoCode.trim().uppercase(),
+                promoDiscount = promoDiscount,
             )
             ordersState.update { current -> current + (order.id.value to order) }
             cartRepository.clear()
