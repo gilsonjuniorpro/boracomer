@@ -1,0 +1,72 @@
+package com.boracomer.core.order.data
+
+import com.boracomer.core.address.data.CoverageSeed
+import com.boracomer.core.cart.data.InMemoryCartRepository
+import com.boracomer.core.cart.domain.CartLine
+import com.boracomer.core.cart.domain.CartLineId
+import com.boracomer.core.catalog.domain.MenuItemId
+import com.boracomer.core.catalog.domain.RestaurantId
+import com.boracomer.core.checkout.domain.CheckoutQuote
+import com.boracomer.core.checkout.domain.CheckoutRepository
+import com.boracomer.core.demo.DemoClock
+import com.boracomer.core.demo.DemoNetworkSimulator
+import com.boracomer.core.money.Money
+import com.boracomer.core.payment.data.PaymentMethodSeed
+import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.Test
+
+class InMemoryOrderObserveOrdersTest {
+
+    private val clock = DemoClock { 1_700_000_000_700L }
+    private val network = DemoNetworkSimulator().apply { latencyMillis = 0 }
+
+    @Test
+    fun observeOrders_listsNewestFirst() = runTest {
+        val repository = InMemoryOrderRepository(
+            checkoutRepository = FakeCheckoutRepository(sampleQuote()),
+            cartRepository = InMemoryCartRepository(clock),
+            clock = clock,
+            networkSimulator = network,
+        )
+
+        assertThat(repository.observeOrders().first()).isEmpty()
+        val first = repository.placeOrder(PaymentMethodSeed.defaultSelection().id).getOrThrow()
+        val second = repository.placeOrder(PaymentMethodSeed.defaultSelection().id).getOrThrow()
+
+        assertThat(repository.observeOrders().first().map { it.id }).containsExactly(second.id, first.id).inOrder()
+    }
+
+    private fun sampleQuote(): CheckoutQuote {
+        val address = CoverageSeed.demoAddresses.first()
+        val line = CartLine(
+            id = CartLineId("line_1"),
+            menuItemId = MenuItemId("itm_1"),
+            name = "Prato demo",
+            unitPrice = Money.brl(2_000),
+            quantity = 1,
+            notes = "",
+            selectedModifiers = emptyList(),
+        )
+        return CheckoutQuote(
+            restaurantId = RestaurantId("rst_demo"),
+            restaurantName = "Demo Bistro",
+            address = address,
+            coverageAreaName = "Centro",
+            etaMinutesMin = 25,
+            etaMinutesMax = 45,
+            lines = listOf(line),
+            subtotal = Money.brl(2_000),
+            deliveryFee = Money.brl(799),
+            serviceFee = Money.brl(199),
+            total = Money.brl(2_998),
+        )
+    }
+
+    private class FakeCheckoutRepository(
+        private val quote: CheckoutQuote,
+    ) : CheckoutRepository {
+        override suspend fun quote(): Result<CheckoutQuote> = Result.success(quote)
+    }
+}
