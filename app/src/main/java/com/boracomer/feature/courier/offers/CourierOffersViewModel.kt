@@ -3,6 +3,7 @@ package com.boracomer.feature.courier.offers
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.boracomer.core.courier.domain.CourierAvailabilityRepository
+import com.boracomer.core.courier.domain.CourierEarningsCalculator
 import com.boracomer.core.order.domain.OrderId
 import com.boracomer.core.order.domain.OrderRepository
 import com.boracomer.core.order.domain.OrderStatus
@@ -39,6 +40,7 @@ class CourierOffersViewModel @Inject constructor(
                 emptyList()
             },
             activeDelivery = orders.firstOrNull { it.status == OrderStatus.OUT_FOR_DELIVERY },
+            earnings = CourierEarningsCalculator.summarize(orders),
             pinDraft = draft,
             pinError = error,
         )
