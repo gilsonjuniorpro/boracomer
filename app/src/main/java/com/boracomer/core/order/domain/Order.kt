@@ -58,6 +58,7 @@ data class PlacedOrder(
     val promoCode: String = "",
     val promoDiscount: Money = Money.brl(0),
     val fulfillment: OrderFulfillment = OrderFulfillment.DELIVERY,
+    val collectedFromRestaurant: Boolean = false,
 ) {
     init {
         require(restaurantName.isNotBlank())
@@ -205,4 +206,18 @@ sealed class UpdateOrderEtaError : Exception() {
 
 object RestaurantEtaPresets {
     val bumpMinutes: List<Int> = listOf(10, 20)
+}
+
+sealed class MarkCollectedError : Exception() {
+    data object NotFound : MarkCollectedError() {
+        private fun readResolve(): Any = NotFound
+    }
+
+    data object InvalidStatus : MarkCollectedError() {
+        private fun readResolve(): Any = InvalidStatus
+    }
+
+    data object AlreadyCollected : MarkCollectedError() {
+        private fun readResolve(): Any = AlreadyCollected
+    }
 }

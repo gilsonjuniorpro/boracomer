@@ -19,6 +19,7 @@ import com.boracomer.core.order.domain.RateOrderError
 import com.boracomer.core.order.domain.RefundError
 import com.boracomer.core.order.domain.RejectOrderError
 import com.boracomer.core.order.domain.ReorderError
+import com.boracomer.core.order.domain.MarkCollectedError
 import com.boracomer.core.order.domain.UpdateOrderEtaError
 import com.boracomer.core.order.domain.UpdateOrderStatusError
 import com.boracomer.core.payment.data.PaymentMethodSeed
@@ -128,10 +129,12 @@ class InMemoryOrderRepository @Inject constructor(
                 OrderStatus.OUT_FOR_DELIVERY -> current.copy(
                     status = status,
                     deliveryPin = DEMO_DELIVERY_PIN,
+                    collectedFromRestaurant = false,
                 )
                 OrderStatus.DELIVERED, OrderStatus.CANCELLED -> current.copy(
                     status = status,
                     deliveryPin = null,
+                    collectedFromRestaurant = false,
                 )
                 else -> current.copy(status = status)
             }
@@ -146,10 +149,17 @@ class InMemoryOrderRepository @Inject constructor(
             if (current.status != OrderStatus.OUT_FOR_DELIVERY) {
                 return@run Result.failure(UpdateOrderStatusError.InvalidTransition)
             }
+            if (!current.collectedFromRestaurant) {
+                return@run Result.failure(UpdateOrderStatusError.InvalidTransition)
+            }
             if (pin != current.deliveryPin) {
                 return@run Result.failure(UpdateOrderStatusError.InvalidDeliveryPin)
             }
-            val updated = current.copy(status = OrderStatus.DELIVERED, deliveryPin = null)
+            val updated = current.copy(
+                status = OrderStatus.DELIVERED,
+                deliveryPin = null,
+                collectedFromRestaurant = false,
+            )
             ordersState.update { it + (orderId.value to updated) }
             Result.success(updated)
         }
@@ -255,6 +265,21 @@ class InMemoryOrderRepository @Inject constructor(
         ordersState.update { it + (orderId.value to updated) }
         Result.success(updated)
     }
+
+    override suspend fun markCollected(orderId: OrderId): Result<PlacedOrder> =
+        networkSimulator.run {
+            val current = ordersState.value[orderId.value]
+                ?: return@run Result.failure(MarkCollectedError.NotFound)
+            if (current.status != OrderStatus.OUT_FOR_DELIVERY) {
+                return@run Result.failure(MarkCollectedError.InvalidStatus)
+            }
+            if (current.collectedFromRestaurant) {
+                return@run Result.failure(MarkCollectedError.AlreadyCollected)
+            }
+            val updated = current.copy(collectedFromRestaurant = true)
+            ordersState.update { it + (orderId.value to updated) }
+            Result.success(updated)
+        }
 
     companion object {
         const val DEMO_DELIVERY_PIN = "4242"

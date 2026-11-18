@@ -64,6 +64,12 @@ class CourierOffersViewModel @Inject constructor(
         }
     }
 
+    fun onMarkCollected(orderId: OrderId) {
+        viewModelScope.launch {
+            orderRepository.markCollected(orderId)
+        }
+    }
+
     fun onPinDraftChange(value: String) {
         pinDraft.value = value.filter { it.isDigit() }.take(4)
         pinError.value = false

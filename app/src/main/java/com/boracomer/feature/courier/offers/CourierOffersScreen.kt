@@ -44,6 +44,7 @@ fun CourierOffersRoute(
         onSwitchProfile = onSwitchProfile,
         onToggleOnline = viewModel::onToggleOnline,
         onAcceptOffer = viewModel::onAcceptOffer,
+        onMarkCollected = viewModel::onMarkCollected,
         onPinDraftChange = viewModel::onPinDraftChange,
         onConfirmDelivery = viewModel::onConfirmDelivery,
         modifier = modifier,
@@ -56,6 +57,7 @@ fun CourierOffersScreen(
     onSwitchProfile: () -> Unit,
     onToggleOnline: (Boolean) -> Unit,
     onAcceptOffer: (OrderId) -> Unit,
+    onMarkCollected: (OrderId) -> Unit,
     onPinDraftChange: (String) -> Unit,
     onConfirmDelivery: (OrderId) -> Unit,
     modifier: Modifier = Modifier,
@@ -148,6 +150,7 @@ fun CourierOffersScreen(
                                 order = active,
                                 pinDraft = uiState.pinDraft,
                                 pinError = uiState.pinError,
+                                onMarkCollected = { onMarkCollected(active.id) },
                                 onPinDraftChange = onPinDraftChange,
                                 onConfirmDelivery = { onConfirmDelivery(active.id) },
                             )
@@ -189,6 +192,7 @@ private fun ActiveDeliveryCard(
     order: PlacedOrder,
     pinDraft: String,
     pinError: Boolean,
+    onMarkCollected: () -> Unit,
     onPinDraftChange: (String) -> Unit,
     onConfirmDelivery: () -> Unit,
 ) {
@@ -212,29 +216,40 @@ private fun ActiveDeliveryCard(
                 color = MaterialTheme.colorScheme.tertiary,
             )
         }
-        order.deliveryPin?.let { pin ->
+        if (!order.collectedFromRestaurant) {
+            Button(onClick = onMarkCollected, modifier = Modifier.fillMaxWidth()) {
+                Text(text = stringResource(R.string.courier_offers_action_collect))
+            }
+        } else {
             Text(
-                text = stringResource(R.string.courier_delivery_pin_expected, pin),
+                text = stringResource(R.string.courier_offers_collected),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.secondary,
             )
-        }
-        OutlinedTextField(
-            value = pinDraft,
-            onValueChange = onPinDraftChange,
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text(text = stringResource(R.string.courier_delivery_pin_label)) },
-            singleLine = true,
-            isError = pinError,
-        )
-        if (pinError) {
-            Text(
-                text = stringResource(R.string.courier_delivery_pin_error),
-                color = MaterialTheme.colorScheme.error,
+            order.deliveryPin?.let { pin ->
+                Text(
+                    text = stringResource(R.string.courier_delivery_pin_expected, pin),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.secondary,
+                )
+            }
+            OutlinedTextField(
+                value = pinDraft,
+                onValueChange = onPinDraftChange,
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(text = stringResource(R.string.courier_delivery_pin_label)) },
+                singleLine = true,
+                isError = pinError,
             )
-        }
-        Button(onClick = onConfirmDelivery, modifier = Modifier.fillMaxWidth()) {
-            Text(text = stringResource(R.string.courier_offers_action_delivered))
+            if (pinError) {
+                Text(
+                    text = stringResource(R.string.courier_delivery_pin_error),
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+            Button(onClick = onConfirmDelivery, modifier = Modifier.fillMaxWidth()) {
+                Text(text = stringResource(R.string.courier_offers_action_delivered))
+            }
         }
     }
 }

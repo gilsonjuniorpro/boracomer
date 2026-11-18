@@ -38,4 +38,6 @@ interface OrderRepository {
         etaMinutesMin: Int,
         etaMinutesMax: Int,
     ): Result<PlacedOrder>
+
+    suspend fun markCollected(orderId: OrderId): Result<PlacedOrder>
 }
