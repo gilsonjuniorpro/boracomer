@@ -1,5 +1,7 @@
 package com.boracomer.core.order.domain
 
+import com.boracomer.core.cart.domain.SelectedModifier
+import com.boracomer.core.catalog.domain.MenuItemId
 import com.boracomer.core.catalog.domain.RestaurantId
 import com.boracomer.core.money.Money
 import com.boracomer.core.payment.domain.PaymentMethodId
@@ -20,6 +22,20 @@ enum class OrderStatus {
     CANCELLED,
 }
 
+data class OrderLine(
+    val menuItemId: MenuItemId,
+    val name: String,
+    val unitPrice: Money,
+    val quantity: Int,
+    val notes: String = "",
+    val selectedModifiers: List<SelectedModifier> = emptyList(),
+) {
+    init {
+        require(quantity > 0)
+        require(name.isNotBlank())
+    }
+}
+
 data class PlacedOrder(
     val id: OrderId,
     val restaurantId: RestaurantId,
@@ -33,6 +49,7 @@ data class PlacedOrder(
     val placedAtEpochMillis: Long,
     val status: OrderStatus = OrderStatus.PLACED,
     val deliveryPin: String? = null,
+    val lines: List<OrderLine> = emptyList(),
 ) {
     init {
         require(restaurantName.isNotBlank())
@@ -96,5 +113,15 @@ sealed class UpdateOrderStatusError : Exception() {
 
     data object InvalidDeliveryPin : UpdateOrderStatusError() {
         private fun readResolve(): Any = InvalidDeliveryPin
+    }
+}
+
+sealed class ReorderError : Exception() {
+    data object NotFound : ReorderError() {
+        private fun readResolve(): Any = NotFound
+    }
+
+    data object EmptyLines : ReorderError() {
+        private fun readResolve(): Any = EmptyLines
     }
 }

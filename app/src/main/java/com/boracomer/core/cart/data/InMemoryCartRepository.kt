@@ -6,6 +6,7 @@ import com.boracomer.core.cart.domain.CartError
 import com.boracomer.core.cart.domain.CartLine
 import com.boracomer.core.cart.domain.CartLineId
 import com.boracomer.core.cart.domain.CartRepository
+import com.boracomer.core.catalog.domain.RestaurantId
 import com.boracomer.core.demo.DemoClock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -85,6 +86,32 @@ class InMemoryCartRepository @Inject constructor(
         val empty = Cart(restaurantId = null, restaurantName = null, lines = emptyList())
         mutableCart.value = empty
         return Result.success(empty)
+    }
+
+    override suspend fun replaceWith(
+        restaurantId: RestaurantId,
+        restaurantName: String,
+        lines: List<AddCartItemRequest>,
+    ): Result<Cart> {
+        require(restaurantName.isNotBlank())
+        require(lines.isNotEmpty())
+        val restored = Cart(
+            restaurantId = restaurantId,
+            restaurantName = restaurantName,
+            lines = lines.mapIndexed { index, request ->
+                CartLine(
+                    id = CartLineId("line_${clock.nowEpochMillis()}_$index"),
+                    menuItemId = request.menuItemId,
+                    name = request.name,
+                    unitPrice = request.unitPrice,
+                    quantity = request.quantity,
+                    notes = request.notes,
+                    selectedModifiers = request.selectedModifiers,
+                )
+            },
+        )
+        mutableCart.value = restored
+        return Result.success(restored)
     }
 
     private fun updateLine(

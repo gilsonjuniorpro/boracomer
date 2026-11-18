@@ -7,5 +7,7 @@ sealed interface OrderHistoryUiState {
 
     data class Ready(
         val orders: List<PlacedOrder>,
+        val reorderInFlight: Boolean = false,
+        val reorderError: Boolean = false,
     ) : OrderHistoryUiState
 }

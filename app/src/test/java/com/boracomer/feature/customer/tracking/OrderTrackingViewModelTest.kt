@@ -87,5 +87,6 @@ class OrderTrackingViewModelTest {
         override fun observeOrders(): Flow<List<PlacedOrder>> = flowOf(emptyList())
         override suspend fun updateStatus(orderId: OrderId, status: com.boracomer.core.order.domain.OrderStatus) = error("unused")
         override suspend fun confirmDelivery(orderId: OrderId, pin: String) = error("unused")
+        override suspend fun reorder(orderId: OrderId) = error("unused")
     }
 }

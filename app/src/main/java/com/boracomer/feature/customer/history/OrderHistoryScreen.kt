@@ -15,7 +15,9 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,21 +27,32 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.boracomer.R
 import com.boracomer.core.money.formatBrl
+import com.boracomer.core.order.domain.OrderId
 import com.boracomer.core.order.domain.OrderStatus
 import com.boracomer.core.order.domain.PlacedOrder
+import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun OrderHistoryRoute(
     onBack: () -> Unit,
     onOrderClick: (orderId: String) -> Unit,
+    onOpenCart: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: OrderHistoryViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(viewModel) {
+        viewModel.events.collectLatest { event ->
+            when (event) {
+                OrderHistoryEvent.OpenCart -> onOpenCart()
+            }
+        }
+    }
     OrderHistoryScreen(
         uiState = uiState,
         onBack = onBack,
         onOrderClick = onOrderClick,
+        onReorder = viewModel::onReorder,
         modifier = modifier,
     )
 }
@@ -49,6 +62,7 @@ fun OrderHistoryScreen(
     uiState: OrderHistoryUiState,
     onBack: () -> Unit,
     onOrderClick: (orderId: String) -> Unit,
+    onReorder: (OrderId) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -77,6 +91,13 @@ fun OrderHistoryScreen(
             }
 
             is OrderHistoryUiState.Ready -> {
+                if (uiState.reorderError) {
+                    Text(
+                        text = stringResource(R.string.customer_order_history_reorder_error),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
                 if (uiState.orders.isEmpty()) {
                     Text(text = stringResource(R.string.customer_order_history_empty))
                 } else {
@@ -84,7 +105,9 @@ fun OrderHistoryScreen(
                         items(uiState.orders, key = { it.id.value }) { order ->
                             OrderHistoryRow(
                                 order = order,
+                                reorderEnabled = !uiState.reorderInFlight && order.lines.isNotEmpty(),
                                 onClick = { onOrderClick(order.id.value) },
+                                onReorder = { onReorder(order.id) },
                             )
                             HorizontalDivider()
                         }
@@ -98,7 +121,9 @@ fun OrderHistoryScreen(
 @Composable
 private fun OrderHistoryRow(
     order: PlacedOrder,
+    reorderEnabled: Boolean,
     onClick: () -> Unit,
+    onReorder: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -117,6 +142,12 @@ private fun OrderHistoryRow(
             text = stringResource(R.string.customer_order_history_row_status, statusLabel(order.status)),
             color = MaterialTheme.colorScheme.secondary,
         )
+        TextButton(
+            onClick = onReorder,
+            enabled = reorderEnabled,
+        ) {
+            Text(text = stringResource(R.string.customer_order_history_reorder))
+        }
     }
 }
 

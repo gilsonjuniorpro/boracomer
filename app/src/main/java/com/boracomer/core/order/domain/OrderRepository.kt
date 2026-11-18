@@ -1,5 +1,6 @@
 package com.boracomer.core.order.domain
 
+import com.boracomer.core.cart.domain.Cart
 import com.boracomer.core.payment.domain.PaymentMethodId
 import kotlinx.coroutines.flow.Flow
 
@@ -15,4 +16,6 @@ interface OrderRepository {
     suspend fun updateStatus(orderId: OrderId, status: OrderStatus): Result<PlacedOrder>
 
     suspend fun confirmDelivery(orderId: OrderId, pin: String): Result<PlacedOrder>
+
+    suspend fun reorder(orderId: OrderId): Result<Cart>
 }
