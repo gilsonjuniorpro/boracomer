@@ -1,6 +1,7 @@
 package com.boracomer.feature.operations.orders
 
 import com.boracomer.core.catalog.domain.RestaurantId
+import com.boracomer.core.address.data.InMemoryCoverageFeesRepository
 import com.boracomer.core.demo.DemoNetworkSimulator
 import com.boracomer.core.money.Money
 import com.boracomer.core.order.domain.OrderId
@@ -52,6 +53,7 @@ class OperationsOrdersViewModelTest {
         val viewModel = OperationsOrdersViewModel(
             FakeOrders(MutableStateFlow(orders)),
             FakeSupport(),
+            InMemoryCoverageFeesRepository(),
             DemoNetworkSimulator(),
         )
         advanceUntilIdle()
@@ -63,7 +65,7 @@ class OperationsOrdersViewModelTest {
     @Test
     fun onCancelOrder_requestsCancelledStatus() = runTest(dispatcher) {
         val repo = FakeOrders(MutableStateFlow(listOf(sampleOrder("ord_1", OrderStatus.PREPARING))))
-        val viewModel = OperationsOrdersViewModel(repo, FakeSupport(), DemoNetworkSimulator())
+        val viewModel = OperationsOrdersViewModel(repo, FakeSupport(), InMemoryCoverageFeesRepository(), DemoNetworkSimulator())
         advanceUntilIdle()
 
         viewModel.onCancelOrder(OrderId("ord_1"))

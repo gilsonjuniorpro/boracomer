@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.boracomer.R
+import com.boracomer.core.address.domain.CoverageFees
 import com.boracomer.core.demo.DemoNetworkSimulator
 import com.boracomer.core.money.Money
 import com.boracomer.core.money.formatBrl
@@ -53,6 +54,7 @@ fun OperationsOrdersRoute(
         onCancelOrder = viewModel::onCancelOrder,
         onRefundOrder = viewModel::onRefundOrder,
         onRedistributeCourier = viewModel::onRedistributeCourier,
+        onCoverageFeesSelected = viewModel::onCoverageFeesSelected,
         onLatencySelected = viewModel::onLatencySelected,
         onForceFailureChanged = viewModel::onForceFailureChanged,
         modifier = modifier,
@@ -66,6 +68,7 @@ fun OperationsOrdersScreen(
     onCancelOrder: (OrderId) -> Unit,
     onRefundOrder: (OrderId) -> Unit,
     onRedistributeCourier: (OrderId) -> Unit,
+    onCoverageFeesSelected: (CoverageFees) -> Unit,
     onLatencySelected: (Long) -> Unit,
     onForceFailureChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
@@ -92,6 +95,37 @@ fun OperationsOrdersScreen(
             }
 
             is OperationsOrdersUiState.Ready -> {
+                Text(
+                    text = stringResource(R.string.operations_fees_title),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    text = stringResource(R.string.operations_fees_supporting),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    CoverageFees.presets.forEach { fees ->
+                        FilterChip(
+                            selected = uiState.coverageFees == fees,
+                            onClick = { onCoverageFeesSelected(fees) },
+                            label = {
+                                Text(
+                                    text = stringResource(
+                                        R.string.operations_fees_preset,
+                                        Money.brl(fees.deliveryFeeMinor).formatBrl(),
+                                        Money.brl(fees.serviceFeeMinor).formatBrl(),
+                                    ),
+                                )
+                            },
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(16.dp))
                 Text(
                     text = stringResource(R.string.operations_network_title),
                     style = MaterialTheme.typography.titleMedium,

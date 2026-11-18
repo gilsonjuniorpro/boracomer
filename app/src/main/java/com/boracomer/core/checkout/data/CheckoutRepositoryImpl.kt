@@ -1,6 +1,7 @@
 package com.boracomer.core.checkout.data
 
 import com.boracomer.core.address.domain.AddressRepository
+import com.boracomer.core.address.domain.CoverageFeesRepository
 import com.boracomer.core.cart.domain.CartRepository
 import com.boracomer.core.checkout.domain.CheckoutQuote
 import com.boracomer.core.checkout.domain.CheckoutRepository
@@ -14,6 +15,7 @@ import javax.inject.Singleton
 class CheckoutRepositoryImpl @Inject constructor(
     private val cartRepository: CartRepository,
     private val addressRepository: AddressRepository,
+    private val coverageFeesRepository: CoverageFeesRepository,
     private val networkSimulator: DemoNetworkSimulator,
 ) : CheckoutRepository {
 
@@ -27,11 +29,14 @@ class CheckoutRepositoryImpl @Inject constructor(
         } else {
             addressRepository.checkCoverage(address).getOrNull()
         }
+        val fees = coverageFeesRepository.fees.first()
         CheckoutQuoteCalculator.build(
             cart = cart,
             address = address,
             coverage = coverage,
             fulfillment = fulfillment,
+            deliveryFeeMinor = fees.deliveryFeeMinor,
+            serviceFeeMinor = fees.serviceFeeMinor,
         )
     }
 }
