@@ -1,0 +1,77 @@
+package com.boracomer.core.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.boracomer.core.demo.DemoSessionViewModel
+import com.boracomer.core.demo.domain.DemoProfile
+import com.boracomer.feature.courier.CourierHubRoute
+import com.boracomer.feature.customer.CustomerHubRoute
+import com.boracomer.feature.operations.OperationsHubRoute
+import com.boracomer.feature.profileselection.ProfileSelectionRoute
+import com.boracomer.feature.restaurant.RestaurantHubRoute
+
+@Composable
+fun BoraComerNavHost(
+    modifier: Modifier = Modifier,
+    navController: NavHostController = rememberNavController(),
+    sessionViewModel: DemoSessionViewModel = hiltViewModel(),
+) {
+    val sessionState by sessionViewModel.uiState.collectAsStateWithLifecycle()
+    var didRestoreNavigation by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(sessionState.isLoading, sessionState.activeProfile, didRestoreNavigation) {
+        if (sessionState.isLoading || didRestoreNavigation) return@LaunchedEffect
+        val profile = sessionState.activeProfile ?: return@LaunchedEffect
+        navController.navigateToProfileHub(profile)
+        didRestoreNavigation = true
+    }
+
+    fun navigateToProfile(profile: DemoProfile) {
+        didRestoreNavigation = true
+        navController.navigateToProfileHub(profile)
+    }
+
+    fun switchProfile() {
+        sessionViewModel.clearProfile()
+        didRestoreNavigation = true
+        navController.navigate(ProfileSelectionRoute) {
+            popUpTo(ProfileSelectionRoute) {
+                inclusive = true
+            }
+            launchSingleTop = true
+        }
+    }
+
+    NavHost(
+        navController = navController,
+        startDestination = ProfileSelectionRoute,
+        modifier = modifier,
+    ) {
+        composable<ProfileSelectionRoute> {
+            ProfileSelectionRoute(onProfileChosen = ::navigateToProfile)
+        }
+        composable<CustomerHubRoute> {
+            CustomerHubRoute(onSwitchProfile = ::switchProfile)
+        }
+        composable<RestaurantHubRoute> {
+            RestaurantHubRoute(onSwitchProfile = ::switchProfile)
+        }
+        composable<CourierHubRoute> {
+            CourierHubRoute(onSwitchProfile = ::switchProfile)
+        }
+        composable<OperationsHubRoute> {
+            OperationsHubRoute(onSwitchProfile = ::switchProfile)
+        }
+    }
+}
