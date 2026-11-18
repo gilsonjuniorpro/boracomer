@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.boracomer.core.checkout.domain.CheckoutQuoteError
 import com.boracomer.core.checkout.domain.CheckoutRepository
+import com.boracomer.core.payment.data.PaymentMethodSeed
+import com.boracomer.core.payment.domain.PaymentMethodId
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -15,6 +17,9 @@ import javax.inject.Inject
 class CheckoutViewModel @Inject constructor(
     private val checkoutRepository: CheckoutRepository,
 ) : ViewModel() {
+
+    private val paymentMethods = PaymentMethodSeed.methods
+    private var selectedPaymentMethodId: PaymentMethodId = PaymentMethodSeed.defaultSelection().id
 
     private val _uiState = MutableStateFlow<CheckoutUiState>(CheckoutUiState.Loading)
     val uiState: StateFlow<CheckoutUiState> = _uiState.asStateFlow()
@@ -28,7 +33,13 @@ class CheckoutViewModel @Inject constructor(
             _uiState.value = CheckoutUiState.Loading
             val result = checkoutRepository.quote()
             _uiState.value = result.fold(
-                onSuccess = { CheckoutUiState.Ready(it) },
+                onSuccess = { quote ->
+                    CheckoutUiState.Ready(
+                        quote = quote,
+                        paymentMethods = paymentMethods,
+                        selectedPaymentMethodId = selectedPaymentMethodId,
+                    )
+                },
                 onFailure = { error ->
                     when (error) {
                         CheckoutQuoteError.EmptyCart ->
@@ -41,6 +52,15 @@ class CheckoutViewModel @Inject constructor(
                     }
                 },
             )
+        }
+    }
+
+    fun onSelectPaymentMethod(paymentMethodId: PaymentMethodId) {
+        if (PaymentMethodSeed.findById(paymentMethodId) == null) return
+        selectedPaymentMethodId = paymentMethodId
+        val current = _uiState.value
+        if (current is CheckoutUiState.Ready) {
+            _uiState.value = current.copy(selectedPaymentMethodId = paymentMethodId)
         }
     }
 }

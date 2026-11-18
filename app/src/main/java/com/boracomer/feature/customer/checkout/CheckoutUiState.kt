@@ -1,13 +1,20 @@
 package com.boracomer.feature.customer.checkout
 
 import com.boracomer.core.checkout.domain.CheckoutQuote
+import com.boracomer.core.payment.domain.PaymentMethod
+import com.boracomer.core.payment.domain.PaymentMethodId
 
 sealed interface CheckoutUiState {
     data object Loading : CheckoutUiState
 
     data class Ready(
         val quote: CheckoutQuote,
-    ) : CheckoutUiState
+        val paymentMethods: List<PaymentMethod>,
+        val selectedPaymentMethodId: PaymentMethodId,
+    ) : CheckoutUiState {
+        val selectedPaymentMethod: PaymentMethod
+            get() = paymentMethods.first { it.id == selectedPaymentMethodId }
+    }
 
     data class Blocked(
         val reason: CheckoutBlockedReason,
