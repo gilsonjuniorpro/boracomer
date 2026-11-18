@@ -88,5 +88,9 @@ sealed class CartError : Exception() {
         private fun readResolve(): Any = ItemUnavailable
     }
 
+    data object LineNotFound : CartError() {
+        private fun readResolve(): Any = LineNotFound
+    }
+
     data class InvalidModifiers(override val message: String) : CartError()
 }

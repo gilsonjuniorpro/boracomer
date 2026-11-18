@@ -55,6 +55,8 @@
     <string name="customer_cart_replace_title">Trocar de restaurante?</string>
     <string name="customer_cart_replace_body">O carrinho tem itens de outro restaurante. Limpar e adicionar este item?</string>
     <string name="customer_cart_replace_confirm">Limpar e adicionar</string>
+    <string name="customer_cart_increase_quantity_a11y">Aumentar quantidade de %1$s</string>
+    <string name="customer_cart_decrease_quantity_a11y">Diminuir quantidade de %1$s</string>
     <string name="customer_restaurants_loading">Carregando restaurantes</string>
     <string name="customer_restaurants_empty">Nenhum restaurante disponível nesta área de demonstração.</string>
     <string name="customer_restaurants_error_unavailable">Catálogo indisponível no momento.</string>
