@@ -35,6 +35,9 @@ import com.boracomer.core.order.domain.OrderId
 import com.boracomer.core.order.domain.OrderOpsFlagsMapper
 import com.boracomer.core.order.domain.OrderStatus
 import com.boracomer.core.order.domain.PlacedOrder
+import com.boracomer.core.support.domain.SupportIssueType
+import com.boracomer.core.support.domain.SupportTicket
+import com.boracomer.core.support.domain.SupportTicketStatus
 
 @Composable
 fun OperationsOrdersRoute(
@@ -129,14 +132,37 @@ fun OperationsOrdersScreen(
                     )
                 }
                 Spacer(modifier = Modifier.height(16.dp))
-                if (uiState.orders.isEmpty()) {
-                    Text(text = stringResource(R.string.operations_orders_empty))
-                    Spacer(modifier = Modifier.weight(1f))
-                } else {
-                    LazyColumn(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    item {
+                        Text(
+                            text = stringResource(R.string.operations_support_section),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                    }
+                    val openTickets = uiState.supportTickets.filter {
+                        it.status == SupportTicketStatus.OPEN
+                    }
+                    if (openTickets.isEmpty()) {
+                        item { Text(text = stringResource(R.string.operations_support_empty)) }
+                    } else {
+                        items(openTickets, key = { "sup_${it.id.value}" }) { ticket ->
+                            SupportTicketRow(ticket = ticket)
+                            HorizontalDivider()
+                        }
+                    }
+                    item {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(
+                            text = stringResource(R.string.operations_orders_title),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                    }
+                    if (uiState.orders.isEmpty()) {
+                        item { Text(text = stringResource(R.string.operations_orders_empty)) }
+                    } else {
                         items(uiState.orders, key = { it.id.value }) { order ->
                             OperationsOrderRow(
                                 order = order,
@@ -155,6 +181,30 @@ fun OperationsOrdersScreen(
         }
     }
 }
+
+@Composable
+private fun SupportTicketRow(ticket: SupportTicket) {
+    Text(
+        text = stringResource(
+            R.string.operations_support_row,
+            ticket.id.value,
+            ticket.orderId.value,
+            supportIssueLabel(ticket.issueType),
+        ),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.tertiary,
+    )
+}
+
+@Composable
+private fun supportIssueLabel(issueType: SupportIssueType): String = stringResource(
+    when (issueType) {
+        SupportIssueType.DELAY -> R.string.support_issue_delay
+        SupportIssueType.MISSING_ITEM -> R.string.support_issue_missing_item
+        SupportIssueType.WRONG_ORDER -> R.string.support_issue_wrong_order
+        SupportIssueType.DELIVERY_PROBLEM -> R.string.support_issue_delivery_problem
+    },
+)
 
 @Composable
 private fun OperationsOrderRow(

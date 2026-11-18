@@ -3,13 +3,16 @@ package com.boracomer.feature.customer.tracking
 import androidx.lifecycle.SavedStateHandle
 import com.boracomer.core.catalog.domain.RestaurantId
 import com.boracomer.core.money.Money
+import com.boracomer.core.order.domain.OrderFulfillment
 import com.boracomer.core.order.domain.OrderId
 import com.boracomer.core.order.domain.OrderRepository
 import com.boracomer.core.order.domain.OrderStatus
 import com.boracomer.core.order.domain.OrderStatusTimeline
 import com.boracomer.core.order.domain.PlacedOrder
-import com.boracomer.core.order.domain.OrderFulfillment
 import com.boracomer.core.payment.domain.PaymentMethodId
+import com.boracomer.core.support.domain.SupportIssueType
+import com.boracomer.core.support.domain.SupportRepository
+import com.boracomer.core.support.domain.SupportTicket
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -46,6 +49,7 @@ class OrderTrackingViewModelTest {
         val viewModel = OrderTrackingViewModel(
             SavedStateHandle(mapOf("orderId" to order.id.value)),
             FakeOrderRepository(MutableStateFlow(order)),
+            FakeSupportRepository(),
         )
         advanceUntilIdle()
 
@@ -59,6 +63,7 @@ class OrderTrackingViewModelTest {
         val viewModel = OrderTrackingViewModel(
             SavedStateHandle(mapOf("orderId" to "ord_missing")),
             FakeOrderRepository(MutableStateFlow(null)),
+            FakeSupportRepository(),
         )
         advanceUntilIdle()
 
@@ -94,5 +99,11 @@ class OrderTrackingViewModelTest {
         override suspend fun rateOrder(orderId: OrderId, rating: Int) = error("unused")
         override suspend fun updateEta(orderId: OrderId, etaMinutesMin: Int, etaMinutesMax: Int) = error("unused")
         override suspend fun markCollected(orderId: OrderId) = error("unused")
+    }
+
+    private class FakeSupportRepository : SupportRepository {
+        override suspend fun openTicket(orderId: OrderId, issueType: SupportIssueType) = error("unused")
+        override fun observeTicketsForOrder(orderId: OrderId): Flow<List<SupportTicket>> = flowOf(emptyList())
+        override fun observeTickets(): Flow<List<SupportTicket>> = flowOf(emptyList())
     }
 }
