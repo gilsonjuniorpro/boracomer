@@ -39,7 +39,10 @@ class InMemoryOrderRepository @Inject constructor(
     private val ordersState = MutableStateFlow<Map<String, PlacedOrder>>(emptyMap())
     private val sequence = AtomicLong(0)
 
-    override suspend fun placeOrder(paymentMethodId: PaymentMethodId): Result<PlacedOrder> =
+    override suspend fun placeOrder(
+        paymentMethodId: PaymentMethodId,
+        deliveryInstructions: String,
+    ): Result<PlacedOrder> =
         networkSimulator.run {
             val paymentMethod = PaymentMethodSeed.findById(paymentMethodId)
                 ?: return@run Result.failure(PlaceOrderError.InvalidPaymentMethod)
@@ -71,6 +74,7 @@ class InMemoryOrderRepository @Inject constructor(
                         selectedModifiers = line.selectedModifiers,
                     )
                 },
+                deliveryInstructions = deliveryInstructions.trim(),
             )
             ordersState.update { current -> current + (order.id.value to order) }
             cartRepository.clear()

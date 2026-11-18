@@ -124,7 +124,7 @@ class CheckoutViewModelPlaceOrderTest {
     ) : OrderRepository {
         var lastPaymentMethodId: PaymentMethodId? = null
 
-        override suspend fun placeOrder(paymentMethodId: PaymentMethodId): Result<PlacedOrder> {
+        override suspend fun placeOrder(paymentMethodId: PaymentMethodId, deliveryInstructions: String): Result<PlacedOrder> {
             lastPaymentMethodId = paymentMethodId
             return if (success) {
                 Result.success(

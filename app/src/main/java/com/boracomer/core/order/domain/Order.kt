@@ -52,6 +52,7 @@ data class PlacedOrder(
     val lines: List<OrderLine> = emptyList(),
     val refunded: Boolean = false,
     val rejectionReason: String? = null,
+    val deliveryInstructions: String = "",
 ) {
     init {
         require(restaurantName.isNotBlank())

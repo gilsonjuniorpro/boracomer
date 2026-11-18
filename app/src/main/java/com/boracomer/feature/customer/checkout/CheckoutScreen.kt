@@ -18,6 +18,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -52,6 +53,7 @@ fun CheckoutRoute(
         onBack = onBack,
         onRetry = viewModel::refresh,
         onSelectPaymentMethod = viewModel::onSelectPaymentMethod,
+        onDeliveryInstructionsChange = viewModel::onDeliveryInstructionsChange,
         onPlaceOrder = viewModel::onPlaceOrder,
         modifier = modifier,
     )
@@ -63,6 +65,7 @@ fun CheckoutScreen(
     onBack: () -> Unit,
     onRetry: () -> Unit,
     onSelectPaymentMethod: (PaymentMethodId) -> Unit,
+    onDeliveryInstructionsChange: (String) -> Unit,
     onPlaceOrder: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -91,9 +94,11 @@ fun CheckoutScreen(
                     quote = uiState.quote,
                     paymentMethods = uiState.paymentMethods,
                     selectedPaymentMethodId = uiState.selectedPaymentMethodId,
+                    deliveryInstructions = uiState.deliveryInstructions,
                     isPlacingOrder = uiState.isPlacingOrder,
                     placeOrderError = uiState.placeOrderError,
                     onSelectPaymentMethod = onSelectPaymentMethod,
+                    onDeliveryInstructionsChange = onDeliveryInstructionsChange,
                     onPlaceOrder = onPlaceOrder,
                 )
             }
@@ -130,9 +135,11 @@ private fun ColumnScope.CheckoutQuoteContent(
     quote: CheckoutQuote,
     paymentMethods: List<PaymentMethod>,
     selectedPaymentMethodId: PaymentMethodId,
+    deliveryInstructions: String,
     isPlacingOrder: Boolean,
     placeOrderError: Boolean,
     onSelectPaymentMethod: (PaymentMethodId) -> Unit,
+    onDeliveryInstructionsChange: (String) -> Unit,
     onPlaceOrder: () -> Unit,
 ) {
     Text(
@@ -199,6 +206,27 @@ private fun ColumnScope.CheckoutQuoteContent(
                 label = stringResource(R.string.customer_checkout_total),
                 value = quote.total.formatBrl(),
                 emphasize = true,
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = stringResource(R.string.customer_checkout_instructions_title),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                text = stringResource(R.string.customer_checkout_instructions_supporting),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            OutlinedTextField(
+                value = deliveryInstructions,
+                onValueChange = onDeliveryInstructionsChange,
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !isPlacingOrder,
+                singleLine = false,
+                minLines = 2,
+                label = { Text(text = stringResource(R.string.customer_checkout_instructions_label)) },
+                placeholder = { Text(text = stringResource(R.string.customer_checkout_instructions_hint)) },
             )
             Spacer(modifier = Modifier.height(16.dp))
             Text(
