@@ -43,6 +43,7 @@ fun RestaurantOrdersRoute(
         uiState = uiState,
         onSwitchProfile = onSwitchProfile,
         onAdvanceOrder = viewModel::onAdvanceOrder,
+        onRejectOrder = viewModel::onRejectOrder,
         onToggleStorePaused = viewModel::onToggleStorePaused,
         modifier = modifier,
     )
@@ -53,6 +54,7 @@ fun RestaurantOrdersScreen(
     uiState: RestaurantOrdersUiState,
     onSwitchProfile: () -> Unit,
     onAdvanceOrder: (OrderId) -> Unit,
+    onRejectOrder: (OrderId) -> Unit,
     onToggleStorePaused: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -128,6 +130,7 @@ fun RestaurantOrdersScreen(
                             RestaurantOrderRow(
                                 order = order,
                                 onAdvanceOrder = onAdvanceOrder,
+                                onRejectOrder = onRejectOrder,
                             )
                             HorizontalDivider()
                         }
@@ -148,6 +151,7 @@ fun RestaurantOrdersScreen(
                             RestaurantOrderRow(
                                 order = order,
                                 onAdvanceOrder = onAdvanceOrder,
+                                onRejectOrder = onRejectOrder,
                             )
                             HorizontalDivider()
                         }
@@ -169,6 +173,7 @@ fun RestaurantOrdersScreen(
 private fun RestaurantOrderRow(
     order: PlacedOrder,
     onAdvanceOrder: (OrderId) -> Unit,
+    onRejectOrder: (OrderId) -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -193,6 +198,14 @@ private fun RestaurantOrderRow(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(text = advanceLabel(order.status))
+            }
+        }
+        if (order.status == OrderStatus.PLACED) {
+            OutlinedButton(
+                onClick = { onRejectOrder(order.id) },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(text = stringResource(R.string.restaurant_orders_action_reject))
             }
         }
     }
