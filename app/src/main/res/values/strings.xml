@@ -144,6 +144,21 @@
     <string name="restaurant_orders_action_mark_ready">Marcar pronto para coleta</string>
     <string name="courier_hub_title">Experiência do entregador</string>
     <string name="courier_hub_supporting">Em breve: disponibilidade, ofertas, coleta e entrega com PIN.</string>
+    <string name="courier_offers_title">Entregas disponíveis</string>
+    <string name="courier_offers_supporting">Fique online para ver pedidos prontos para coleta na demonstração.</string>
+    <string name="courier_offers_online">Online</string>
+    <string name="courier_offers_offline">Offline</string>
+    <string name="courier_offers_active_section">Entrega em andamento</string>
+    <string name="courier_offers_active_empty">Nenhuma entrega ativa.</string>
+    <string name="courier_offers_available_section">Ofertas</string>
+    <string name="courier_offers_available_empty">Nenhum pedido pronto para coleta.</string>
+    <string name="courier_offers_go_online_hint">Fique online para receber ofertas.</string>
+    <string name="courier_offers_row_id">Pedido %1$s</string>
+    <string name="courier_offers_row_restaurant">Restaurante: %1$s</string>
+    <string name="courier_offers_row_address">Entrega: %1$s</string>
+    <string name="courier_offers_row_total">Total: %1$s</string>
+    <string name="courier_offers_action_accept">Aceitar entrega</string>
+    <string name="courier_offers_action_delivered">Marcar como entregue</string>
     <string name="operations_hub_title">Experiência da operação</string>
     <string name="operations_hub_supporting">Em breve: cobertura, redistribuição, cancelamentos, reembolsos e suporte.</string>
 </resources>
