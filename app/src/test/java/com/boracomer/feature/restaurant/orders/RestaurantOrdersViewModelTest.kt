@@ -104,6 +104,7 @@ class RestaurantOrdersViewModelTest {
         override suspend fun rateOrder(orderId: OrderId, rating: Int) = error("unused")
         override suspend fun updateEta(orderId: OrderId, etaMinutesMin: Int, etaMinutesMax: Int) = error("unused")
         override suspend fun markCollected(orderId: OrderId) = error("unused")
+        override suspend fun redistributeCourier(orderId: OrderId) = error("unused")
     }
 }
 

@@ -249,6 +249,8 @@
     <string name="operations_orders_row_total">Total: %1$s</string>
     <string name="operations_orders_action_cancel">Cancelar pedido</string>
     <string name="operations_orders_action_refund">Marcar reembolso</string>
+    <string name="operations_orders_action_redistribute">Redistribuir entrega</string>
+    <string name="operations_orders_row_redistributions">Redistribuições: %1$d</string>
     <string name="operations_orders_row_refunded">Reembolso registrado</string>
     <string name="operations_orders_row_tip">Gorjeta: %1$s</string>
     <string name="operations_orders_row_promo">Cupom: %1$s</string>

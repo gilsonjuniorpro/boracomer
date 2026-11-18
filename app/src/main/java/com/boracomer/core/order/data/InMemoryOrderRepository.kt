@@ -20,6 +20,7 @@ import com.boracomer.core.order.domain.RefundError
 import com.boracomer.core.order.domain.RejectOrderError
 import com.boracomer.core.order.domain.ReorderError
 import com.boracomer.core.order.domain.MarkCollectedError
+import com.boracomer.core.order.domain.RedistributeCourierError
 import com.boracomer.core.order.domain.UpdateOrderEtaError
 import com.boracomer.core.order.domain.UpdateOrderStatusError
 import com.boracomer.core.payment.data.PaymentMethodSeed
@@ -277,6 +278,28 @@ class InMemoryOrderRepository @Inject constructor(
                 return@run Result.failure(MarkCollectedError.AlreadyCollected)
             }
             val updated = current.copy(collectedFromRestaurant = true)
+            ordersState.update { it + (orderId.value to updated) }
+            Result.success(updated)
+        }
+
+    override suspend fun redistributeCourier(orderId: OrderId): Result<PlacedOrder> =
+        networkSimulator.run {
+            val current = ordersState.value[orderId.value]
+                ?: return@run Result.failure(RedistributeCourierError.NotFound)
+            if (current.fulfillment == OrderFulfillment.PICKUP) {
+                return@run Result.failure(RedistributeCourierError.PickupOnly)
+            }
+            val eligible = current.status == OrderStatus.READY_FOR_PICKUP ||
+                current.status == OrderStatus.OUT_FOR_DELIVERY
+            if (!eligible) {
+                return@run Result.failure(RedistributeCourierError.InvalidStatus)
+            }
+            val updated = current.copy(
+                status = OrderStatus.READY_FOR_PICKUP,
+                deliveryPin = null,
+                collectedFromRestaurant = false,
+                redistributionCount = current.redistributionCount + 1,
+            )
             ordersState.update { it + (orderId.value to updated) }
             Result.success(updated)
         }

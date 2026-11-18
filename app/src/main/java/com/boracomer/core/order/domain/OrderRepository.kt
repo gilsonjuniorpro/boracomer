@@ -40,4 +40,6 @@ interface OrderRepository {
     ): Result<PlacedOrder>
 
     suspend fun markCollected(orderId: OrderId): Result<PlacedOrder>
+
+    suspend fun redistributeCourier(orderId: OrderId): Result<PlacedOrder>
 }
