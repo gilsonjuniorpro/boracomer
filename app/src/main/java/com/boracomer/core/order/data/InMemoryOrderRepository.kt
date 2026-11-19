@@ -182,6 +182,10 @@ class InMemoryOrderRepository @Inject constructor(
                 collectedFromRestaurant = false,
             )
             ordersState.update { it + (orderId.value to updated) }
+            notificationRepository.publish(
+                title = "Pedido entregue",
+                body = "${updated.restaurantName} · ${updated.id.value}",
+            )
             Result.success(updated)
         }
 
