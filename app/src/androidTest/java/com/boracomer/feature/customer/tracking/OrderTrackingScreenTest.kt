@@ -4,11 +4,13 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.boracomer.androidtest.samplePlacedOrder
 import com.boracomer.core.order.domain.OrderStatus
 import com.boracomer.core.order.domain.OrderStatusTimeline
 import com.boracomer.ui.theme.BoraComerTheme
+import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -42,5 +44,26 @@ class OrderTrackingScreenTest {
         composeRule.onNodeWithText("Boteco Demo", substring = true).assertIsDisplayed()
         composeRule.onNodeWithText("→ Em preparo", substring = true).assertIsDisplayed()
         composeRule.onNodeWithText("Ajuda com o pedido").assertIsDisplayed()
+    }
+
+    @Test
+    fun notFound_showsDoneAction() {
+        var done = false
+        composeRule.setContent {
+            BoraComerTheme {
+                OrderTrackingScreen(
+                    uiState = OrderTrackingUiState.NotFound,
+                    onBack = {},
+                    onDone = { done = true },
+                    onRateOrder = {},
+                    onSelectSupportIssue = {},
+                    onOpenSupportTicket = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Não encontramos este pedido para acompanhar.").assertIsDisplayed()
+        composeRule.onNodeWithText("Voltar ao início").performClick()
+        assertThat(done).isTrue()
     }
 }
