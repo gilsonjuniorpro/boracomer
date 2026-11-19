@@ -4,22 +4,25 @@
 
 Application ID: `com.boracomer`
 
+> **Phase 1 (today):** fully offline demo for live presentation.  
+> **Phase 2 (later):** swap mock repositories for a real API without rewriting the UI loop.
+
 ---
 
 ## What the app does
 
-Bora Comer walks through a full delivery loop in São Paulo–style demo data:
+Bora Comer walks through a full delivery loop with São Paulo–style demo data:
 
 | Role | What you can do today |
 |------|------------------------|
-| **Customer** | Pick a delivery address and coverage area, discover restaurants, browse menus with modifiers, build a single-restaurant cart, check out with fees and payment method, place an order, and track status live. |
-| **Restaurant** | See incoming orders, accept them, start preparation, and mark them ready for pickup. |
-| **Courier** | Go online/offline, accept ready-for-pickup offers, and mark deliveries as completed. |
-| **Operations** | View all demo orders and cancel non-terminal ones. |
+| **Customer** | Pick address/coverage, discover restaurants (search, filters, favorites), browse menus with modifiers/allergens, build a single-restaurant cart, check out (delivery or pickup, schedule, tip, promo), place an order, track status, rate after delivery, open support tickets, reorder from history. |
+| **Restaurant** | Pause/open the store, mark items sold out, accept/reject incoming orders (with reason), advance prep, bump ETA, confirm handoff to courier. |
+| **Courier** | Go online/offline, accept ready offers, open maps navigation, register restaurant pickup, confirm delivery with PIN, see session earnings. |
+| **Operations** | View all orders, cancel/refund/redistribute, resolve support tickets, tune demo latency and forced failures, adjust coverage fees. |
 
 Money is stored in **minor units (BRL cents)** end-to-end so catalog, cart, checkout, and orders stay integer-safe.
 
-The demo persists the last selected profile (and customer address data) with **DataStore** on device. Catalog, cart, and orders live in memory for a fast, self-contained session.
+The demo persists the last selected profile (and customer address data) with **DataStore** on device. Catalog is mock seed; cart/orders start in memory for a fast session (persistence slices land as they ship).
 
 ---
 
@@ -27,12 +30,13 @@ The demo persists the last selected profile (and customer address data) with **D
 
 1. **Profile** – Choose *Cliente* on the demo profile screen.
 2. **Address** – Select a seeded address (Centro / Jardins) or enter one manually; coverage is validated offline.
-3. **Discovery** – Search and filter restaurants by cuisine, price tier, and ETA.
+3. **Discovery** – Search and filter restaurants by cuisine, price tier, and ETA; star favorites.
 4. **Menu** – Open a restaurant, configure required modifiers, add items (one restaurant per cart).
 5. **Cart** – Edit quantities and notes, then continue to checkout.
-6. **Checkout** – Review subtotal, delivery fee (waived above a demo threshold), service fee, ETA, and payment (PIX, card, or cash).
+6. **Checkout** – Choose delivery or pickup, schedule, tip, promo; review fees and payment (PIX, card, or cash).
 7. **Place order** – Confirm; the cart clears and a confirmation screen appears.
-8. **Tracking** – Follow the order timeline as restaurant and courier advance statuses.
+8. **Tracking** – Follow the timeline; rate when delivered; open a support ticket if needed.
+9. **History** – Open *Meus pedidos* to reorder into the cart.
 
 Coverage seed areas today: **Centro** and **Jardins**. Addresses outside those postal/neighborhood rules show as out of coverage.
 
@@ -47,9 +51,23 @@ PLACED → ACCEPTED → PREPARING → READY_FOR_PICKUP → OUT_FOR_DELIVERY → 
                                                       ↘ CANCELLED (from earlier steps)
 ```
 
-- Restaurant hub lists **new** vs **in progress** and advances kitchen statuses.
-- Courier hub, when **online**, lists ready offers and an active delivery.
-- Customer tracking updates from the shared in-memory order store.
+- Restaurant hub lists **new**, **in progress**, and **handoff**; can pause store and mark sold-out items.
+- Courier hub, when **online**, lists ready offers and an active delivery (collect + PIN).
+- Customer tracking and operations share the same in-memory order store.
+
+---
+
+## Live presentation script (≈5 min)
+
+1. **Cliente** → address **Casa — Centro** → open **Boteco do Centro** → add an item with modifiers → checkout with **PIX**.
+2. Switch to **Restaurante** → **Aceitar** → **Iniciar preparo** → **Marcar pronto**.
+3. Switch to **Entregador** → **Online** → **Aceitar entrega** → optional maps → **Registrar coleta** → PIN demo → confirmar.
+4. Switch to **Cliente** → tracking / history; optionally open a support ticket.
+5. Switch to **Operações** → show latency chip / force failure, then refund or resolve ticket.
+
+If the cart already has items from another restaurant, the app asks before replacing them.
+
+**Courier demo PIN:** shown in the courier UI hint when confirming delivery (same value as `InMemoryOrderRepository.DEMO_DELIVERY_PIN`).
 
 ---
 
@@ -65,7 +83,10 @@ app/
     checkout/       # Quote calculator (fees + ETA)
     payment/        # Demo payment methods
     order/          # Place / observe / update order status
-    courier/        # Online availability
+    courier/        # Online availability + maps URI
+    restaurant/     # Pause store + sold-out
+    support/        # Demo support tickets
+    notification/   # In-app demo notification banner
     demo/           # Profile session, clock, network simulator
     navigation/     # Typed Compose Navigation routes
     money/          # Money + BRL formatting
@@ -74,8 +95,8 @@ app/
 
 ### Design choices
 
-- **UDF ViewModels** – UI state via `StateFlow`; side effects (e.g. order placed) via `SharedFlow` where needed.
-- **Domain / data split** – Repositories hide mock implementations (`MockCatalogApi`, `InMemoryCartRepository`, `InMemoryOrderRepository`, …).
+- **UDF ViewModels** – UI state via `StateFlow`; side effects via `SharedFlow` where needed.
+- **Domain / data split** – Repositories hide mock implementations (`MockCatalogApi`, `InMemoryCartRepository`, `InMemoryOrderRepository`, …). Phase 2 replaces these bindings with HTTP-backed implementations.
 - **DemoNetworkSimulator** – Controllable latency and forced failures for offline “backend” realism.
 - **Hilt + KSP** – Constructor injection for ViewModels and singletons.
 - **Typed navigation** – `@Serializable` routes with Compose Navigation.
@@ -93,7 +114,8 @@ app/
 | Navigation | Navigation Compose (typed routes) |
 | Persistence | DataStore Preferences (session / addresses) |
 | Async | Kotlin Coroutines + Flow |
-| Tests | JUnit 4, Truth, `kotlinx-coroutines-test` |
+| Tests | JUnit 4, Truth, Compose UI tests (`androidTest`), `kotlinx-coroutines-test` |
+| CI | Assemble debug + androidTest APK, unit tests, JaCoCo gate (core), lint |
 
 `minSdk` 34 · `targetSdk` / `compileSdk` 37 · `applicationId` `com.boracomer`
 
@@ -121,23 +143,19 @@ Or open the project in Android Studio and run the `app` configuration.
 ./gradlew testDebugUnitTest
 ```
 
+### Instrumented tests (compile / device)
+
+```bash
+./gradlew :app:assembleDebugAndroidTest
+./gradlew :app:connectedDebugAndroidTest   # requires emulator or device
+```
+
 Useful focused examples:
 
 ```bash
 ./gradlew testDebugUnitTest --tests 'com.boracomer.core.checkout.data.CheckoutQuoteCalculatorTest'
 ./gradlew testDebugUnitTest --tests 'com.boracomer.core.order.*'
 ```
-
----
-
-## Demo tips
-
-1. Start as **Customer**, pick **Casa — Centro**, order from an open restaurant, and complete checkout with PIX.
-2. Switch profile to **Restaurant**, accept → prepare → ready.
-3. Switch to **Courier**, go **Online**, accept the offer, then mark delivered.
-4. Switch back to **Customer** and open **Acompanhar pedido** to see the timeline.
-
-If the cart already has items from another restaurant, the app asks before replacing them.
 
 ---
 
@@ -150,15 +168,21 @@ If the cart already has items from another restaurant, the app asks before repla
 
 ---
 
-## Roadmap (demo)
+## Roadmap
 
-Planned or partial next slices:
+### Phase 1 — presentation polish (in progress)
 
-- Restaurant: pause store, reject order with reason
-- Courier: delivery PIN / proof of delivery
-- Customer: order history and reorder
-- Operations: refund / redistribution flows
-- Stronger demo controls (latency / failure toggles in UI)
+- Persist cart / orders / favorites across process death
+- Managed restaurant picker for the restaurant profile
+- Menu / list imagery (Coil)
+- Deep link into order tracking
+- Demo reset for clean rehearsal runs
+
+### Phase 2 — real API
+
+- Replace mock catalog / cart / order repositories with HTTP + auth
+- Keep Compose screens and ViewModels; swap Hilt bindings and DTOs
+- Push notifications and live courier location as follow-ups
 
 ---
 
