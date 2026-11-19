@@ -8,6 +8,8 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.boracomer.androidtest.sampleMenuItem
 import com.boracomer.androidtest.sampleRestaurantSummary
+import com.boracomer.core.catalog.domain.ModifierGroupId
+import com.boracomer.core.catalog.domain.ModifierOptionId
 import com.boracomer.core.money.Money
 import com.boracomer.ui.theme.BoraComerTheme
 import com.google.common.truth.Truth.assertThat
@@ -146,5 +148,41 @@ class MenuItemConfiguratorScreenTest {
         composeRule.onNodeWithText("Trocar de restaurante?").assertIsDisplayed()
         composeRule.onNodeWithText("Limpar e adicionar").performClick()
         assertThat(confirmed).isTrue()
+    }
+
+    @Test
+    fun modifierOption_toggle_invokesCallback() {
+        var toggledGroup: ModifierGroupId? = null
+        var toggledOption: ModifierOptionId? = null
+        composeRule.setContent {
+            BoraComerTheme {
+                MenuItemConfiguratorScreen(
+                    uiState = MenuItemConfiguratorUiState.Ready(
+                        restaurant = sampleRestaurantSummary(),
+                        item = sampleMenuItem(withModifiers = true),
+                        selections = emptyMap(),
+                        quantity = 1,
+                        notes = "",
+                        unitPrice = Money.brl(2_000),
+                    ),
+                    onBack = {},
+                    onRetry = {},
+                    onOptionToggled = { groupId, optionId ->
+                        toggledGroup = groupId
+                        toggledOption = optionId
+                    },
+                    onQuantityDecrease = {},
+                    onQuantityIncrease = {},
+                    onNotesChange = {},
+                    onAddToCart = {},
+                    onDismissMismatch = {},
+                    onConfirmReplace = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Aioli", substring = true).performClick()
+        assertThat(toggledGroup).isEqualTo(ModifierGroupId("mod_sauce"))
+        assertThat(toggledOption).isEqualTo(ModifierOptionId("opt_aioli"))
     }
 }
