@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import com.boracomer.core.demo.DemoApiConfig
 import com.boracomer.core.demo.DemoResetInteractor
 import com.boracomer.core.demo.data.DemoSessionRepositoryImpl
 import com.boracomer.core.demo.domain.DemoResetGateway
@@ -44,6 +45,10 @@ object DemoSessionProvidesModule {
         PreferenceDataStoreFactory.create(
             produceFile = { context.preferencesDataStoreFile(DEMO_SESSION_DATA_STORE) },
         )
+
+    @Provides
+    @Singleton
+    fun provideDemoApiConfig(): DemoApiConfig = DemoApiConfig.Phase1Offline
 
     private const val DEMO_SESSION_DATA_STORE = "demo_session"
 }
