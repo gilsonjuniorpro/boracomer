@@ -219,6 +219,7 @@
     <string name="restaurant_orders_supporting">Novos pedidos da demonstração aparecem aqui assim que o cliente confirma.</string>
     <string name="restaurant_orders_incoming_section">Novos</string>
     <string name="restaurant_orders_incoming_empty">Nenhum pedido novo no momento.</string>
+    <string name="restaurant_orders_incoming_empty_supporting">Confirme que a loja gerenciada é Boteco do Centro e que o Cliente já finalizou o pedido com PIX.</string>
     <string name="restaurant_orders_active_section">Em andamento</string>
     <string name="restaurant_orders_active_empty">Nenhum pedido em preparo.</string>
     <string name="restaurant_orders_cancelled_section">Recusados</string>
