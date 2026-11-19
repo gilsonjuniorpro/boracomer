@@ -80,4 +80,38 @@ class MenuItemConfiguratorScreenTest {
         composeRule.onNodeWithText("Tentar de novo").performClick()
         assertThat(retried).isTrue()
     }
+
+    @Test
+    fun quantityAndAdd_invokeCallbacks() {
+        var increased = false
+        var added = false
+        composeRule.setContent {
+            BoraComerTheme {
+                MenuItemConfiguratorScreen(
+                    uiState = MenuItemConfiguratorUiState.Ready(
+                        restaurant = sampleRestaurantSummary(),
+                        item = sampleMenuItem(),
+                        selections = emptyMap(),
+                        quantity = 1,
+                        notes = "",
+                        unitPrice = Money.brl(2_000),
+                    ),
+                    onBack = {},
+                    onRetry = {},
+                    onOptionToggled = { _, _ -> },
+                    onQuantityDecrease = {},
+                    onQuantityIncrease = { increased = true },
+                    onNotesChange = {},
+                    onAddToCart = { added = true },
+                    onDismissMismatch = {},
+                    onConfirmReplace = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("+").performClick()
+        composeRule.onNodeWithText("Adicionar ao carrinho").performClick()
+        assertThat(increased).isTrue()
+        assertThat(added).isTrue()
+    }
 }
