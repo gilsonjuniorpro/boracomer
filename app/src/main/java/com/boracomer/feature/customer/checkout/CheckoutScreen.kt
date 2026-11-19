@@ -141,7 +141,16 @@ fun CheckoutScreen(
                             CheckoutBlockedReason.OUT_OF_COVERAGE -> R.string.customer_checkout_blocked_out_of_coverage
                         },
                     ),
+                    style = MaterialTheme.typography.titleMedium,
                 )
+                if (uiState.reason == CheckoutBlockedReason.EMPTY_CART) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(R.string.customer_checkout_blocked_empty_cart_supporting),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 Spacer(modifier = Modifier.height(12.dp))
                 Button(onClick = onBack) {
                     Text(text = stringResource(R.string.action_back))
