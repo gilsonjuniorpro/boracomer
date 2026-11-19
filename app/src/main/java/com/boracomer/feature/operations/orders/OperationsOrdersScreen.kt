@@ -204,7 +204,16 @@ fun OperationsOrdersScreen(
                         )
                     }
                     if (uiState.orders.isEmpty()) {
-                        item { Text(text = stringResource(R.string.operations_orders_empty)) }
+                        item {
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(text = stringResource(R.string.operations_orders_empty))
+                                Text(
+                                    text = stringResource(R.string.operations_orders_empty_supporting),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
                     } else {
                         items(uiState.orders, key = { it.id.value }) { order ->
                             OperationsOrderRow(
