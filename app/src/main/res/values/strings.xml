@@ -224,6 +224,7 @@
     <string name="restaurant_orders_eta_bump">Ajustar prazo</string>
     <string name="restaurant_orders_eta_bump_value">+%1$d min</string>
     <string name="restaurant_store_managed">Loja: %1$s</string>
+    <string name="restaurant_store_pick_hint">Escolha qual restaurante da demo você opera.</string>
     <string name="restaurant_store_open">Aberta</string>
     <string name="restaurant_store_paused">Pausada</string>
     <string name="restaurant_store_open_hint">Clientes veem a loja como aberta na demonstração.</string>

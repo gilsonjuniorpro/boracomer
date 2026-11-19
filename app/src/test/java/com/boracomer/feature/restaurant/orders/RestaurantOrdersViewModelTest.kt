@@ -96,8 +96,8 @@ class RestaurantOrdersViewModelTest {
 
     private fun sampleOrder(id: String, status: OrderStatus, placedAt: Long) = PlacedOrder(
         id = OrderId(id),
-        restaurantId = RestaurantId("rst_demo"),
-        restaurantName = "Demo Bistro",
+        restaurantId = RestaurantId("rst_boteco_do_centro"),
+        restaurantName = "Boteco do Centro",
         addressShortLine = "Rua Direita, 100 — Centro",
         paymentMethodId = PaymentMethodId("pay_pix_demo"),
         paymentMethodTitle = "PIX",

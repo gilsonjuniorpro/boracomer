@@ -64,7 +64,7 @@ class MockCatalogApi @Inject constructor(
         }
 
     private fun withStoreAvailability(restaurant: RestaurantSummaryDto): RestaurantSummaryDto {
-        val managed = restaurantStoreRepository.managedRestaurantId.value
+        val managed = restaurantStoreRepository.managedRestaurantIdNow().value
         if (restaurant.id != managed) return restaurant
         return if (restaurantStoreRepository.isPausedNow()) {
             restaurant.copy(availability = "PAUSED")
@@ -84,7 +84,7 @@ class MockCatalogApi @Inject constructor(
         restaurantId: String,
         menu: RestaurantMenuResponseDto,
     ): RestaurantMenuResponseDto {
-        if (restaurantId != restaurantStoreRepository.managedRestaurantId.value) {
+        if (restaurantId != restaurantStoreRepository.managedRestaurantIdNow().value) {
             return menu
         }
         val soldOut = restaurantStoreRepository.soldOutMenuItemIdsNow().map { it.value }.toSet()
