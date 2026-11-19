@@ -19,4 +19,15 @@ class InMemoryFavoriteRestaurantsRepositoryTest {
         repository.toggleFavorite(id)
         assertThat(repository.favoriteIds.first()).isEmpty()
     }
+
+    @Test
+    fun clearFavorites_wipesAll() = runTest {
+        val repository = InMemoryFavoriteRestaurantsRepository()
+        repository.toggleFavorite(RestaurantId("rst_1"))
+        repository.toggleFavorite(RestaurantId("rst_2"))
+
+        repository.clearFavorites()
+
+        assertThat(repository.favoriteIds.first()).isEmpty()
+    }
 }
