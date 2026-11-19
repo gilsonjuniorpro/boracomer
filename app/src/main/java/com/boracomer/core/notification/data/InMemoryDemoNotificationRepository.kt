@@ -40,6 +40,10 @@ class InMemoryDemoNotificationRepository @Inject constructor(
         notificationsState.value = emptyList()
     }
 
+    override suspend fun dismiss(id: DemoNotificationId) {
+        notificationsState.update { current -> current.filterNot { it.id == id } }
+    }
+
     companion object {
         const val MAX_NOTIFICATIONS = 20
     }
