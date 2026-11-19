@@ -124,6 +124,26 @@ class InMemoryOrderRepositoryTest {
         )
     }
 
+    @Test
+    fun clearAll_wipesOrders() = runTest {
+        val cartRepository = InMemoryCartRepository(clock, NoOpCartSnapshotStore)
+        cartRepository.addItem(sampleCartRequest())
+        val repository = InMemoryOrderRepository(
+            checkoutRepository = FakeCheckoutRepository(Result.success(sampleQuote())),
+            cartRepository = cartRepository,
+            clock = clock,
+            networkSimulator = network,
+            notificationRepository = InMemoryDemoNotificationRepository(clock),
+        )
+        val order = repository.placeOrder(PaymentMethodSeed.defaultSelection().id).getOrThrow()
+        assertThat(repository.observeOrders().first()).isNotEmpty()
+
+        repository.clearAll()
+
+        assertThat(repository.observeOrders().first()).isEmpty()
+        assertThat(repository.getOrder(order.id).isFailure).isTrue()
+    }
+
     private class FakeCheckoutRepository(
         private val quoteResult: Result<CheckoutQuote>,
     ) : CheckoutRepository {
