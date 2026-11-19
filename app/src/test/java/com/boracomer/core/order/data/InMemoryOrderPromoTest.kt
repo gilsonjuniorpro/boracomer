@@ -11,6 +11,7 @@ import com.boracomer.core.checkout.domain.CheckoutQuote
 import com.boracomer.core.checkout.domain.CheckoutRepository
 import com.boracomer.core.checkout.domain.DemoPromoCodes
 import com.boracomer.core.demo.DemoClock
+import com.boracomer.core.notification.data.InMemoryDemoNotificationRepository
 import com.boracomer.core.demo.DemoNetworkSimulator
 import com.boracomer.core.money.Money
 import com.boracomer.core.payment.data.PaymentMethodSeed
@@ -30,6 +31,7 @@ class InMemoryOrderPromoTest {
             cartRepository = InMemoryCartRepository(clock),
             clock = clock,
             networkSimulator = network,
+            notificationRepository = InMemoryDemoNotificationRepository(clock),
         )
         val discount = DemoPromoCodes.discountFor(DemoPromoCodes.BORA10)!!
         val order = repository.placeOrder(

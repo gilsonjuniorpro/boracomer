@@ -35,6 +35,7 @@ fun CustomerHubRoute(
             onChangeAddress = { showAddressPicker = true },
             onOpenOrderHistory = onOpenOrderHistory,
             selectedAddressLabel = homeState.selectedAddress?.shortLine,
+            latestNotificationText = homeState.latestNotification?.let { "${it.title}: ${it.body}" },
             modifier = modifier,
         )
     } else {

@@ -24,6 +24,7 @@ import com.boracomer.core.order.domain.RejectOrderError
 import com.boracomer.core.order.domain.ReorderError
 import com.boracomer.core.order.domain.UpdateOrderEtaError
 import com.boracomer.core.order.domain.UpdateOrderStatusError
+import com.boracomer.core.notification.domain.DemoNotificationRepository
 import com.boracomer.core.payment.data.PaymentMethodSeed
 import com.boracomer.core.payment.domain.PaymentMethodId
 import kotlinx.coroutines.flow.Flow
@@ -41,6 +42,7 @@ class InMemoryOrderRepository @Inject constructor(
     private val cartRepository: CartRepository,
     private val clock: DemoClock,
     private val networkSimulator: DemoNetworkSimulator,
+    private val notificationRepository: DemoNotificationRepository,
 ) : OrderRepository {
 
     private val ordersState = MutableStateFlow<Map<String, PlacedOrder>>(emptyMap())
@@ -109,6 +111,10 @@ class InMemoryOrderRepository @Inject constructor(
             )
             ordersState.update { current -> current + (order.id.value to order) }
             cartRepository.clear()
+            notificationRepository.publish(
+                title = "Pedido confirmado",
+                body = "${order.restaurantName} · ${order.id.value}",
+            )
             Result.success(order)
         }
 
@@ -150,6 +156,10 @@ class InMemoryOrderRepository @Inject constructor(
                 else -> current.copy(status = status)
             }
             ordersState.update { it + (orderId.value to updated) }
+            notificationRepository.publish(
+                title = "Status atualizado",
+                body = "${updated.restaurantName} · ${updated.status.name}",
+            )
             Result.success(updated)
         }
 
