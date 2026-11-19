@@ -54,6 +54,7 @@
     <string name="customer_menu_error_unavailable">Cardápio indisponível no momento.</string>
     <string name="customer_menu_error_unknown">Não foi possível carregar o cardápio.</string>
     <string name="customer_menu_item_a11y">Item %1$s</string>
+    <string name="customer_menu_item_avatar_a11y">Imagem do item %1$s</string>
     <string name="customer_menu_item_available">Disponível</string>
     <string name="customer_menu_item_unavailable">Indisponível</string>
     <string name="customer_menu_item_allergens">Alérgenos: %1$s</string>
