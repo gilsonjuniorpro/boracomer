@@ -129,6 +129,8 @@
     <string name="customer_checkout_placing_order">Confirmando…</string>
     <string name="customer_checkout_place_order_error">Não foi possível confirmar o pedido. Tente de novo.</string>
     <string name="customer_order_confirmation_title">Pedido confirmado</string>
+    <string name="customer_order_confirmation_loading_a11y">Carregando confirmação do pedido</string>
+    <string name="customer_order_confirmation_summary_a11y">Pedido confirmado %1$s no restaurante %2$s</string>
     <string name="customer_order_confirmation_supporting">Seu pedido entrou na fila do restaurante. Acompanhe o status em tempo real na demonstração.</string>
     <string name="customer_order_confirmation_track">Acompanhar pedido</string>
     <string name="customer_order_tracking_title">Acompanhar pedido</string>
