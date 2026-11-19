@@ -150,7 +150,16 @@ fun CourierOffersScreen(
                     }
                     val active = uiState.activeDelivery
                     if (active == null) {
-                        item { Text(text = stringResource(R.string.courier_offers_active_empty)) }
+                        item {
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(text = stringResource(R.string.courier_offers_active_empty))
+                                Text(
+                                    text = stringResource(R.string.courier_offers_active_empty_supporting),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
                     } else {
                         item {
                             ActiveDeliveryCard(
@@ -175,7 +184,16 @@ fun CourierOffersScreen(
                     if (!uiState.isOnline) {
                         item { Text(text = stringResource(R.string.courier_offers_go_online_hint)) }
                     } else if (uiState.offers.isEmpty()) {
-                        item { Text(text = stringResource(R.string.courier_offers_available_empty)) }
+                        item {
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(text = stringResource(R.string.courier_offers_available_empty))
+                                Text(
+                                    text = stringResource(R.string.courier_offers_available_empty_supporting),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
                     } else {
                         items(uiState.offers, key = { it.id.value }) { order ->
                             CourierOfferRow(

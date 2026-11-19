@@ -261,8 +261,10 @@
     <string name="courier_offers_offline">Offline</string>
     <string name="courier_offers_active_section">Entrega em andamento</string>
     <string name="courier_offers_active_empty">Nenhuma entrega ativa.</string>
+    <string name="courier_offers_active_empty_supporting">Aceite um pedido pronto abaixo depois de ficar Online.</string>
     <string name="courier_offers_available_section">Ofertas</string>
     <string name="courier_offers_available_empty">Nenhum pedido pronto para coleta.</string>
+    <string name="courier_offers_available_empty_supporting">No roteiro: no Restaurante marque o pedido como pronto (Boteco do Centro) e volte aqui Online.</string>
     <string name="courier_offers_go_online_hint">Fique online para receber ofertas.</string>
     <string name="courier_offers_row_id">Pedido %1$s</string>
     <string name="courier_offers_row_restaurant">Restaurante: %1$s</string>
