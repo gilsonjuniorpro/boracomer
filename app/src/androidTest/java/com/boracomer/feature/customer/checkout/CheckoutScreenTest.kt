@@ -130,6 +130,29 @@ class CheckoutScreenTest {
         composeRule.onNodeWithText("Escolha um endereço de entrega antes de continuar.").assertIsDisplayed()
     }
 
+    @Test
+    fun blockedOutOfCoverage_showsMessage() {
+        composeRule.setContent {
+            BoraComerTheme {
+                CheckoutScreen(
+                    uiState = CheckoutUiState.Blocked(CheckoutBlockedReason.OUT_OF_COVERAGE),
+                    onBack = {},
+                    onRetry = {},
+                    onSelectFulfillment = {},
+                    onSelectScheduleDelay = {},
+                    onSelectPaymentMethod = {},
+                    onDeliveryInstructionsChange = {},
+                    onSelectTip = {},
+                    onPromoDraftChange = {},
+                    onApplyPromo = {},
+                    onPlaceOrder = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("O endereço selecionado está fora da área de atendimento.").assertIsDisplayed()
+    }
+
     private fun sampleQuote(): CheckoutQuote {
         val address = CoverageSeed.demoAddresses.first()
         val line = CartLine(
