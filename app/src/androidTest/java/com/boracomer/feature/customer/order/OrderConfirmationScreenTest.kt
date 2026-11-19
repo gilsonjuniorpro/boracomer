@@ -56,4 +56,22 @@ class OrderConfirmationScreenTest {
         composeRule.onNodeWithText("Tentar de novo").performClick()
         assertThat(retried).isTrue()
     }
+
+    @Test
+    fun trackOrder_invokesCallbackWithOrderId() {
+        var trackedId: String? = null
+        composeRule.setContent {
+            BoraComerTheme {
+                OrderConfirmationScreen(
+                    uiState = OrderConfirmationUiState.Ready(order = samplePlacedOrder()),
+                    onDone = {},
+                    onTrackOrder = { trackedId = it },
+                    onRetry = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Acompanhar pedido").performClick()
+        assertThat(trackedId).isEqualTo("ord_demo")
+    }
 }
