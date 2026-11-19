@@ -11,4 +11,7 @@ interface SupportRepository {
     fun observeTicketsForOrder(orderId: OrderId): Flow<List<SupportTicket>>
 
     fun observeTickets(): Flow<List<SupportTicket>>
+
+    /** Wipes in-memory demo support tickets for a clean presentation restart. */
+    suspend fun clearAll()
 }

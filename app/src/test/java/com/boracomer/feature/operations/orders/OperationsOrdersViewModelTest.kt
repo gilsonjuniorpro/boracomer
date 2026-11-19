@@ -155,5 +155,6 @@ class OperationsOrdersViewModelTest {
         }
         override fun observeTicketsForOrder(orderId: OrderId) = flowOf(emptyList<SupportTicket>())
         override fun observeTickets() = flowOf(emptyList<SupportTicket>())
+        override suspend fun clearAll() = Unit
     }
 }

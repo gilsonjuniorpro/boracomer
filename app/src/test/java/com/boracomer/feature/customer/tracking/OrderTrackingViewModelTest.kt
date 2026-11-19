@@ -109,5 +109,6 @@ class OrderTrackingViewModelTest {
             error("unused")
         override fun observeTicketsForOrder(orderId: OrderId): Flow<List<SupportTicket>> = flowOf(emptyList())
         override fun observeTickets(): Flow<List<SupportTicket>> = flowOf(emptyList())
+        override suspend fun clearAll() = Unit
     }
 }
