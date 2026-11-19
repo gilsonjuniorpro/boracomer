@@ -7,6 +7,7 @@ import com.boracomer.core.address.domain.AddressRepository
 import com.boracomer.core.address.domain.CoverageStatus
 import com.boracomer.core.address.domain.DeliveryAddress
 import com.boracomer.core.cart.data.InMemoryCartRepository
+import com.boracomer.core.cart.data.NoOpCartSnapshotStore
 import com.boracomer.core.cart.domain.AddCartItemRequest
 import com.boracomer.core.catalog.domain.MenuItemId
 import com.boracomer.core.catalog.domain.RestaurantId
@@ -29,7 +30,7 @@ class CheckoutRepositoryImplTest {
 
     @Test
     fun quote_deliveryWithSelectedAddress_returnsQuote() = runTest {
-        val cartRepository = InMemoryCartRepository(clock)
+        val cartRepository = InMemoryCartRepository(clock, NoOpCartSnapshotStore)
         cartRepository.addItem(
             AddCartItemRequest(
                 restaurantId = RestaurantId("rst_demo"),
@@ -58,7 +59,7 @@ class CheckoutRepositoryImplTest {
 
     @Test
     fun quote_withoutSelectedAddress_failsMissingAddress() = runTest {
-        val cartRepository = InMemoryCartRepository(clock)
+        val cartRepository = InMemoryCartRepository(clock, NoOpCartSnapshotStore)
         cartRepository.addItem(
             AddCartItemRequest(
                 restaurantId = RestaurantId("rst_demo"),

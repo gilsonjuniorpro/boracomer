@@ -1,5 +1,7 @@
 package com.boracomer.core.cart.data
 
+import com.boracomer.core.cart.data.NoOpCartSnapshotStore
+
 import com.boracomer.core.cart.domain.AddCartItemRequest
 import com.boracomer.core.cart.domain.CartError
 import com.boracomer.core.catalog.domain.MenuItemId
@@ -17,7 +19,7 @@ class InMemoryCartRepositoryTest {
 
     @Test
     fun addItem_storesLineForRestaurant() = runTest {
-        val repository = InMemoryCartRepository(clock)
+        val repository = InMemoryCartRepository(clock, NoOpCartSnapshotStore)
 
         val result = repository.addItem(sampleRequest(restaurantId = "rst_a", name = "Item A"))
 
@@ -30,7 +32,7 @@ class InMemoryCartRepositoryTest {
 
     @Test
     fun addItem_fromOtherRestaurant_requiresReplaceFlag() = runTest {
-        val repository = InMemoryCartRepository(clock)
+        val repository = InMemoryCartRepository(clock, NoOpCartSnapshotStore)
         repository.addItem(sampleRequest(restaurantId = "rst_a", name = "A"))
 
         val blocked = repository.addItem(sampleRequest(restaurantId = "rst_b", name = "B"))
@@ -50,7 +52,7 @@ class InMemoryCartRepositoryTest {
 
     @Test
     fun removeLine_andClear_updateCart() = runTest {
-        val repository = InMemoryCartRepository(clock)
+        val repository = InMemoryCartRepository(clock, NoOpCartSnapshotStore)
         repository.addItem(sampleRequest(restaurantId = "rst_a", name = "A"))
         val lineId = repository.cart.first().lines.single().id
 
@@ -64,7 +66,7 @@ class InMemoryCartRepositoryTest {
 
     @Test
     fun replaceWith_rejectsBlankRestaurantNameOrEmptyLines() = runTest {
-        val repository = InMemoryCartRepository(clock)
+        val repository = InMemoryCartRepository(clock, NoOpCartSnapshotStore)
         val line = sampleRequest(restaurantId = "rst_a", name = "A")
 
         val blankName = runCatching {

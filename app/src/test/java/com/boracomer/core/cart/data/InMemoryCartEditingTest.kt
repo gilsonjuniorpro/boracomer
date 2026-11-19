@@ -1,5 +1,7 @@
 package com.boracomer.core.cart.data
 
+import com.boracomer.core.cart.data.NoOpCartSnapshotStore
+
 import com.boracomer.core.cart.domain.AddCartItemRequest
 import com.boracomer.core.cart.domain.CartError
 import com.boracomer.core.catalog.domain.MenuItemId
@@ -17,7 +19,7 @@ class InMemoryCartEditingTest {
 
     @Test
     fun updateLineQuantity_changesSubtotal() = runTest {
-        val repository = InMemoryCartRepository(clock)
+        val repository = InMemoryCartRepository(clock, NoOpCartSnapshotStore)
         repository.addItem(sampleRequest())
         val lineId = repository.cart.first().lines.single().id
 
@@ -30,7 +32,7 @@ class InMemoryCartEditingTest {
 
     @Test
     fun updateLineQuantity_toZero_removesLine() = runTest {
-        val repository = InMemoryCartRepository(clock)
+        val repository = InMemoryCartRepository(clock, NoOpCartSnapshotStore)
         repository.addItem(sampleRequest())
         val lineId = repository.cart.first().lines.single().id
 
@@ -41,7 +43,7 @@ class InMemoryCartEditingTest {
 
     @Test
     fun updateLineNotes_persistsObservation() = runTest {
-        val repository = InMemoryCartRepository(clock)
+        val repository = InMemoryCartRepository(clock, NoOpCartSnapshotStore)
         repository.addItem(sampleRequest())
         val lineId = repository.cart.first().lines.single().id
 
@@ -52,7 +54,7 @@ class InMemoryCartEditingTest {
 
     @Test
     fun updateMissingLine_returnsLineNotFound() = runTest {
-        val repository = InMemoryCartRepository(clock)
+        val repository = InMemoryCartRepository(clock, NoOpCartSnapshotStore)
 
         val result = repository.updateLineNotes(
             com.boracomer.core.cart.domain.CartLineId("missing"),
@@ -64,7 +66,7 @@ class InMemoryCartEditingTest {
 
     @Test
     fun removeMissingLine_returnsLineNotFound() = runTest {
-        val repository = InMemoryCartRepository(clock)
+        val repository = InMemoryCartRepository(clock, NoOpCartSnapshotStore)
 
         val result = repository.removeLine(com.boracomer.core.cart.domain.CartLineId("missing"))
 
@@ -73,7 +75,7 @@ class InMemoryCartEditingTest {
 
     @Test
     fun removeOneOfTwoLines_keepsRemainingLine() = runTest {
-        val repository = InMemoryCartRepository(DemoClock { System.nanoTime() })
+        val repository = InMemoryCartRepository(DemoClock { System.nanoTime() }, NoOpCartSnapshotStore)
         repository.addItem(sampleRequest(name = "A"))
         repository.addItem(sampleRequest(name = "B"))
         val firstId = repository.cart.first().lines.first().id
@@ -86,7 +88,7 @@ class InMemoryCartEditingTest {
 
     @Test
     fun updateLineQuantity_missingLine_returnsLineNotFound() = runTest {
-        val repository = InMemoryCartRepository(clock)
+        val repository = InMemoryCartRepository(clock, NoOpCartSnapshotStore)
 
         val result = repository.updateLineQuantity(
             com.boracomer.core.cart.domain.CartLineId("missing"),
