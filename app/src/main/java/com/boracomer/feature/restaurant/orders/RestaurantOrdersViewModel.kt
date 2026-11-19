@@ -2,6 +2,7 @@ package com.boracomer.feature.restaurant.orders
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.boracomer.core.catalog.domain.MenuItemId
 import com.boracomer.core.order.domain.OrderId
 import com.boracomer.core.order.domain.OrderRepository
 import com.boracomer.core.order.domain.OrderStatus
@@ -24,10 +25,12 @@ class RestaurantOrdersViewModel @Inject constructor(
     val uiState: StateFlow<RestaurantOrdersUiState> = combine(
         orderRepository.observeOrders(),
         restaurantStoreRepository.isPaused,
-    ) { orders, paused ->
+        restaurantStoreRepository.soldOutMenuItemIds,
+    ) { orders, paused, soldOut ->
         RestaurantOrdersUiState.Ready(
             storePaused = paused,
             managedRestaurantName = "Boteco do Centro",
+            soldOutMenuItemIds = soldOut,
             incoming = orders.filter { it.status == OrderStatus.PLACED },
             active = orders.filter {
                 it.status == OrderStatus.ACCEPTED ||
@@ -58,6 +61,12 @@ class RestaurantOrdersViewModel @Inject constructor(
     fun onToggleStorePaused(paused: Boolean) {
         viewModelScope.launch {
             restaurantStoreRepository.setPaused(paused)
+        }
+    }
+
+    fun onToggleMenuItemSoldOut(menuItemId: MenuItemId, soldOut: Boolean) {
+        viewModelScope.launch {
+            restaurantStoreRepository.setMenuItemSoldOut(menuItemId, soldOut)
         }
     }
 

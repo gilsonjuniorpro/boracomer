@@ -75,7 +75,28 @@ class MockCatalogApi @Inject constructor(
 
     override suspend fun getMenu(restaurantId: String): RestaurantMenuResponseDto =
         networkSimulator.run {
-            CatalogSeed.menuByRestaurantId(restaurantId)
+            val menu = CatalogSeed.menuByRestaurantId(restaurantId)
                 ?: throw CatalogError.NotFound
+            withSoldOutAvailability(restaurantId, menu)
         }
+
+    private fun withSoldOutAvailability(
+        restaurantId: String,
+        menu: RestaurantMenuResponseDto,
+    ): RestaurantMenuResponseDto {
+        if (restaurantId != restaurantStoreRepository.managedRestaurantId.value) {
+            return menu
+        }
+        val soldOut = restaurantStoreRepository.soldOutMenuItemIdsNow().map { it.value }.toSet()
+        if (soldOut.isEmpty()) return menu
+        return menu.copy(
+            categories = menu.categories.map { category ->
+                category.copy(
+                    items = category.items.map { item ->
+                        if (item.id in soldOut) item.copy(available = false) else item
+                    },
+                )
+            },
+        )
+    }
 }

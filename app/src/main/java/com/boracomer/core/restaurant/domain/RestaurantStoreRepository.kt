@@ -1,5 +1,6 @@
 package com.boracomer.core.restaurant.domain
 
+import com.boracomer.core.catalog.domain.MenuItemId
 import com.boracomer.core.catalog.domain.RestaurantId
 import kotlinx.coroutines.flow.Flow
 
@@ -9,7 +10,13 @@ interface RestaurantStoreRepository {
 
     val isPaused: Flow<Boolean>
 
+    val soldOutMenuItemIds: Flow<Set<MenuItemId>>
+
     suspend fun setPaused(paused: Boolean)
 
     fun isPausedNow(): Boolean
+
+    suspend fun setMenuItemSoldOut(menuItemId: MenuItemId, soldOut: Boolean)
+
+    fun soldOutMenuItemIdsNow(): Set<MenuItemId>
 }
