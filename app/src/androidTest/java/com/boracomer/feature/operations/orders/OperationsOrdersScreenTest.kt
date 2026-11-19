@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.boracomer.androidtest.samplePlacedOrder
+import com.boracomer.core.order.domain.OrderId
 import com.boracomer.core.order.domain.OrderStatus
 import com.boracomer.ui.theme.BoraComerTheme
 import com.google.common.truth.Truth.assertThat
@@ -74,5 +75,32 @@ class OperationsOrdersScreenTest {
 
         composeRule.onNodeWithText("Forçar falha").performClick()
         assertThat(forceFailure).isTrue()
+    }
+
+    @Test
+    fun cancelOrder_invokesCallback() {
+        var cancelled: OrderId? = null
+        composeRule.setContent {
+            BoraComerTheme {
+                OperationsOrdersScreen(
+                    uiState = OperationsOrdersUiState.Ready(
+                        orders = listOf(samplePlacedOrder(status = OrderStatus.PLACED)),
+                        latencyMillis = 0L,
+                        forceFailure = false,
+                    ),
+                    onSwitchProfile = {},
+                    onCancelOrder = { cancelled = it },
+                    onRefundOrder = {},
+                    onRedistributeCourier = {},
+                    onResolveSupportTicket = {},
+                    onCoverageFeesSelected = {},
+                    onLatencySelected = {},
+                    onForceFailureChanged = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Cancelar pedido").performClick()
+        assertThat(cancelled).isEqualTo(OrderId("ord_demo"))
     }
 }
