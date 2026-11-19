@@ -152,13 +152,23 @@ fun RestaurantListScreen(
             }
 
             RestaurantListUiState.Empty -> {
-                Text(
-                    text = stringResource(R.string.customer_restaurants_empty),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                Button(onClick = onRetry) {
-                    Text(text = stringResource(R.string.action_retry))
+                val emptyDescription = stringResource(R.string.customer_restaurants_empty_a11y)
+                Column(
+                    modifier = Modifier.semantics { contentDescription = emptyDescription },
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.customer_restaurants_empty),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        text = stringResource(R.string.customer_restaurants_empty_supporting),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Button(onClick = onRetry) {
+                        Text(text = stringResource(R.string.action_retry))
+                    }
                 }
             }
 
