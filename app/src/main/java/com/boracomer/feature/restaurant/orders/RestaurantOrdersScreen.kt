@@ -189,7 +189,14 @@ fun RestaurantOrdersScreen(
                     }
                     if (uiState.incoming.isEmpty()) {
                         item {
-                            Text(text = stringResource(R.string.restaurant_orders_incoming_empty))
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(text = stringResource(R.string.restaurant_orders_incoming_empty))
+                                Text(
+                                    text = stringResource(R.string.restaurant_orders_incoming_empty_supporting),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
                     } else {
                         items(uiState.incoming, key = { it.id.value }) { order ->
