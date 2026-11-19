@@ -4,11 +4,13 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.boracomer.androidtest.sampleMenuItem
 import com.boracomer.androidtest.sampleRestaurantSummary
 import com.boracomer.core.money.Money
 import com.boracomer.ui.theme.BoraComerTheme
+import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -49,5 +51,33 @@ class MenuItemConfiguratorScreenTest {
         composeRule.onNodeWithText("Petisco da casa").assertIsDisplayed()
         composeRule.onNodeWithText("Adicionar ao carrinho").assertIsDisplayed()
         composeRule.onNodeWithText("Voltar").assertIsDisplayed()
+    }
+
+    @Test
+    fun errorState_showsMessageAndRetry() {
+        var retried = false
+        composeRule.setContent {
+            BoraComerTheme {
+                MenuItemConfiguratorScreen(
+                    uiState = MenuItemConfiguratorUiState.Error(
+                        reason = MenuItemConfiguratorErrorReason.NOT_FOUND,
+                        canRetry = true,
+                    ),
+                    onBack = {},
+                    onRetry = { retried = true },
+                    onOptionToggled = { _, _ -> },
+                    onQuantityDecrease = {},
+                    onQuantityIncrease = {},
+                    onNotesChange = {},
+                    onAddToCart = {},
+                    onDismissMismatch = {},
+                    onConfirmReplace = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Restaurante ou cardápio não encontrado.").assertIsDisplayed()
+        composeRule.onNodeWithText("Tentar de novo").performClick()
+        assertThat(retried).isTrue()
     }
 }
