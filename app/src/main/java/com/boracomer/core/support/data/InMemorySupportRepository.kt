@@ -72,4 +72,9 @@ class InMemorySupportRepository @Inject constructor(
         ticketsState.asStateFlow().map { tickets ->
             tickets.values.sortedByDescending { it.createdAtEpochMillis }
         }
+
+    override suspend fun clearAll() {
+        ticketsState.value = emptyMap()
+        sequence.set(0)
+    }
 }
