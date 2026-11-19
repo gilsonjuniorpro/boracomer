@@ -15,6 +15,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -59,11 +61,22 @@ fun OrderConfirmationScreen(
 
         when (uiState) {
             OrderConfirmationUiState.Loading -> {
-                CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
+                val loadingDescription = stringResource(R.string.customer_order_confirmation_loading_a11y)
+                CircularProgressIndicator(
+                    modifier = Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .semantics { contentDescription = loadingDescription },
+                )
             }
 
             is OrderConfirmationUiState.Ready -> {
                 val order = uiState.order
+                val summaryDescription = stringResource(
+                    R.string.customer_order_confirmation_summary_a11y,
+                    order.id.value,
+                    order.restaurantName,
+                )
+                Column(modifier = Modifier.semantics { contentDescription = summaryDescription }) {
                 Text(
                     text = stringResource(R.string.customer_order_confirmation_supporting),
                     style = MaterialTheme.typography.bodyLarge,
@@ -106,6 +119,7 @@ fun OrderConfirmationScreen(
                     ),
                     style = MaterialTheme.typography.titleMedium,
                 )
+                }
                 Spacer(modifier = Modifier.height(24.dp))
                 Button(
                     onClick = { onTrackOrder(order.id.value) },
