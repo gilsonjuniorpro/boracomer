@@ -9,6 +9,7 @@ import com.boracomer.core.order.domain.OrderId
 import com.boracomer.core.order.domain.OrderRepository
 import com.boracomer.core.order.domain.OrderStatus
 import com.boracomer.core.support.domain.SupportRepository
+import com.boracomer.core.support.domain.SupportTicketId
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -60,6 +61,12 @@ class OperationsOrdersViewModel @Inject constructor(
     fun onRedistributeCourier(orderId: OrderId) {
         viewModelScope.launch {
             orderRepository.redistributeCourier(orderId)
+        }
+    }
+
+    fun onResolveSupportTicket(ticketId: SupportTicketId) {
+        viewModelScope.launch {
+            supportRepository.resolveTicket(ticketId)
         }
     }
 

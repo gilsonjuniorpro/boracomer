@@ -6,6 +6,8 @@ import kotlinx.coroutines.flow.Flow
 interface SupportRepository {
     suspend fun openTicket(orderId: OrderId, issueType: SupportIssueType): Result<SupportTicket>
 
+    suspend fun resolveTicket(ticketId: SupportTicketId): Result<SupportTicket>
+
     fun observeTicketsForOrder(orderId: OrderId): Flow<List<SupportTicket>>
 
     fun observeTickets(): Flow<List<SupportTicket>>
