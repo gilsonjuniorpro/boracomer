@@ -36,4 +36,17 @@ class InMemoryDemoNotificationRepositoryTest {
             InMemoryDemoNotificationRepository.MAX_NOTIFICATIONS,
         )
     }
+
+    @Test
+    fun dismiss_removesOnlyMatchingNotification() = runTest {
+        val repository = InMemoryDemoNotificationRepository(clock)
+        val first = repository.publish("A", "um")
+        val second = repository.publish("B", "dois")
+
+        repository.dismiss(first.id)
+
+        val remaining = repository.observeNotifications().first()
+        assertThat(remaining).containsExactly(second)
+    }
+
 }
