@@ -285,6 +285,7 @@
     <string name="operations_orders_title">Visão operacional de pedidos</string>
     <string name="operations_orders_supporting">Acompanhe todos os pedidos da demonstração e cancele quando necessário.</string>
     <string name="operations_orders_empty">Nenhum pedido na demonstração ainda.</string>
+    <string name="operations_orders_empty_supporting">No roteiro: finalize um pedido no Cliente com PIX para popular esta lista.</string>
     <string name="operations_orders_row_id">Pedido %1$s</string>
     <string name="operations_orders_row_restaurant">Restaurante: %1$s</string>
     <string name="operations_orders_row_status">Status: %1$s</string>
