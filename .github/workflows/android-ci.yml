@@ -32,6 +32,9 @@ jobs:
       - name: Assemble debug
         run: ./gradlew :app:assembleDebug --stacktrace
 
+      - name: Assemble instrumented tests
+        run: ./gradlew :app:assembleDebugAndroidTest --stacktrace
+
       - name: Unit tests
         run: ./gradlew :app:testDebugUnitTest --stacktrace
 
