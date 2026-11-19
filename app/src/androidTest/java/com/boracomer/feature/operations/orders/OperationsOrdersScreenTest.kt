@@ -103,4 +103,31 @@ class OperationsOrdersScreenTest {
         composeRule.onNodeWithText("Cancelar pedido").performClick()
         assertThat(cancelled).isEqualTo(OrderId("ord_demo"))
     }
+
+    @Test
+    fun refundDelivered_invokesCallback() {
+        var refunded: OrderId? = null
+        composeRule.setContent {
+            BoraComerTheme {
+                OperationsOrdersScreen(
+                    uiState = OperationsOrdersUiState.Ready(
+                        orders = listOf(samplePlacedOrder(status = OrderStatus.DELIVERED)),
+                        latencyMillis = 0L,
+                        forceFailure = false,
+                    ),
+                    onSwitchProfile = {},
+                    onCancelOrder = {},
+                    onRefundOrder = { refunded = it },
+                    onRedistributeCourier = {},
+                    onResolveSupportTicket = {},
+                    onCoverageFeesSelected = {},
+                    onLatencySelected = {},
+                    onForceFailureChanged = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Marcar reembolso").performClick()
+        assertThat(refunded).isEqualTo(OrderId("ord_demo"))
+    }
 }
