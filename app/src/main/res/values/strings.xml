@@ -190,6 +190,7 @@
     <string name="customer_restaurants_error_unavailable">Catálogo indisponível no momento.</string>
     <string name="customer_restaurants_error_unknown">Não foi possível carregar os restaurantes.</string>
     <string name="customer_restaurant_row_a11y">Restaurante %1$s, culinária %2$s</string>
+    <string name="customer_restaurant_avatar_a11y">Imagem do restaurante %1$s</string>
     <string name="customer_restaurant_eta">%1$d–%2$d min</string>
     <string name="customer_restaurant_price_tier">Faixa %1$s</string>
     <string name="customer_restaurant_delivery_free">Entrega grátis</string>

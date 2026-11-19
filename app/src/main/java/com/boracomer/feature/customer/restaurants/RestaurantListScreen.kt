@@ -41,6 +41,7 @@ import com.boracomer.core.catalog.domain.RestaurantId
 import com.boracomer.core.catalog.domain.RestaurantSummary
 import com.boracomer.core.money.Money
 import com.boracomer.core.money.formatBrl
+import com.boracomer.core.ui.DemoAvatar
 
 @Composable
 fun RestaurantListRoute(
@@ -376,15 +377,29 @@ private fun RestaurantRow(
             .padding(vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(
-            text = restaurant.name,
-            style = MaterialTheme.typography.titleMedium,
-        )
-        Text(
-            text = restaurant.cuisine,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            DemoAvatar(
+                label = restaurant.name,
+                contentDescription = stringResource(
+                    R.string.customer_restaurant_avatar_a11y,
+                    restaurant.name,
+                ),
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = restaurant.name,
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    text = restaurant.cuisine,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
