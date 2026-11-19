@@ -186,7 +186,16 @@ fun OperationsOrdersScreen(
                         it.status == SupportTicketStatus.OPEN
                     }
                     if (openTickets.isEmpty()) {
-                        item { Text(text = stringResource(R.string.operations_support_empty)) }
+                        item {
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(text = stringResource(R.string.operations_support_empty))
+                                Text(
+                                    text = stringResource(R.string.operations_support_empty_supporting),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
                     } else {
                         items(openTickets, key = { "sup_${it.id.value}" }) { ticket ->
                             SupportTicketRow(
