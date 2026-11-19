@@ -26,6 +26,46 @@ The demo persists **profile**, **address**, **favorites**, and **cart** with **D
 
 ---
 
+## Screenshots
+
+Captured on a Pixel 10 Pro (`docs/screenshots/`).
+
+### Shared
+
+| Profile selection | Address |
+| --- | --- |
+| ![Profile selection](docs/screenshots/01-profile-selection.png) | ![Address selection](docs/screenshots/02-address-selection.png) |
+
+### Customer
+
+| Discovery | Menu |
+| --- | --- |
+| ![Restaurant discovery](docs/screenshots/03-restaurant-discovery.png) | ![Restaurant menu](docs/screenshots/04-restaurant-menu.png) |
+
+| Item configurator | Cart |
+| --- | --- |
+| ![Menu item configurator](docs/screenshots/05-menu-item-configurator.png) | ![Cart](docs/screenshots/06-cart.png) |
+
+| Checkout | Order confirmation |
+| --- | --- |
+| ![Checkout](docs/screenshots/07-checkout.png) | ![Order confirmation](docs/screenshots/08-order-confirmation.png) |
+
+| Order tracking | Order history |
+| --- | --- |
+| ![Order tracking](docs/screenshots/09-order-tracking.png) | ![Order history](docs/screenshots/10-order-history.png) |
+
+### Restaurant, courier & operations
+
+| Restaurant hub | Courier hub |
+| --- | --- |
+| ![Restaurant hub](docs/screenshots/11-restaurant-hub.png) | ![Courier hub](docs/screenshots/12-courier-hub.png) |
+
+| Operations orders | Operations network controls |
+| --- | --- |
+| ![Operations hub](docs/screenshots/13-operations-hub.png) | ![Operations controls](docs/screenshots/13-operations-hub-controls.png) |
+
+---
+
 ## Customer journey
 
 1. **Profile** – Choose *Cliente* on the demo profile screen.
