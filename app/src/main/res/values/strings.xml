@@ -226,6 +226,9 @@
     <string name="restaurant_store_paused">Pausada</string>
     <string name="restaurant_store_open_hint">Clientes veem a loja como aberta na demonstração.</string>
     <string name="restaurant_store_paused_hint">Clientes veem a loja como pausada na descoberta.</string>
+    <string name="restaurant_sold_out_title">Itens esgotados (demo)</string>
+    <string name="restaurant_sold_out_chip_available">%1$s disponível</string>
+    <string name="restaurant_sold_out_chip_unavailable">%1$s esgotado</string>
     <string name="courier_hub_title">Experiência do entregador</string>
     <string name="courier_hub_supporting">Em breve: disponibilidade, ofertas, coleta e entrega com PIN.</string>
     <string name="courier_earnings_title">Ganhos da sessão</string>

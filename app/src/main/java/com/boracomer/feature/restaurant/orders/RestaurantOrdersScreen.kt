@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.boracomer.R
+import com.boracomer.core.catalog.domain.MenuItemId
 import com.boracomer.core.money.formatBrl
 import com.boracomer.core.order.domain.OrderId
 import com.boracomer.core.order.domain.OrderStatus
@@ -54,6 +55,7 @@ fun RestaurantOrdersRoute(
         onBumpEta = viewModel::onBumpEta,
         onConfirmCourierHandoff = viewModel::onConfirmCourierHandoff,
         onToggleStorePaused = viewModel::onToggleStorePaused,
+        onToggleMenuItemSoldOut = viewModel::onToggleMenuItemSoldOut,
         modifier = modifier,
     )
 }
@@ -67,6 +69,7 @@ fun RestaurantOrdersScreen(
     onBumpEta: (OrderId, Int) -> Unit,
     onConfirmCourierHandoff: (OrderId) -> Unit,
     onToggleStorePaused: (Boolean) -> Unit,
+    onToggleMenuItemSoldOut: (MenuItemId, Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -121,6 +124,35 @@ fun RestaurantOrdersScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = stringResource(R.string.restaurant_sold_out_title),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    uiState.soldOutPresets.forEach { item ->
+                        val soldOut = item.id in uiState.soldOutMenuItemIds
+                        FilterChip(
+                            selected = soldOut,
+                            onClick = { onToggleMenuItemSoldOut(item.id, !soldOut) },
+                            label = {
+                                Text(
+                                    text = stringResource(
+                                        if (soldOut) {
+                                            R.string.restaurant_sold_out_chip_unavailable
+                                        } else {
+                                            R.string.restaurant_sold_out_chip_available
+                                        },
+                                        item.name,
+                                    ),
+                                )
+                            },
+                        )
+                    }
+                }
                 Spacer(modifier = Modifier.height(12.dp))
                 LazyColumn(
                     modifier = Modifier.weight(1f),
