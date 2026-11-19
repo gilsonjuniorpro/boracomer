@@ -81,4 +81,29 @@ class AddressSelectionScreenTest {
         composeRule.onNodeWithText("Ver restaurantes").performClick()
         assertThat(continued).isTrue()
     }
+
+    @Test
+    fun outOfCoverage_showsMessage() {
+        val address = CoverageSeed.demoAddresses.first()
+        composeRule.setContent {
+            BoraComerTheme {
+                AddressSelectionScreen(
+                    uiState = AddressSelectionUiState.Ready(
+                        addresses = listOf(address),
+                        selectedAddressId = address.id.value,
+                        coverageStatus = CoverageStatus.OutOfCoverage,
+                    ),
+                    onSelectAddress = {},
+                    onDraftStreetChange = {},
+                    onDraftNumberChange = {},
+                    onDraftNeighborhoodChange = {},
+                    onDraftPostalCodeChange = {},
+                    onSaveManualAddress = {},
+                    onContinue = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Este endereço está fora da área de atendimento da demonstração.").assertIsDisplayed()
+    }
 }
