@@ -2,13 +2,9 @@ package com.boracomer.core.catalog.data
 
 import com.boracomer.core.catalog.domain.FavoriteRestaurantsRepository
 import com.boracomer.core.catalog.domain.RestaurantId
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
@@ -18,24 +14,20 @@ import javax.inject.Singleton
 class DataStoreFavoriteRestaurantsRepository @Inject constructor(
     private val preferences: FavoriteRestaurantsPreferencesDataSource,
 ) : FavoriteRestaurantsRepository {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val mutex = Mutex()
 
-    private val favoritesState: StateFlow<Set<RestaurantId>> = preferences.favoriteIds
-        .map { ids -> ids.map(::RestaurantId).toSet() }
-        .stateIn(scope, SharingStarted.Eagerly, emptySet())
-
-    override val favoriteIds: StateFlow<Set<RestaurantId>> = favoritesState
+    override val favoriteIds: Flow<Set<RestaurantId>> =
+        preferences.favoriteIds.map { ids -> ids.map(::RestaurantId).toSet() }
 
     override suspend fun toggleFavorite(restaurantId: RestaurantId) {
         mutex.withLock {
-            val current = favoritesState.value
-            val updated = if (restaurantId in current) {
-                current - restaurantId
+            val current = preferences.favoriteIds.first()
+            val updated = if (restaurantId.value in current) {
+                current - restaurantId.value
             } else {
-                current + restaurantId
+                current + restaurantId.value
             }
-            preferences.setFavoriteIds(updated.map { it.value }.toSet())
+            preferences.setFavoriteIds(updated)
         }
     }
 }
