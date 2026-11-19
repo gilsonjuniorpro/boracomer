@@ -198,6 +198,8 @@
     <string name="customer_checkout_error_unknown">Não foi possível calcular a cotação do pedido.</string>
     <string name="customer_restaurants_loading">Carregando restaurantes</string>
     <string name="customer_restaurants_empty">Nenhum restaurante disponível nesta área de demonstração.</string>
+    <string name="customer_restaurants_empty_supporting">Na demo os restaurantes vêm do seed offline. Toque em Tentar de novo ou use Resetar demonstração na tela de perfil.</string>
+    <string name="customer_restaurants_empty_a11y">Lista de restaurantes vazia</string>
     <string name="customer_restaurants_error_unavailable">Catálogo indisponível no momento.</string>
     <string name="customer_restaurants_error_unknown">Não foi possível carregar os restaurantes.</string>
     <string name="customer_restaurant_row_a11y">Restaurante %1$s, culinária %2$s</string>
