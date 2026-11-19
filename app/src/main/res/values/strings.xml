@@ -2,6 +2,8 @@
     <string name="app_name">Bora Comer</string>
     <string name="demo_profile_headline">Escolha o perfil de demonstração</string>
     <string name="demo_profile_supporting">Troque entre cliente, restaurante, entregador e operação. O último perfil fica salvo neste dispositivo.</string>
+    <string name="demo_profile_presentation_title">Roteiro rápido da apresentação</string>
+    <string name="demo_profile_presentation_tips">1) Cliente: peça no Boteco do Centro com PIX.\n2) Restaurante: aceite → prepare → marque pronto (loja Boteco).\n3) Entregador: fique Online → aceite → colete → PIN da demo.\n4) Operação: latência/falha, chamado ou reembolso.</string>
     <string name="demo_profile_customer">Cliente</string>
     <string name="demo_profile_restaurant">Restaurante</string>
     <string name="demo_profile_courier">Entregador</string>

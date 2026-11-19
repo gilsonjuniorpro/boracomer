@@ -71,6 +71,16 @@ fun ProfileSelectionScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = stringResource(R.string.demo_profile_presentation_title),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Text(
+            text = stringResource(R.string.demo_profile_presentation_tips),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(modifier = Modifier.height(8.dp))
 
         if (uiState.isLoading) {
             val loadingDescription = stringResource(R.string.demo_profile_loading)
