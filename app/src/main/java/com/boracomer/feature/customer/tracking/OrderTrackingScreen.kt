@@ -21,6 +21,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -75,7 +77,12 @@ fun OrderTrackingScreen(
 
         when (uiState) {
             OrderTrackingUiState.Loading -> {
-                CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
+                val loadingDescription = stringResource(R.string.customer_order_tracking_loading_a11y)
+                CircularProgressIndicator(
+                    modifier = Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .semantics { contentDescription = loadingDescription },
+                )
             }
 
             is OrderTrackingUiState.Ready -> {
@@ -93,27 +100,37 @@ fun OrderTrackingScreen(
                     ),
                 )
                 Spacer(modifier = Modifier.height(16.dp))
-                uiState.steps.forEachIndexed { index, status ->
-                    val label = stringResource(statusLabelRes(status))
-                    val prefix = when {
-                        index < uiState.currentStepIndex -> "✓ "
-                        index == uiState.currentStepIndex -> "→ "
-                        else -> "○ "
+                val currentLabel = uiState.steps
+                    .getOrNull(uiState.currentStepIndex)
+                    ?.let { stringResource(statusLabelRes(it)) }
+                    .orEmpty()
+                val timelineDescription = stringResource(
+                    R.string.customer_order_tracking_timeline_a11y,
+                    currentLabel,
+                )
+                Column(modifier = Modifier.semantics { contentDescription = timelineDescription }) {
+                    uiState.steps.forEachIndexed { index, status ->
+                        val label = stringResource(statusLabelRes(status))
+                        val prefix = when {
+                            index < uiState.currentStepIndex -> "✓ "
+                            index == uiState.currentStepIndex -> "→ "
+                            else -> "○ "
+                        }
+                        Text(
+                            text = prefix + label,
+                            style = if (index == uiState.currentStepIndex) {
+                                MaterialTheme.typography.titleMedium
+                            } else {
+                                MaterialTheme.typography.bodyLarge
+                            },
+                            color = when {
+                                index < uiState.currentStepIndex -> MaterialTheme.colorScheme.secondary
+                                index == uiState.currentStepIndex -> MaterialTheme.colorScheme.primary
+                                else -> MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
                     }
-                    Text(
-                        text = prefix + label,
-                        style = if (index == uiState.currentStepIndex) {
-                            MaterialTheme.typography.titleMedium
-                        } else {
-                            MaterialTheme.typography.bodyLarge
-                        },
-                        color = when {
-                            index < uiState.currentStepIndex -> MaterialTheme.colorScheme.secondary
-                            index == uiState.currentStepIndex -> MaterialTheme.colorScheme.primary
-                            else -> MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
                 }
                 if (uiState.order.status == OrderStatus.DELIVERED) {
                     Spacer(modifier = Modifier.height(8.dp))
