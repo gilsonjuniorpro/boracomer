@@ -37,4 +37,20 @@ class OrderHistoryScreenTest {
         composeRule.onNodeWithText("Boteco Demo", substring = true).assertIsDisplayed()
         composeRule.onNodeWithText("ord_demo", substring = true).assertIsDisplayed()
     }
+
+    @Test
+    fun emptyState_showsEmptyMessage() {
+        composeRule.setContent {
+            BoraComerTheme {
+                OrderHistoryScreen(
+                    uiState = OrderHistoryUiState.Ready(orders = emptyList()),
+                    onBack = {},
+                    onOrderClick = {},
+                    onReorder = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Você ainda não fez pedidos nesta demonstração.").assertIsDisplayed()
+    }
 }
