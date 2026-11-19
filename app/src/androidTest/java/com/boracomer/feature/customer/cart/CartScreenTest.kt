@@ -92,6 +92,28 @@ class CartScreenTest {
         assertThat(cleared).isTrue()
     }
 
+    @Test
+    fun increaseQuantity_invokesCallback() {
+        var increased: CartLineId? = null
+        composeRule.setContent {
+            BoraComerTheme {
+                CartScreen(
+                    uiState = CartUiState.Content(cart = sampleCart()),
+                    onBack = {},
+                    onCheckout = {},
+                    onIncreaseQuantity = { increased = it },
+                    onDecreaseQuantity = {},
+                    onNotesChange = { _, _ -> },
+                    onRemoveLine = {},
+                    onClearCart = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("+").performClick()
+        assertThat(increased).isEqualTo(CartLineId("line_1"))
+    }
+
     private fun sampleCart() = Cart(
         restaurantId = RestaurantId("rst_demo"),
         restaurantName = "Boteco Demo",
