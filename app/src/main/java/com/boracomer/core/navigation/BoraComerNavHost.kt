@@ -13,9 +13,11 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import com.boracomer.core.demo.DemoSessionViewModel
 import com.boracomer.core.demo.domain.DemoProfile
+import com.boracomer.core.order.domain.OrderTrackingDeepLink
 import com.boracomer.feature.courier.CourierHubRoute
 import com.boracomer.feature.customer.CustomerHubRoute
 import com.boracomer.feature.customer.cart.CartRoute
@@ -141,7 +143,11 @@ fun BoraComerNavHost(
                 },
             )
         }
-        composable<OrderTrackingRoute> {
+        composable<OrderTrackingRoute>(
+            deepLinks = listOf(
+                navDeepLink { uriPattern = OrderTrackingDeepLink.URI_PATTERN },
+            ),
+        ) {
             OrderTrackingRoute(
                 onBack = { navController.popBackStack() },
                 onDone = {
