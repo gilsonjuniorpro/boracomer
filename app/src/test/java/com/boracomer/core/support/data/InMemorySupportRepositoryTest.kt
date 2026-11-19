@@ -65,4 +65,15 @@ class InMemorySupportRepositoryTest {
         assertThat(repository.resolveTicket(ticket.id).exceptionOrNull())
             .isEqualTo(ResolveSupportTicketError.AlreadyResolved)
     }
+
+    @Test
+    fun clearAll_wipesTickets() = runTest {
+        val repository = InMemorySupportRepository(clock, network)
+        repository.openTicket(OrderId("ord_1"), SupportIssueType.DELAY).getOrThrow()
+
+        repository.clearAll()
+
+        assertThat(repository.observeTickets().first()).isEmpty()
+    }
+
 }
