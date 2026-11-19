@@ -223,6 +223,7 @@
     <string name="restaurant_orders_incoming_empty_supporting">Confirme que a loja gerenciada é Boteco do Centro e que o Cliente já finalizou o pedido com PIX.</string>
     <string name="restaurant_orders_active_section">Em andamento</string>
     <string name="restaurant_orders_active_empty">Nenhum pedido em preparo.</string>
+    <string name="restaurant_orders_active_empty_supporting">Aceite um pedido novo e toque em Iniciar preparo para preencher esta seção.</string>
     <string name="restaurant_orders_cancelled_section">Recusados</string>
     <string name="restaurant_orders_cancelled_empty">Nenhum pedido recusado com motivo nesta sessão.</string>
     <string name="restaurant_orders_handoff_section">Entrega ao entregador</string>
