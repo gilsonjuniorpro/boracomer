@@ -58,6 +58,23 @@ class OrderHistoryScreenTest {
         composeRule.onNodeWithText("Você ainda não fez pedidos nesta demonstração.").assertIsDisplayed()
     }
 
+
+    @Test
+    fun emptyState_showsPresentationSupportingCopy() {
+        composeRule.setContent {
+            BoraComerTheme {
+                OrderHistoryScreen(
+                    uiState = OrderHistoryUiState.Ready(orders = emptyList()),
+                    onBack = {},
+                    onOrderClick = {},
+                    onReorder = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("No roteiro", substring = true).assertIsDisplayed()
+    }
+
     @Test
     fun reorder_invokesCallback() {
         var reordered: OrderId? = null
