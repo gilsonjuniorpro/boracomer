@@ -226,6 +226,7 @@
     <string name="restaurant_orders_active_empty_supporting">Aceite um pedido novo e toque em Iniciar preparo para preencher esta seção.</string>
     <string name="restaurant_orders_cancelled_section">Recusados</string>
     <string name="restaurant_orders_cancelled_empty">Nenhum pedido recusado com motivo nesta sessão.</string>
+    <string name="restaurant_orders_cancelled_empty_supporting">Recuse um pedido novo com motivo para exercitar esta lista na demo.</string>
     <string name="restaurant_orders_handoff_section">Entrega ao entregador</string>
     <string name="restaurant_orders_handoff_empty">Nenhum pedido aguardando confirmação de coleta.</string>
     <string name="restaurant_orders_handoff_empty_supporting">Marque o pedido como pronto; quando o entregador coletar, confirme o handoff aqui.</string>
