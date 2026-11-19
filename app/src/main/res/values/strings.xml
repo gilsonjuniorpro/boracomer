@@ -69,6 +69,8 @@
     <string name="customer_cart_open">Carrinho</string>
     <string name="customer_cart_title">Seu carrinho</string>
     <string name="customer_cart_empty">Seu carrinho está vazio.</string>
+    <string name="customer_cart_empty_supporting">Volte ao catálogo, escolha o Boteco do Centro e adicione um item com modificadores para o roteiro da demo.</string>
+    <string name="customer_cart_empty_a11y">Carrinho vazio — volte para escolher um restaurante</string>
     <string name="customer_cart_restaurant">Restaurante: %1$s</string>
     <string name="customer_cart_subtotal">Subtotal: %1$s</string>
     <string name="customer_cart_clear">Limpar carrinho</string>
