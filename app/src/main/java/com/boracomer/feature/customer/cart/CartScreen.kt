@@ -87,7 +87,26 @@ fun CartScreen(
 
             is CartUiState.Content -> {
                 if (uiState.cart.isEmpty) {
-                    Text(text = stringResource(R.string.customer_cart_empty))
+                    val emptyDescription = stringResource(R.string.customer_cart_empty_a11y)
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .semantics { contentDescription = emptyDescription },
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.customer_cart_empty),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        Text(
+                            text = stringResource(R.string.customer_cart_empty_supporting),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        OutlinedButton(onClick = onBack) {
+                            Text(text = stringResource(R.string.action_back))
+                        }
+                    }
                 } else {
                     Text(
                         text = stringResource(
