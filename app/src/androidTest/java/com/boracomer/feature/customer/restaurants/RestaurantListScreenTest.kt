@@ -82,6 +82,32 @@ class RestaurantListScreenTest {
         assertThat(clicked).isEqualTo(RestaurantId("rst_demo"))
     }
 
+    @Test
+    fun emptyState_showsEmptyMessage() {
+        composeRule.setContent {
+            BoraComerTheme {
+                RestaurantListScreen(
+                    uiState = RestaurantListUiState.Empty,
+                    onRetry = {},
+                    onSwitchProfile = {},
+                    onRestaurantClick = {},
+                    onChangeAddress = {},
+                    onOpenOrderHistory = {},
+                    selectedAddressLabel = null,
+                    onQueryChange = {},
+                    onCuisineSelected = {},
+                    onMaxPriceTierSelected = {},
+                    onMaxEtaMinutesSelected = {},
+                    onClearFilters = {},
+                    onFavoritesOnlyChanged = {},
+                    onToggleFavorite = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Nenhum restaurante disponível nesta área de demonstração.").assertIsDisplayed()
+    }
+
     private fun sampleRestaurant() = RestaurantSummary(
         id = RestaurantId("rst_demo"),
         name = "Boteco Demo",
