@@ -138,6 +138,8 @@
     <string name="customer_order_tracking_restaurant">Restaurante: %1$s</string>
     <string name="customer_order_tracking_done">Voltar ao início</string>
     <string name="customer_order_tracking_not_found">Não encontramos este pedido para acompanhar.</string>
+    <string name="customer_order_tracking_not_found_supporting">Pedidos ficam só na memória desta sessão. Faça um pedido no Cliente ou use Resetar demonstração e recomece o roteiro.</string>
+    <string name="customer_order_tracking_not_found_a11y">Pedido não encontrado para acompanhamento</string>
     <string name="customer_order_tracking_rating_title">Avaliar pedido</string>
     <string name="customer_order_tracking_rating_supporting">Como foi a experiência? Escolha de 1 a 5.</string>
     <string name="customer_order_tracking_rating_value">%1$d</string>
