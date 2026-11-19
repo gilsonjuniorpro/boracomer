@@ -114,4 +114,37 @@ class MenuItemConfiguratorScreenTest {
         assertThat(increased).isTrue()
         assertThat(added).isTrue()
     }
+
+    @Test
+    fun restaurantMismatchDialog_confirmReplace_invokesCallback() {
+        var confirmed = false
+        composeRule.setContent {
+            BoraComerTheme {
+                MenuItemConfiguratorScreen(
+                    uiState = MenuItemConfiguratorUiState.Ready(
+                        restaurant = sampleRestaurantSummary(),
+                        item = sampleMenuItem(),
+                        selections = emptyMap(),
+                        quantity = 1,
+                        notes = "",
+                        unitPrice = Money.brl(2_000),
+                        showRestaurantMismatchDialog = true,
+                    ),
+                    onBack = {},
+                    onRetry = {},
+                    onOptionToggled = { _, _ -> },
+                    onQuantityDecrease = {},
+                    onQuantityIncrease = {},
+                    onNotesChange = {},
+                    onAddToCart = {},
+                    onDismissMismatch = {},
+                    onConfirmReplace = { confirmed = true },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Trocar de restaurante?").assertIsDisplayed()
+        composeRule.onNodeWithText("Limpar e adicionar").performClick()
+        assertThat(confirmed).isTrue()
+    }
 }
