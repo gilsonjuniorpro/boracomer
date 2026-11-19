@@ -23,7 +23,10 @@ import com.boracomer.core.notification.data.InMemoryDemoNotificationRepository
 import com.boracomer.core.order.data.InMemoryOrderRepository
 import com.boracomer.core.order.domain.OrderFulfillment
 import com.boracomer.core.payment.data.PaymentMethodSeed
+import com.boracomer.core.order.domain.OrderId
 import com.boracomer.core.restaurant.data.InMemoryRestaurantStoreRepository
+import com.boracomer.core.support.data.InMemorySupportRepository
+import com.boracomer.core.support.domain.SupportIssueType
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -64,6 +67,8 @@ class DemoResetInteractorTest {
         courier.setOnline(true)
         val store = InMemoryRestaurantStoreRepository()
         store.setPaused(true)
+        val support = InMemorySupportRepository(clock, network)
+        support.openTicket(OrderId("ord_demo"), SupportIssueType.DELAY).getOrThrow()
 
         DemoResetInteractor(
             cartRepository = cartRepository,
@@ -74,12 +79,14 @@ class DemoResetInteractorTest {
             demoSessionRepository = session,
             courierAvailabilityRepository = courier,
             restaurantStoreRepository = store,
+            supportRepository = support,
         ).reset()
 
         assertThat(cartRepository.cart.first().isEmpty).isTrue()
         assertThat(favorites.favoriteIds.first()).isEmpty()
         assertThat(orders.observeOrders().first()).isEmpty()
         assertThat(notifications.observeNotifications().first()).isEmpty()
+        assertThat(support.observeTickets().first()).isEmpty()
         assertThat(address.selected.value).isNull()
         assertThat(session.activeProfile.value).isNull()
         assertThat(courier.isOnline.first()).isFalse()
