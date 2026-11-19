@@ -53,4 +53,22 @@ class ProfileSelectionScreenTest {
         composeRule.onNodeWithText("Cliente").performClick()
         assertThat(selected).isEqualTo(DemoProfile.CUSTOMER)
     }
+
+    @Test
+    fun resetButton_invokesCallback() {
+        var resetClicked = false
+        composeRule.setContent {
+            BoraComerTheme {
+                ProfileSelectionScreen(
+                    uiState = ProfileSelectionUiState(isLoading = false),
+                    onProfileClick = {},
+                    onResetDemo = { resetClicked = true },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Resetar demonstração").performClick()
+        assertThat(resetClicked).isTrue()
+    }
+
 }
