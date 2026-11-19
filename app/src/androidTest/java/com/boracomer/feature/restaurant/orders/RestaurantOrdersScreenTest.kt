@@ -28,6 +28,7 @@ class RestaurantOrdersScreenTest {
                 RestaurantOrdersScreen(
                     uiState = RestaurantOrdersUiState.Ready(
                         storePaused = false,
+                        managedRestaurantId = com.boracomer.core.catalog.domain.RestaurantId("rst_boteco_do_centro"),
                         managedRestaurantName = "Boteco do Centro",
                         incoming = listOf(samplePlacedOrder(status = OrderStatus.PLACED)),
                         active = emptyList(),
@@ -57,6 +58,7 @@ class RestaurantOrdersScreenTest {
                 RestaurantOrdersScreen(
                     uiState = RestaurantOrdersUiState.Ready(
                         storePaused = false,
+                        managedRestaurantId = com.boracomer.core.catalog.domain.RestaurantId("rst_boteco_do_centro"),
                         managedRestaurantName = "Boteco do Centro",
                         incoming = emptyList(),
                         active = emptyList(),
@@ -84,6 +86,7 @@ class RestaurantOrdersScreenTest {
                 RestaurantOrdersScreen(
                     uiState = RestaurantOrdersUiState.Ready(
                         storePaused = false,
+                        managedRestaurantId = com.boracomer.core.catalog.domain.RestaurantId("rst_boteco_do_centro"),
                         managedRestaurantName = "Boteco do Centro",
                         incoming = listOf(samplePlacedOrder(status = OrderStatus.PLACED)),
                         active = emptyList(),
@@ -112,6 +115,7 @@ class RestaurantOrdersScreenTest {
                 RestaurantOrdersScreen(
                     uiState = RestaurantOrdersUiState.Ready(
                         storePaused = false,
+                        managedRestaurantId = com.boracomer.core.catalog.domain.RestaurantId("rst_boteco_do_centro"),
                         managedRestaurantName = "Boteco do Centro",
                         incoming = listOf(samplePlacedOrder(status = OrderStatus.PLACED)),
                         active = emptyList(),

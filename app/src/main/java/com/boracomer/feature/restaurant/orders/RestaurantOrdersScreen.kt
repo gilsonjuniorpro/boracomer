@@ -32,6 +32,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.boracomer.R
 import com.boracomer.core.catalog.domain.MenuItemId
+import com.boracomer.core.catalog.domain.RestaurantId
 import com.boracomer.core.money.formatBrl
 import com.boracomer.core.order.domain.OrderId
 import com.boracomer.core.order.domain.OrderStatus
@@ -56,6 +57,7 @@ fun RestaurantOrdersRoute(
         onConfirmCourierHandoff = viewModel::onConfirmCourierHandoff,
         onToggleStorePaused = viewModel::onToggleStorePaused,
         onToggleMenuItemSoldOut = viewModel::onToggleMenuItemSoldOut,
+        onSelectManagedRestaurant = viewModel::onSelectManagedRestaurant,
         modifier = modifier,
     )
 }
@@ -70,6 +72,7 @@ fun RestaurantOrdersScreen(
     onConfirmCourierHandoff: (OrderId) -> Unit,
     onToggleStorePaused: (Boolean) -> Unit,
     onToggleMenuItemSoldOut: (MenuItemId, Boolean) -> Unit,
+    onSelectManagedRestaurant: (RestaurantId) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -101,6 +104,26 @@ fun RestaurantOrdersScreen(
                     ),
                     style = MaterialTheme.typography.titleMedium,
                 )
+                if (uiState.managedRestaurantOptions.isNotEmpty()) {
+                    Text(
+                        text = stringResource(R.string.restaurant_store_pick_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        uiState.managedRestaurantOptions.forEach { option ->
+                            FilterChip(
+                                selected = option.id == uiState.managedRestaurantId,
+                                onClick = { onSelectManagedRestaurant(option.id) },
+                                label = { Text(text = option.name) },
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(
                         selected = !uiState.storePaused,

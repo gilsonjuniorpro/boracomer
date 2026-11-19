@@ -2,7 +2,9 @@ package com.boracomer.feature.restaurant.orders
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.boracomer.core.catalog.data.mock.CatalogSeed
 import com.boracomer.core.catalog.domain.MenuItemId
+import com.boracomer.core.catalog.domain.RestaurantId
 import com.boracomer.core.order.domain.OrderId
 import com.boracomer.core.order.domain.OrderRepository
 import com.boracomer.core.order.domain.OrderStatus
@@ -26,21 +28,31 @@ class RestaurantOrdersViewModel @Inject constructor(
         orderRepository.observeOrders(),
         restaurantStoreRepository.isPaused,
         restaurantStoreRepository.soldOutMenuItemIds,
-    ) { orders, paused, soldOut ->
+        restaurantStoreRepository.managedRestaurantId,
+    ) { orders, paused, soldOut, managedId ->
+        val forStore = orders.filter { it.restaurantId == managedId }
         RestaurantOrdersUiState.Ready(
             storePaused = paused,
-            managedRestaurantName = "Boteco do Centro",
+            managedRestaurantId = managedId,
+            managedRestaurantName = CatalogSeed.restaurantById(managedId.value)?.name
+                ?: managedId.value,
+            managedRestaurantOptions = CatalogSeed.restaurants.map { restaurant ->
+                ManagedRestaurantOption(
+                    id = RestaurantId(restaurant.id),
+                    name = restaurant.name,
+                )
+            },
             soldOutMenuItemIds = soldOut,
-            incoming = orders.filter { it.status == OrderStatus.PLACED },
-            active = orders.filter {
+            incoming = forStore.filter { it.status == OrderStatus.PLACED },
+            active = forStore.filter {
                 it.status == OrderStatus.ACCEPTED ||
                     it.status == OrderStatus.PREPARING ||
                     it.status == OrderStatus.READY_FOR_PICKUP
             },
-            awaitingHandoff = orders.filter {
+            awaitingHandoff = forStore.filter {
                 it.status == OrderStatus.OUT_FOR_DELIVERY && !it.collectedFromRestaurant
             },
-            cancelled = orders.filter {
+            cancelled = forStore.filter {
                 it.status == OrderStatus.CANCELLED && !it.rejectionReason.isNullOrBlank()
             },
         )
@@ -49,6 +61,12 @@ class RestaurantOrdersViewModel @Inject constructor(
         started = SharingStarted.Eagerly,
         initialValue = RestaurantOrdersUiState.Loading,
     )
+
+    fun onSelectManagedRestaurant(restaurantId: RestaurantId) {
+        viewModelScope.launch {
+            restaurantStoreRepository.setManagedRestaurantId(restaurantId)
+        }
+    }
 
     fun onAdvanceOrder(orderId: OrderId) {
         viewModelScope.launch {

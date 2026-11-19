@@ -62,7 +62,7 @@ class RestaurantOrdersHandoffViewModelTest {
         collected: Boolean,
     ) = PlacedOrder(
         id = OrderId(id),
-        restaurantId = RestaurantId("rst_demo"),
+        restaurantId = RestaurantId("rst_boteco_do_centro"),
         restaurantName = "Demo Bistro",
         addressShortLine = "Rua Direita, 100 — Centro",
         paymentMethodId = PaymentMethodId("pay_pix_demo"),
