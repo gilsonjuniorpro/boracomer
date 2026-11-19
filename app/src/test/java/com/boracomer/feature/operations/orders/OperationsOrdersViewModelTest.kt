@@ -119,6 +119,8 @@ class OperationsOrdersViewModelTest {
 
     private class FakeSupport : SupportRepository {
         override suspend fun openTicket(orderId: OrderId, issueType: SupportIssueType) = error("unused")
+        override suspend fun resolveTicket(ticketId: com.boracomer.core.support.domain.SupportTicketId) =
+            error("unused")
         override fun observeTicketsForOrder(orderId: OrderId) = flowOf(emptyList<SupportTicket>())
         override fun observeTickets() = flowOf(emptyList<SupportTicket>())
     }

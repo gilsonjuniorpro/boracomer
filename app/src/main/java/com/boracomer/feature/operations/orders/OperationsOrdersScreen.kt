@@ -39,6 +39,7 @@ import com.boracomer.core.order.domain.OrderStatus
 import com.boracomer.core.order.domain.PlacedOrder
 import com.boracomer.core.support.domain.SupportIssueType
 import com.boracomer.core.support.domain.SupportTicket
+import com.boracomer.core.support.domain.SupportTicketId
 import com.boracomer.core.support.domain.SupportTicketStatus
 
 @Composable
@@ -54,6 +55,7 @@ fun OperationsOrdersRoute(
         onCancelOrder = viewModel::onCancelOrder,
         onRefundOrder = viewModel::onRefundOrder,
         onRedistributeCourier = viewModel::onRedistributeCourier,
+        onResolveSupportTicket = viewModel::onResolveSupportTicket,
         onCoverageFeesSelected = viewModel::onCoverageFeesSelected,
         onLatencySelected = viewModel::onLatencySelected,
         onForceFailureChanged = viewModel::onForceFailureChanged,
@@ -68,6 +70,7 @@ fun OperationsOrdersScreen(
     onCancelOrder: (OrderId) -> Unit,
     onRefundOrder: (OrderId) -> Unit,
     onRedistributeCourier: (OrderId) -> Unit,
+    onResolveSupportTicket: (SupportTicketId) -> Unit,
     onCoverageFeesSelected: (CoverageFees) -> Unit,
     onLatencySelected: (Long) -> Unit,
     onForceFailureChanged: (Boolean) -> Unit,
@@ -186,7 +189,10 @@ fun OperationsOrdersScreen(
                         item { Text(text = stringResource(R.string.operations_support_empty)) }
                     } else {
                         items(openTickets, key = { "sup_${it.id.value}" }) { ticket ->
-                            SupportTicketRow(ticket = ticket)
+                            SupportTicketRow(
+                                ticket = ticket,
+                                onResolve = { onResolveSupportTicket(ticket.id) },
+                            )
                             HorizontalDivider()
                         }
                     }
@@ -221,17 +227,26 @@ fun OperationsOrdersScreen(
 }
 
 @Composable
-private fun SupportTicketRow(ticket: SupportTicket) {
-    Text(
-        text = stringResource(
-            R.string.operations_support_row,
-            ticket.id.value,
-            ticket.orderId.value,
-            supportIssueLabel(ticket.issueType),
-        ),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.tertiary,
-    )
+private fun SupportTicketRow(
+    ticket: SupportTicket,
+    onResolve: () -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = stringResource(
+                R.string.operations_support_row,
+                ticket.id.value,
+                ticket.orderId.value,
+                supportIssueLabel(ticket.issueType),
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.tertiary,
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        OutlinedButton(onClick = onResolve) {
+            Text(text = stringResource(R.string.operations_support_action_resolve))
+        }
+    }
 }
 
 @Composable

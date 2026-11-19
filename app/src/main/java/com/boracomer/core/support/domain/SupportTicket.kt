@@ -42,6 +42,16 @@ sealed class OpenSupportTicketError : Exception() {
     }
 }
 
+sealed class ResolveSupportTicketError : Exception() {
+    data object NotFound : ResolveSupportTicketError() {
+        private fun readResolve(): Any = NotFound
+    }
+
+    data object AlreadyResolved : ResolveSupportTicketError() {
+        private fun readResolve(): Any = AlreadyResolved
+    }
+}
+
 object SupportIssueTypes {
     val presets: List<SupportIssueType> = SupportIssueType.entries
 }

@@ -4,6 +4,7 @@ import com.boracomer.core.demo.DemoClock
 import com.boracomer.core.demo.DemoNetworkSimulator
 import com.boracomer.core.order.domain.OrderId
 import com.boracomer.core.support.domain.OpenSupportTicketError
+import com.boracomer.core.support.domain.ResolveSupportTicketError
 import com.boracomer.core.support.domain.SupportIssueType
 import com.boracomer.core.support.domain.SupportRepository
 import com.boracomer.core.support.domain.SupportTicket
@@ -47,6 +48,18 @@ class InMemorySupportRepository @Inject constructor(
         ticketsState.update { it + (ticket.id.value to ticket) }
         Result.success(ticket)
     }
+
+    override suspend fun resolveTicket(ticketId: SupportTicketId): Result<SupportTicket> =
+        networkSimulator.run {
+            val current = ticketsState.value[ticketId.value]
+                ?: return@run Result.failure(ResolveSupportTicketError.NotFound)
+            if (current.status == SupportTicketStatus.RESOLVED) {
+                return@run Result.failure(ResolveSupportTicketError.AlreadyResolved)
+            }
+            val resolved = current.copy(status = SupportTicketStatus.RESOLVED)
+            ticketsState.update { it + (resolved.id.value to resolved) }
+            Result.success(resolved)
+        }
 
     override fun observeTicketsForOrder(orderId: OrderId): Flow<List<SupportTicket>> =
         ticketsState.asStateFlow().map { tickets ->
