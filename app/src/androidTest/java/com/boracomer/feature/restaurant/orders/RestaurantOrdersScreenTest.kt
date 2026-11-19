@@ -75,4 +75,31 @@ class RestaurantOrdersScreenTest {
         composeRule.onNodeWithText("Pausada").performClick()
         assertThat(paused).isTrue()
     }
+
+    @Test
+    fun acceptIncoming_invokesAdvanceCallback() {
+        var advanced: OrderId? = null
+        composeRule.setContent {
+            BoraComerTheme {
+                RestaurantOrdersScreen(
+                    uiState = RestaurantOrdersUiState.Ready(
+                        storePaused = false,
+                        managedRestaurantName = "Boteco do Centro",
+                        incoming = listOf(samplePlacedOrder(status = OrderStatus.PLACED)),
+                        active = emptyList(),
+                    ),
+                    onSwitchProfile = {},
+                    onAdvanceOrder = { advanced = it },
+                    onRejectOrder = { _, _ -> },
+                    onBumpEta = { _, _ -> },
+                    onConfirmCourierHandoff = {},
+                    onToggleStorePaused = {},
+                    onToggleMenuItemSoldOut = { _, _ -> },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Aceitar pedido").performClick()
+        assertThat(advanced).isEqualTo(OrderId("ord_demo"))
+    }
 }
