@@ -13,6 +13,8 @@ import com.boracomer.core.payment.domain.PaymentMethodId
 import com.boracomer.core.support.domain.SupportIssueType
 import com.boracomer.core.support.domain.SupportRepository
 import com.boracomer.core.support.domain.SupportTicket
+import com.boracomer.core.support.domain.SupportTicketId
+import com.boracomer.core.support.domain.SupportTicketStatus
 import kotlinx.coroutines.flow.flowOf
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.Dispatchers
@@ -74,6 +76,23 @@ class OperationsOrdersViewModelTest {
         assertThat(repo.lastUpdated).isEqualTo(OrderId("ord_1") to OrderStatus.CANCELLED)
     }
 
+    @Test
+    fun onResolveSupportTicket_delegatesToRepository() = runTest(dispatcher) {
+        val support = FakeSupport()
+        val viewModel = OperationsOrdersViewModel(
+            FakeOrders(MutableStateFlow(emptyList())),
+            support,
+            InMemoryCoverageFeesRepository(),
+            DemoNetworkSimulator(),
+        )
+        advanceUntilIdle()
+
+        viewModel.onResolveSupportTicket(SupportTicketId("sup_1"))
+        advanceUntilIdle()
+
+        assertThat(support.lastResolved).isEqualTo(SupportTicketId("sup_1"))
+    }
+
     private fun sampleOrder(id: String, status: OrderStatus) = PlacedOrder(
         id = OrderId(id),
         restaurantId = RestaurantId("rst_demo"),
@@ -118,9 +137,21 @@ class OperationsOrdersViewModelTest {
     }
 
     private class FakeSupport : SupportRepository {
+        var lastResolved: SupportTicketId? = null
+
         override suspend fun openTicket(orderId: OrderId, issueType: SupportIssueType) = error("unused")
-        override suspend fun resolveTicket(ticketId: com.boracomer.core.support.domain.SupportTicketId) =
-            error("unused")
+        override suspend fun resolveTicket(ticketId: SupportTicketId): Result<SupportTicket> {
+            lastResolved = ticketId
+            return Result.success(
+                SupportTicket(
+                    id = ticketId,
+                    orderId = OrderId("ord_1"),
+                    issueType = SupportIssueType.DELAY,
+                    status = SupportTicketStatus.RESOLVED,
+                    createdAtEpochMillis = 1_700_000_000_900L,
+                ),
+            )
+        }
         override fun observeTicketsForOrder(orderId: OrderId) = flowOf(emptyList<SupportTicket>())
         override fun observeTickets() = flowOf(emptyList<SupportTicket>())
     }
