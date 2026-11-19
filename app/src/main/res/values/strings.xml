@@ -10,6 +10,10 @@
     <string name="demo_profile_operations">Operação</string>
     <string name="action_switch_demo_profile">Trocar perfil de demonstração</string>
     <string name="demo_profile_loading">Carregando perfil de demonstração</string>
+    <string name="demo_profile_reset">Resetar demonstração</string>
+    <string name="demo_profile_reset_supporting">Limpa carrinho, favoritos, pedidos e endereço salvos neste aparelho.</string>
+    <string name="demo_profile_reset_done">Demonstração reiniciada. Escolha um perfil para começar de novo.</string>
+    <string name="demo_profile_reset_a11y">Resetar dados da demonstração</string>
     <string name="action_retry">Tentar de novo</string>
     <string name="customer_hub_title">Experiência do cliente</string>
     <string name="customer_hub_supporting">Em breve: descoberta, cardápio, carrinho, checkout e acompanhamento do pedido.</string>
