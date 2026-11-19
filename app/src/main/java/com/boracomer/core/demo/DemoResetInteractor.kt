@@ -9,6 +9,7 @@ import com.boracomer.core.demo.domain.DemoSessionRepository
 import com.boracomer.core.notification.domain.DemoNotificationRepository
 import com.boracomer.core.order.domain.OrderRepository
 import com.boracomer.core.restaurant.domain.RestaurantStoreRepository
+import com.boracomer.core.support.domain.SupportRepository
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -25,12 +26,14 @@ class DemoResetInteractor @Inject constructor(
     private val demoSessionRepository: DemoSessionRepository,
     private val courierAvailabilityRepository: CourierAvailabilityRepository,
     private val restaurantStoreRepository: RestaurantStoreRepository,
+    private val supportRepository: SupportRepository,
 ) : DemoResetGateway {
     override suspend fun reset() {
         cartRepository.clear()
         favoriteRestaurantsRepository.clearFavorites()
         orderRepository.clearAll()
         notificationRepository.clear()
+        supportRepository.clearAll()
         addressRepository.clearSelectedAddress()
         courierAvailabilityRepository.setOnline(false)
         restaurantStoreRepository.setPaused(false)
