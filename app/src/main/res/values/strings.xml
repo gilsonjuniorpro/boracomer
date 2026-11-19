@@ -198,6 +198,7 @@
     <string name="customer_order_confirmation_done">Voltar ao início</string>
     <string name="customer_order_confirmation_not_found">Não encontramos este pedido na demonstração.</string>
     <string name="customer_checkout_blocked_empty_cart">Adicione itens ao carrinho para ver a cotação.</string>
+    <string name="customer_checkout_blocked_empty_cart_supporting">No roteiro: volte ao Boteco do Centro, configure um item e tente o checkout de novo.</string>
     <string name="customer_checkout_blocked_missing_address">Escolha um endereço de entrega antes de continuar.</string>
     <string name="customer_checkout_blocked_out_of_coverage">O endereço selecionado está fora da área de atendimento.</string>
     <string name="customer_checkout_error_unknown">Não foi possível calcular a cotação do pedido.</string>
