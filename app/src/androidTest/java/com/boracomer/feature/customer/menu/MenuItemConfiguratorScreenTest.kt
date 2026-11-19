@@ -1,0 +1,53 @@
+package com.boracomer.feature.customer.menu
+
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.boracomer.androidtest.sampleMenuItem
+import com.boracomer.androidtest.sampleRestaurantSummary
+import com.boracomer.core.money.Money
+import com.boracomer.ui.theme.BoraComerTheme
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class MenuItemConfiguratorScreenTest {
+
+    @get:Rule
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
+
+    @Test
+    fun readyState_showsItemNameAndAddButton() {
+        composeRule.setContent {
+            BoraComerTheme {
+                MenuItemConfiguratorScreen(
+                    uiState = MenuItemConfiguratorUiState.Ready(
+                        restaurant = sampleRestaurantSummary(),
+                        item = sampleMenuItem(),
+                        selections = emptyMap(),
+                        quantity = 1,
+                        notes = "",
+                        unitPrice = Money.brl(2_000),
+                    ),
+                    onBack = {},
+                    onRetry = {},
+                    onOptionToggled = { _, _ -> },
+                    onQuantityDecrease = {},
+                    onQuantityIncrease = {},
+                    onNotesChange = {},
+                    onAddToCart = {},
+                    onDismissMismatch = {},
+                    onConfirmReplace = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Bolinho").assertIsDisplayed()
+        composeRule.onNodeWithText("Petisco da casa").assertIsDisplayed()
+        composeRule.onNodeWithText("Adicionar ao carrinho").assertIsDisplayed()
+        composeRule.onNodeWithText("Voltar").assertIsDisplayed()
+    }
+}
