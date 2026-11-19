@@ -50,6 +50,7 @@ fun RestaurantListRoute(
     onOpenOrderHistory: () -> Unit,
     selectedAddressLabel: String?,
     latestNotificationText: String? = null,
+    onClearNotifications: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: RestaurantListViewModel = hiltViewModel(),
 ) {
@@ -63,6 +64,7 @@ fun RestaurantListRoute(
         onOpenOrderHistory = onOpenOrderHistory,
         selectedAddressLabel = selectedAddressLabel,
         latestNotificationText = latestNotificationText,
+        onClearNotifications = onClearNotifications,
         onQueryChange = viewModel::onQueryChange,
         onCuisineSelected = viewModel::onCuisineSelected,
         onMaxPriceTierSelected = viewModel::onMaxPriceTierSelected,
@@ -84,6 +86,7 @@ fun RestaurantListScreen(
     onOpenOrderHistory: () -> Unit,
     selectedAddressLabel: String?,
     latestNotificationText: String? = null,
+    onClearNotifications: () -> Unit = {},
     onQueryChange: (String) -> Unit,
     onCuisineSelected: (String?) -> Unit,
     onMaxPriceTierSelected: (Int?) -> Unit,
@@ -118,6 +121,9 @@ fun RestaurantListScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.tertiary,
             )
+            TextButton(onClick = onClearNotifications) {
+                Text(text = stringResource(R.string.customer_notification_clear))
+            }
             Spacer(modifier = Modifier.height(8.dp))
         }
         if (!selectedAddressLabel.isNullOrBlank()) {

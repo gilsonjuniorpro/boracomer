@@ -26,7 +26,7 @@ data class CustomerHomeUiState(
 @HiltViewModel
 class CustomerHomeViewModel @Inject constructor(
     private val addressRepository: AddressRepository,
-    notificationRepository: DemoNotificationRepository,
+    private val notificationRepository: DemoNotificationRepository,
 ) : ViewModel() {
 
     private val coverage = kotlinx.coroutines.flow.MutableStateFlow<CoverageStatus?>(null)
@@ -59,6 +59,12 @@ class CustomerHomeViewModel @Inject constructor(
                         coverage.value = addressRepository.checkCoverage(selected).getOrNull()
                     }
                 }
+        }
+    }
+
+    fun onClearNotifications() {
+        viewModelScope.launch {
+            notificationRepository.clear()
         }
     }
 }
