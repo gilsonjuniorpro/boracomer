@@ -1,0 +1,77 @@
+package com.boracomer.feature.restaurant.orders
+
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.boracomer.androidtest.samplePlacedOrder
+import com.boracomer.core.order.domain.OrderStatus
+import com.boracomer.ui.theme.BoraComerTheme
+import com.google.common.truth.Truth.assertThat
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class RestaurantOrdersScreenTest {
+
+    @get:Rule
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
+
+    @Test
+    fun readyState_showsIncomingOrderAndOpenChip() {
+        composeRule.setContent {
+            BoraComerTheme {
+                RestaurantOrdersScreen(
+                    uiState = RestaurantOrdersUiState.Ready(
+                        storePaused = false,
+                        managedRestaurantName = "Boteco do Centro",
+                        incoming = listOf(samplePlacedOrder(status = OrderStatus.PLACED)),
+                        active = emptyList(),
+                    ),
+                    onSwitchProfile = {},
+                    onAdvanceOrder = {},
+                    onRejectOrder = { _, _ -> },
+                    onBumpEta = { _, _ -> },
+                    onConfirmCourierHandoff = {},
+                    onToggleStorePaused = {},
+                    onToggleMenuItemSoldOut = { _, _ -> },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Pedidos do restaurante").assertIsDisplayed()
+        composeRule.onNodeWithText("Aberta").assertIsDisplayed()
+        composeRule.onNodeWithText("Novos").assertIsDisplayed()
+        composeRule.onNodeWithText("Boteco Demo", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun pauseChip_invokesCallback() {
+        var paused: Boolean? = null
+        composeRule.setContent {
+            BoraComerTheme {
+                RestaurantOrdersScreen(
+                    uiState = RestaurantOrdersUiState.Ready(
+                        storePaused = false,
+                        managedRestaurantName = "Boteco do Centro",
+                        incoming = emptyList(),
+                        active = emptyList(),
+                    ),
+                    onSwitchProfile = {},
+                    onAdvanceOrder = {},
+                    onRejectOrder = { _, _ -> },
+                    onBumpEta = { _, _ -> },
+                    onConfirmCourierHandoff = {},
+                    onToggleStorePaused = { paused = it },
+                    onToggleMenuItemSoldOut = { _, _ -> },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Pausada").performClick()
+        assertThat(paused).isTrue()
+    }
+}
