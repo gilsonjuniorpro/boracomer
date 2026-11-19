@@ -81,6 +81,32 @@ class CheckoutScreenTest {
         assertThat(placed).isTrue()
     }
 
+    @Test
+    fun failureState_retryInvokesCallback() {
+        var retried = false
+        composeRule.setContent {
+            BoraComerTheme {
+                CheckoutScreen(
+                    uiState = CheckoutUiState.Failure,
+                    onBack = {},
+                    onRetry = { retried = true },
+                    onSelectFulfillment = {},
+                    onSelectScheduleDelay = {},
+                    onSelectPaymentMethod = {},
+                    onDeliveryInstructionsChange = {},
+                    onSelectTip = {},
+                    onPromoDraftChange = {},
+                    onApplyPromo = {},
+                    onPlaceOrder = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Não foi possível calcular a cotação do pedido.").assertIsDisplayed()
+        composeRule.onNodeWithText("Tentar de novo").performClick()
+        assertThat(retried).isTrue()
+    }
+
     private fun sampleQuote(): CheckoutQuote {
         val address = CoverageSeed.demoAddresses.first()
         val line = CartLine(
