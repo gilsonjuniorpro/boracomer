@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.boracomer.R
+import com.boracomer.core.ui.DemoAvatar
 import com.boracomer.core.catalog.domain.MenuItem
 import com.boracomer.core.catalog.domain.MenuItemId
 import com.boracomer.core.catalog.domain.ModifierGroup
@@ -195,24 +196,36 @@ private fun RestaurantHeader(
     restaurant: RestaurantSummary,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
-            text = restaurant.name,
-            style = MaterialTheme.typography.headlineSmall,
+    val avatarDescription = stringResource(R.string.customer_restaurant_avatar_a11y, restaurant.name)
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        DemoAvatar(
+            label = restaurant.name,
+            contentDescription = avatarDescription,
+            size = 56.dp,
         )
-        Text(
-            text = restaurant.cuisine,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(
-            text = stringResource(
-                R.string.customer_restaurant_eta,
-                restaurant.etaMinutesMin,
-                restaurant.etaMinutesMax,
-            ),
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                text = restaurant.name,
+                style = MaterialTheme.typography.headlineSmall,
+            )
+            Text(
+                text = restaurant.cuisine,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = stringResource(
+                    R.string.customer_restaurant_eta,
+                    restaurant.etaMinutesMin,
+                    restaurant.etaMinutesMax,
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
     }
 }
 
@@ -233,8 +246,14 @@ private fun MenuItemRow(
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
+            DemoAvatar(
+                label = item.name,
+                contentDescription = stringResource(R.string.customer_menu_item_avatar_a11y, item.name),
+                size = 44.dp,
+            )
             Text(
                 text = item.name,
                 style = MaterialTheme.typography.titleMedium,
