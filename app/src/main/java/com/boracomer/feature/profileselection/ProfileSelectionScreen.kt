@@ -40,6 +40,7 @@ fun ProfileSelectionRoute(
             viewModel.onProfileSelected(profile)
             onProfileChosen(profile)
         },
+        onResetDemo = viewModel::onResetDemo,
     )
 }
 
@@ -47,6 +48,7 @@ fun ProfileSelectionRoute(
 fun ProfileSelectionScreen(
     uiState: ProfileSelectionUiState,
     onProfileClick: (DemoProfile) -> Unit,
+    onResetDemo: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -82,8 +84,14 @@ fun ProfileSelectionScreen(
         )
         Spacer(modifier = Modifier.height(8.dp))
 
-        if (uiState.isLoading) {
-            val loadingDescription = stringResource(R.string.demo_profile_loading)
+        if (uiState.isLoading || uiState.isResetting) {
+            val loadingDescription = stringResource(
+                if (uiState.isResetting) {
+                    R.string.demo_profile_reset_a11y
+                } else {
+                    R.string.demo_profile_loading
+                },
+            )
             CircularProgressIndicator(
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)
@@ -112,6 +120,28 @@ fun ProfileSelectionScreen(
                         Text(text = label)
                     }
                 }
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = stringResource(R.string.demo_profile_reset_supporting),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            val resetDescription = stringResource(R.string.demo_profile_reset_a11y)
+            OutlinedButton(
+                onClick = onResetDemo,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics { contentDescription = resetDescription },
+            ) {
+                Text(text = stringResource(R.string.demo_profile_reset))
+            }
+            if (uiState.resetMessageVisible) {
+                Text(
+                    text = stringResource(R.string.demo_profile_reset_done),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
             }
         }
     }

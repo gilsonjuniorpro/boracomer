@@ -5,7 +5,9 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import com.boracomer.core.demo.DemoResetInteractor
 import com.boracomer.core.demo.data.DemoSessionRepositoryImpl
+import com.boracomer.core.demo.domain.DemoResetGateway
 import com.boracomer.core.demo.domain.DemoSessionRepository
 import dagger.Binds
 import dagger.Module
@@ -23,6 +25,12 @@ abstract class DemoSessionBindingsModule {
     abstract fun bindDemoSessionRepository(
         impl: DemoSessionRepositoryImpl,
     ): DemoSessionRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindDemoResetGateway(
+        impl: DemoResetInteractor,
+    ): DemoResetGateway
 }
 
 @Module

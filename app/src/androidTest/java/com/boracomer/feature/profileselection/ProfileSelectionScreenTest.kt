@@ -25,6 +25,7 @@ class ProfileSelectionScreenTest {
                 ProfileSelectionScreen(
                     uiState = ProfileSelectionUiState(isLoading = false),
                     onProfileClick = {},
+                    onResetDemo = {},
                 )
             }
         }
@@ -44,6 +45,7 @@ class ProfileSelectionScreenTest {
                 ProfileSelectionScreen(
                     uiState = ProfileSelectionUiState(isLoading = false),
                     onProfileClick = { selected = it },
+                    onResetDemo = {},
                 )
             }
         }
