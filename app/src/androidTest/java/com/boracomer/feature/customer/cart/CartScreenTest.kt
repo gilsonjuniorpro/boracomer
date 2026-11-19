@@ -114,6 +114,28 @@ class CartScreenTest {
         assertThat(increased).isEqualTo(CartLineId("line_1"))
     }
 
+    @Test
+    fun removeLine_invokesCallback() {
+        var removed: CartLineId? = null
+        composeRule.setContent {
+            BoraComerTheme {
+                CartScreen(
+                    uiState = CartUiState.Content(cart = sampleCart()),
+                    onBack = {},
+                    onCheckout = {},
+                    onIncreaseQuantity = {},
+                    onDecreaseQuantity = {},
+                    onNotesChange = { _, _ -> },
+                    onRemoveLine = { removed = it },
+                    onClearCart = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Remover").performClick()
+        assertThat(removed).isEqualTo(CartLineId("line_1"))
+    }
+
     private fun sampleCart() = Cart(
         restaurantId = RestaurantId("rst_demo"),
         restaurantName = "Boteco Demo",
