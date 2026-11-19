@@ -119,7 +119,7 @@ app/
 | Build | Android Gradle Plugin 9.5.x, Gradle 9.x |
 | DI | Hilt |
 | Navigation | Navigation Compose (typed routes) |
-| Persistence | DataStore Preferences (session / addresses) |
+| Persistence | DataStore Preferences (session, addresses, favorites, cart) |
 | Async | Kotlin Coroutines + Flow |
 | Tests | JUnit 4, Truth, Compose UI tests (`androidTest`), `kotlinx-coroutines-test` |
 | CI | Assemble debug + androidTest APK, unit tests, JaCoCo gate (core), lint |
@@ -175,21 +175,30 @@ Useful focused examples:
 
 ---
 
+## Pre-talk checklist (today)
+
+- [ ] `./gradlew :app:installDebug` on the demo device/emulator
+- [ ] Cold start → profile tips visible → **Resetar demonstração** once
+- [ ] Walk the 5-minute script (Cliente Boteco + PIX → Restaurante → Entregador PIN → Operações)
+- [ ] Confirm restaurant managed store is **Boteco do Centro**
+- [ ] Optional: deep link `boracomer://tracking/<orderId>` after placing an order
+
 ## Roadmap
 
-### Phase 1 — presentation polish (in progress)
+### Phase 1 — presentation polish (ready for demo)
 
-- Persist cart / orders / favorites across process death
-- Managed restaurant picker for the restaurant profile
-- Menu / list imagery (Coil)
-- Deep link into order tracking
-- Demo reset for clean rehearsal runs
+- [x] Persist favorites + cart (DataStore); orders remain in-memory for clean resets
+- [x] Managed restaurant picker for the restaurant profile
+- [x] Offline avatars on discovery + menu (Coil deferred to Phase 2)
+- [x] Deep link into order tracking (`boracomer://tracking/{orderId}`)
+- [x] Demo reset on the profile screen
+- [x] Empty-state copy + a11y polish for the live walkthrough
 
 ### Phase 2 — real API
 
 - Replace mock catalog / cart / order repositories with HTTP + auth
 - Keep Compose screens and ViewModels; swap Hilt bindings and DTOs
-- Push notifications and live courier location as follow-ups
+- Network images (Coil) and push notifications as follow-ups
 
 ---
 
