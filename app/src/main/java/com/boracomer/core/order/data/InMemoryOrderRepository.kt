@@ -325,6 +325,11 @@ class InMemoryOrderRepository @Inject constructor(
             Result.success(updated)
         }
 
+    override suspend fun clearAll() {
+        ordersState.value = emptyMap()
+        sequence.set(0)
+    }
+
     companion object {
         const val DEMO_DELIVERY_PIN = "4242"
     }

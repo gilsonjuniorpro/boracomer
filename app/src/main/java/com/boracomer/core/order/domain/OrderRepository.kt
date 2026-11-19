@@ -43,4 +43,7 @@ interface OrderRepository {
     suspend fun markCollected(orderId: OrderId): Result<PlacedOrder>
 
     suspend fun redistributeCourier(orderId: OrderId): Result<PlacedOrder>
+
+    /** Wipes in-memory demo orders so a presentation can restart cleanly. */
+    suspend fun clearAll()
 }
