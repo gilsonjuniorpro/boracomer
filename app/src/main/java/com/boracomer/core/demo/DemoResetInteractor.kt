@@ -36,7 +36,7 @@ class DemoResetInteractor @Inject constructor(
         supportRepository.clearAll()
         addressRepository.clearSelectedAddress()
         courierAvailabilityRepository.setOnline(false)
-        restaurantStoreRepository.setPaused(false)
+        restaurantStoreRepository.resetToDefaultManagedRestaurant()
         demoSessionRepository.clearProfile()
     }
 }

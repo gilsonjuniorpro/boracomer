@@ -66,6 +66,7 @@ class DemoResetInteractorTest {
         val courier = InMemoryCourierAvailabilityRepository()
         courier.setOnline(true)
         val store = InMemoryRestaurantStoreRepository()
+        store.setManagedRestaurantId(RestaurantId("rst_napoli_forno"))
         store.setPaused(true)
         val support = InMemorySupportRepository(clock, network)
         support.openTicket(OrderId("ord_demo"), SupportIssueType.DELAY).getOrThrow()
@@ -91,6 +92,8 @@ class DemoResetInteractorTest {
         assertThat(session.activeProfile.value).isNull()
         assertThat(courier.isOnline.first()).isFalse()
         assertThat(store.isPausedNow()).isFalse()
+        assertThat(store.managedRestaurantIdNow().value)
+            .isEqualTo(InMemoryRestaurantStoreRepository.DEFAULT_MANAGED_RESTAURANT_ID)
     }
 
     private class FakeAddressRepository(
