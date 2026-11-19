@@ -36,6 +36,7 @@ fun CustomerHubRoute(
             onOpenOrderHistory = onOpenOrderHistory,
             selectedAddressLabel = homeState.selectedAddress?.shortLine,
             latestNotificationText = homeState.latestNotification?.let { "${it.title}: ${it.body}" },
+            onClearNotifications = viewModel::onClearNotifications,
             modifier = modifier,
         )
     } else {
