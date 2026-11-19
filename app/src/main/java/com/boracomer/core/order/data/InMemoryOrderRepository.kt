@@ -178,9 +178,6 @@ class InMemoryOrderRepository @Inject constructor(
     override suspend fun reorder(orderId: OrderId): Result<Cart> = networkSimulator.run {
         val order = ordersState.value[orderId.value]
             ?: return@run Result.failure(ReorderError.NotFound)
-        if (order.lines.isEmpty()) {
-            return@run Result.failure(ReorderError.EmptyLines)
-        }
         cartRepository.replaceWith(
             restaurantId = order.restaurantId,
             restaurantName = order.restaurantName,

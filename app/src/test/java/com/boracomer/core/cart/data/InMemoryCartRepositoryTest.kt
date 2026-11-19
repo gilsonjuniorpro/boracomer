@@ -62,6 +62,30 @@ class InMemoryCartRepositoryTest {
         assertThat(repository.cart.first().isEmpty).isTrue()
     }
 
+    @Test
+    fun replaceWith_rejectsBlankRestaurantNameOrEmptyLines() = runTest {
+        val repository = InMemoryCartRepository(clock)
+        val line = sampleRequest(restaurantId = "rst_a", name = "A")
+
+        val blankName = runCatching {
+            repository.replaceWith(
+                restaurantId = RestaurantId("rst_a"),
+                restaurantName = " ",
+                lines = listOf(line),
+            )
+        }.exceptionOrNull()
+        assertThat(blankName).isInstanceOf(IllegalArgumentException::class.java)
+
+        val emptyLines = runCatching {
+            repository.replaceWith(
+                restaurantId = RestaurantId("rst_a"),
+                restaurantName = "Boteco",
+                lines = emptyList(),
+            )
+        }.exceptionOrNull()
+        assertThat(emptyLines).isInstanceOf(IllegalArgumentException::class.java)
+    }
+
     private fun sampleRequest(
         restaurantId: String,
         name: String,

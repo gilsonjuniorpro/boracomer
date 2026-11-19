@@ -1,7 +1,9 @@
 package com.boracomer.core.catalog.data
 
+import com.boracomer.core.catalog.data.dto.DiscoverRestaurantsResponseDto
 import com.boracomer.core.catalog.data.dto.ListRestaurantsResponseDto
 import com.boracomer.core.catalog.domain.CatalogError
+import com.boracomer.core.catalog.domain.RestaurantDiscoveryFilter
 import com.boracomer.core.catalog.fakes.FakeCatalogDataSource
 import com.boracomer.core.catalog.fakes.sampleRestaurantDto
 import com.boracomer.core.demo.DemoNetworkSimulator
@@ -44,5 +46,37 @@ class CatalogRepositoryImplTest {
         val result = repository.listRestaurants()
 
         assertThat(result.exceptionOrNull()).isInstanceOf(CatalogError.Unknown::class.java)
+    }
+
+    @Test
+    fun listRestaurants_passthroughCatalogError() = runTest {
+        val dataSource = FakeCatalogDataSource(error = CatalogError.Unavailable)
+        val repository = CatalogRepositoryImpl(dataSource)
+
+        assertThat(repository.listRestaurants().exceptionOrNull()).isEqualTo(CatalogError.Unavailable)
+    }
+
+    @Test
+    fun discoverRestaurants_mapsFilterAndCuisines() = runTest {
+        val dto = sampleRestaurantDto(id = "rst_a").copy(cuisine = "Japonesa")
+        val dataSource = FakeCatalogDataSource(
+            discoverResponse = DiscoverRestaurantsResponseDto(
+                restaurants = listOf(dto),
+                availableCuisines = listOf("Japonesa"),
+            ),
+        )
+        val repository = CatalogRepositoryImpl(dataSource)
+
+        val result = repository.discoverRestaurants(
+            RestaurantDiscoveryFilter(
+                query = "temaki",
+                cuisine = "Japonesa",
+                maxPriceTier = 3,
+                maxEtaMinutes = 40,
+            ),
+        ).getOrThrow()
+
+        assertThat(result.restaurants.single().id.value).isEqualTo("rst_a")
+        assertThat(result.availableCuisines).containsExactly("Japonesa")
     }
 }

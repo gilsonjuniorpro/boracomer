@@ -45,9 +45,8 @@ class AddressRepositoryImpl @Inject constructor(
             address
         }
 
-    override suspend fun clearSelectedAddress() {
-        dataSource.setSelectedAddressId(null)
-    }
+    override suspend fun clearSelectedAddress() =
+        dataSource.setSelectedAddressId(addressId = null)
 
     override suspend fun checkCoverage(address: DeliveryAddress): Result<CoverageStatus> =
         runCatching {

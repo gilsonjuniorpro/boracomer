@@ -56,12 +56,12 @@ class InMemoryCartRepository @Inject constructor(
         return Result.success(updated)
     }
 
-    override suspend fun updateLineQuantity(lineId: CartLineId, quantity: Int): Result<Cart> {
+    override suspend fun updateLineQuantity(lineId: CartLineId, quantity: Int): Result<Cart> =
         if (quantity < 1) {
-            return removeLine(lineId)
+            removeLine(lineId)
+        } else {
+            updateLine(lineId) { line -> line.copy(quantity = quantity) }
         }
-        return updateLine(lineId) { line -> line.copy(quantity = quantity) }
-    }
 
     override suspend fun updateLineNotes(lineId: CartLineId, notes: String): Result<Cart> =
         updateLine(lineId) { line -> line.copy(notes = notes) }
