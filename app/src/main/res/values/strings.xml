@@ -159,6 +159,8 @@
     <string name="customer_order_history_title">Meus pedidos</string>
     <string name="customer_order_history_supporting">Pedidos desta sessão de demonstração, do mais recente ao mais antigo.</string>
     <string name="customer_order_history_empty">Você ainda não fez pedidos nesta demonstração.</string>
+    <string name="customer_order_history_empty_supporting">No roteiro: faça um pedido no Cliente e acompanhe o ciclo restaurante → entregador. Depois os pedidos aparecem aqui para reordenar.</string>
+    <string name="customer_order_history_empty_a11y">Histórico vazio — faça um pedido na demonstração</string>
     <string name="customer_order_history_row_id">Pedido %1$s</string>
     <string name="customer_order_history_row_restaurant">Restaurante: %1$s</string>
     <string name="customer_order_history_row_total">Total: %1$s</string>
