@@ -8,4 +8,6 @@ interface DemoNotificationRepository {
     suspend fun publish(title: String, body: String): DemoNotification
 
     suspend fun clear()
+
+    suspend fun dismiss(id: DemoNotificationId)
 }
