@@ -102,4 +102,37 @@ class RestaurantOrdersScreenTest {
         composeRule.onNodeWithText("Aceitar pedido").performClick()
         assertThat(advanced).isEqualTo(OrderId("ord_demo"))
     }
+
+    @Test
+    fun rejectIncoming_invokesCallbackWithReason() {
+        var rejectedId: OrderId? = null
+        var rejectedReason: String? = null
+        composeRule.setContent {
+            BoraComerTheme {
+                RestaurantOrdersScreen(
+                    uiState = RestaurantOrdersUiState.Ready(
+                        storePaused = false,
+                        managedRestaurantName = "Boteco do Centro",
+                        incoming = listOf(samplePlacedOrder(status = OrderStatus.PLACED)),
+                        active = emptyList(),
+                    ),
+                    onSwitchProfile = {},
+                    onAdvanceOrder = {},
+                    onRejectOrder = { id, reason ->
+                        rejectedId = id
+                        rejectedReason = reason
+                    },
+                    onBumpEta = { _, _ -> },
+                    onConfirmCourierHandoff = {},
+                    onToggleStorePaused = {},
+                    onToggleMenuItemSoldOut = { _, _ -> },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Sem ingredientes").performClick()
+        composeRule.onNodeWithText("Recusar pedido").performClick()
+        assertThat(rejectedId).isEqualTo(OrderId("ord_demo"))
+        assertThat(rejectedReason).isEqualTo("Sem ingredientes")
+    }
 }
