@@ -107,6 +107,29 @@ class CheckoutScreenTest {
         assertThat(retried).isTrue()
     }
 
+    @Test
+    fun blockedMissingAddress_showsMessage() {
+        composeRule.setContent {
+            BoraComerTheme {
+                CheckoutScreen(
+                    uiState = CheckoutUiState.Blocked(CheckoutBlockedReason.MISSING_ADDRESS),
+                    onBack = {},
+                    onRetry = {},
+                    onSelectFulfillment = {},
+                    onSelectScheduleDelay = {},
+                    onSelectPaymentMethod = {},
+                    onDeliveryInstructionsChange = {},
+                    onSelectTip = {},
+                    onPromoDraftChange = {},
+                    onApplyPromo = {},
+                    onPlaceOrder = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Escolha um endereço de entrega antes de continuar.").assertIsDisplayed()
+    }
+
     private fun sampleQuote(): CheckoutQuote {
         val address = CoverageSeed.demoAddresses.first()
         val line = CartLine(
