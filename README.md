@@ -193,12 +193,15 @@ Useful focused examples:
 - [x] Deep link into order tracking (`boracomer://tracking/{orderId}`)
 - [x] Demo reset on the profile screen
 - [x] Empty-state copy + a11y polish for the live walkthrough
+- [x] Support clear + managed restaurant restore on demo reset
+- [x] `DemoApiConfig` Phase 1 offline stub for the API swap
 
 ### Phase 2 — real API
 
-- Replace mock catalog / cart / order repositories with HTTP + auth
-- Keep Compose screens and ViewModels; swap Hilt bindings and DTOs
-- Network images (Coil) and push notifications as follow-ups
+- Flip `DemoApiConfig.useMockBackend` and swap Hilt bindings for HTTP catalog/cart/order repos
+- Keep Compose screens and ViewModels; introduce DTOs + auth
+- Network images (Coil) and richer push notifications as follow-ups
+- Persist orders optionally once the backend is authoritative
 
 ---
 
