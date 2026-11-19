@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.boracomer.androidtest.samplePlacedOrder
+import com.boracomer.core.order.domain.OrderId
 import com.boracomer.core.order.domain.OrderStatus
 import com.boracomer.ui.theme.BoraComerTheme
 import com.google.common.truth.Truth.assertThat
