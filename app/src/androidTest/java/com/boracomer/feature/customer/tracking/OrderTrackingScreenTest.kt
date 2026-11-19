@@ -66,4 +66,29 @@ class OrderTrackingScreenTest {
         composeRule.onNodeWithText("Voltar ao início").performClick()
         assertThat(done).isTrue()
     }
+
+    @Test
+    fun delivered_ratingChip_invokesCallback() {
+        var rating: Int? = null
+        composeRule.setContent {
+            BoraComerTheme {
+                OrderTrackingScreen(
+                    uiState = OrderTrackingUiState.Ready(
+                        order = samplePlacedOrder(status = OrderStatus.DELIVERED),
+                        steps = OrderStatusTimeline.customerVisibleSteps,
+                        currentStepIndex = OrderStatusTimeline.indexOf(OrderStatus.DELIVERED),
+                    ),
+                    onBack = {},
+                    onDone = {},
+                    onRateOrder = { rating = it },
+                    onSelectSupportIssue = {},
+                    onOpenSupportTicket = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Avaliar pedido").assertIsDisplayed()
+        composeRule.onNodeWithText("5").performClick()
+        assertThat(rating).isEqualTo(5)
+    }
 }
