@@ -22,6 +22,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -101,7 +103,21 @@ fun OrderHistoryScreen(
                     Spacer(modifier = Modifier.height(8.dp))
                 }
                 if (uiState.orders.isEmpty()) {
-                    Text(text = stringResource(R.string.customer_order_history_empty))
+                    val emptyDescription = stringResource(R.string.customer_order_history_empty_a11y)
+                    Column(
+                        modifier = Modifier.semantics { contentDescription = emptyDescription },
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.customer_order_history_empty),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        Text(
+                            text = stringResource(R.string.customer_order_history_empty_supporting),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 } else {
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(uiState.orders, key = { it.id.value }) { order ->
