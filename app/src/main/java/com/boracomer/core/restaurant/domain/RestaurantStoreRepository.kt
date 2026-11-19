@@ -24,4 +24,7 @@ interface RestaurantStoreRepository {
     suspend fun setMenuItemSoldOut(menuItemId: MenuItemId, soldOut: Boolean)
 
     fun soldOutMenuItemIdsNow(): Set<MenuItemId>
+
+    /** Restores Boteco do Centro as the managed store and clears pause/sold-out. */
+    suspend fun resetToDefaultManagedRestaurant()
 }

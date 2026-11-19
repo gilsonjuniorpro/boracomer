@@ -44,6 +44,12 @@ class InMemoryRestaurantStoreRepository @Inject constructor() : RestaurantStoreR
 
     override fun soldOutMenuItemIdsNow(): Set<MenuItemId> = soldOutState.value
 
+    override suspend fun resetToDefaultManagedRestaurant() {
+        managedState.value = RestaurantId(DEFAULT_MANAGED_RESTAURANT_ID)
+        pausedState.value = false
+        soldOutState.value = emptySet()
+    }
+
     companion object {
         const val DEFAULT_MANAGED_RESTAURANT_ID = "rst_boteco_do_centro"
     }
