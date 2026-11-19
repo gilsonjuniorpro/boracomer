@@ -230,7 +230,21 @@ fun OrderTrackingScreen(
             }
 
             OrderTrackingUiState.NotFound -> {
-                Text(text = stringResource(R.string.customer_order_tracking_not_found))
+                val notFoundDescription = stringResource(R.string.customer_order_tracking_not_found_a11y)
+                Column(
+                    modifier = Modifier.semantics { contentDescription = notFoundDescription },
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.customer_order_tracking_not_found),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        text = stringResource(R.string.customer_order_tracking_not_found_supporting),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 Spacer(modifier = Modifier.height(12.dp))
                 Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) {
                     Text(text = stringResource(R.string.customer_order_tracking_done))
