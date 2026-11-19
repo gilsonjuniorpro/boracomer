@@ -136,6 +136,29 @@ class CartScreenTest {
         assertThat(removed).isEqualTo(CartLineId("line_1"))
     }
 
+
+    @Test
+    fun emptyCart_showsPresentationSupportingCopy() {
+        composeRule.setContent {
+            BoraComerTheme {
+                CartScreen(
+                    uiState = CartUiState.Content(
+                        cart = Cart(restaurantId = null, restaurantName = null, lines = emptyList()),
+                    ),
+                    onBack = {},
+                    onCheckout = {},
+                    onIncreaseQuantity = {},
+                    onDecreaseQuantity = {},
+                    onNotesChange = { _, _ -> },
+                    onRemoveLine = {},
+                    onClearCart = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Volte ao catálogo", substring = true).assertIsDisplayed()
+    }
+
     private fun sampleCart() = Cart(
         restaurantId = RestaurantId("rst_demo"),
         restaurantName = "Boteco Demo",
