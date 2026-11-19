@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.boracomer.androidtest.samplePlacedOrder
+import com.boracomer.core.order.domain.OrderId
 import com.boracomer.core.order.domain.OrderStatus
 import com.boracomer.ui.theme.BoraComerTheme
 import com.google.common.truth.Truth.assertThat
@@ -72,5 +73,31 @@ class CourierOffersScreenTest {
 
         composeRule.onNodeWithText("Offline").performClick()
         assertThat(online).isFalse()
+    }
+
+    @Test
+    fun acceptOffer_invokesCallback() {
+        var accepted: OrderId? = null
+        composeRule.setContent {
+            BoraComerTheme {
+                CourierOffersScreen(
+                    uiState = CourierOffersUiState.Ready(
+                        isOnline = true,
+                        offers = listOf(samplePlacedOrder(status = OrderStatus.READY_FOR_PICKUP)),
+                        activeDelivery = null,
+                    ),
+                    onSwitchProfile = {},
+                    onToggleOnline = {},
+                    onAcceptOffer = { accepted = it },
+                    onOpenMaps = {},
+                    onMarkCollected = {},
+                    onPinDraftChange = {},
+                    onConfirmDelivery = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Aceitar entrega").performClick()
+        assertThat(accepted).isEqualTo(OrderId("ord_demo"))
     }
 }
