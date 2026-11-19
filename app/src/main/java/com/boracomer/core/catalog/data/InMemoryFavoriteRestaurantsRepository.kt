@@ -24,4 +24,8 @@ class InMemoryFavoriteRestaurantsRepository @Inject constructor() : FavoriteRest
             }
         }
     }
+
+    override suspend fun clearFavorites() {
+        favorites.value = emptySet()
+    }
 }

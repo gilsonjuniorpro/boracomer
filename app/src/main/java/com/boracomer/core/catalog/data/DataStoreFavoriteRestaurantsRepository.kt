@@ -30,4 +30,10 @@ class DataStoreFavoriteRestaurantsRepository @Inject constructor(
             preferences.setFavoriteIds(updated)
         }
     }
+
+    override suspend fun clearFavorites() {
+        mutex.withLock {
+            preferences.setFavoriteIds(emptySet())
+        }
+    }
 }
