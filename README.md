@@ -22,7 +22,7 @@ Bora Comer walks through a full delivery loop with São Paulo–style demo data:
 
 Money is stored in **minor units (BRL cents)** end-to-end so catalog, cart, checkout, and orders stay integer-safe.
 
-The demo persists the last selected profile (and customer address data) with **DataStore** on device. Catalog is mock seed; cart/orders start in memory for a fast session (persistence slices land as they ship).
+The demo persists **profile**, **address**, **favorites**, and **cart** with **DataStore** on device. Catalog and **orders** stay in-memory mock seed for a fast, restartable presentation (Phase 2 will swap repositories for a real API).
 
 ---
 
@@ -68,6 +68,13 @@ PLACED → ACCEPTED → PREPARING → READY_FOR_PICKUP → OUT_FOR_DELIVERY → 
 If the cart already has items from another restaurant, the app asks before replacing them.
 
 **Courier demo PIN:** shown in the courier UI hint when confirming delivery (same value as `InMemoryOrderRepository.DEMO_DELIVERY_PIN`).
+
+**Reset between runs:** on the profile screen, tap **Resetar demonstração** to clear cart, favorites, orders, address, and saved profile.
+
+**Deep link (optional):** after placing an order, open tracking with  
+`adb shell am start -a android.intent.action.VIEW -d "boracomer://tracking/<orderId>"`.
+
+**Restaurant hub tip:** keep the managed store on **Boteco do Centro** so the customer order appears in the restaurant queue.
 
 ---
 
