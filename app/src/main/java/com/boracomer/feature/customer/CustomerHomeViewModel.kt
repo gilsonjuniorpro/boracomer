@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.boracomer.core.address.domain.AddressRepository
 import com.boracomer.core.address.domain.CoverageStatus
 import com.boracomer.core.address.domain.DeliveryAddress
+import com.boracomer.core.notification.domain.DemoNotification
+import com.boracomer.core.notification.domain.DemoNotificationRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -17,12 +19,14 @@ import javax.inject.Inject
 data class CustomerHomeUiState(
     val selectedAddress: DeliveryAddress? = null,
     val coverageStatus: CoverageStatus? = null,
+    val latestNotification: DemoNotification? = null,
     val isLoading: Boolean = true,
 )
 
 @HiltViewModel
 class CustomerHomeViewModel @Inject constructor(
     private val addressRepository: AddressRepository,
+    notificationRepository: DemoNotificationRepository,
 ) : ViewModel() {
 
     private val coverage = kotlinx.coroutines.flow.MutableStateFlow<CoverageStatus?>(null)
@@ -30,10 +34,12 @@ class CustomerHomeViewModel @Inject constructor(
     val uiState: StateFlow<CustomerHomeUiState> = combine(
         addressRepository.selectedAddress,
         coverage,
-    ) { selected, coverageStatus ->
+        notificationRepository.observeNotifications(),
+    ) { selected, coverageStatus, notifications ->
         CustomerHomeUiState(
             selectedAddress = selected,
             coverageStatus = coverageStatus,
+            latestNotification = notifications.firstOrNull(),
             isLoading = false,
         )
     }.stateIn(

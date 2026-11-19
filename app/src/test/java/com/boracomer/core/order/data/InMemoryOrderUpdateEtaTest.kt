@@ -9,6 +9,7 @@ import com.boracomer.core.catalog.domain.RestaurantId
 import com.boracomer.core.checkout.domain.CheckoutQuote
 import com.boracomer.core.checkout.domain.CheckoutRepository
 import com.boracomer.core.demo.DemoClock
+import com.boracomer.core.notification.data.InMemoryDemoNotificationRepository
 import com.boracomer.core.demo.DemoNetworkSimulator
 import com.boracomer.core.money.Money
 import com.boracomer.core.order.domain.OrderFulfillment
@@ -60,6 +61,7 @@ class InMemoryOrderUpdateEtaTest {
         cartRepository = InMemoryCartRepository(clock),
         clock = clock,
         networkSimulator = network,
+            notificationRepository = InMemoryDemoNotificationRepository(clock),
     )
 
     private fun sampleQuote(): CheckoutQuote {

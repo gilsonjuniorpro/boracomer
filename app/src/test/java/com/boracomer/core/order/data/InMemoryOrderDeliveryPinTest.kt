@@ -9,6 +9,7 @@ import com.boracomer.core.catalog.domain.RestaurantId
 import com.boracomer.core.checkout.domain.CheckoutQuote
 import com.boracomer.core.checkout.domain.CheckoutRepository
 import com.boracomer.core.demo.DemoClock
+import com.boracomer.core.notification.data.InMemoryDemoNotificationRepository
 import com.boracomer.core.demo.DemoNetworkSimulator
 import com.boracomer.core.money.Money
 import com.boracomer.core.order.domain.OrderStatus
@@ -33,6 +34,7 @@ class InMemoryOrderDeliveryPinTest {
             cartRepository = InMemoryCartRepository(clock),
             clock = clock,
             networkSimulator = network,
+            notificationRepository = InMemoryDemoNotificationRepository(clock),
         )
         val order = repository.placeOrder(PaymentMethodSeed.defaultSelection().id).getOrThrow()
         repository.updateStatus(order.id, OrderStatus.ACCEPTED).getOrThrow()

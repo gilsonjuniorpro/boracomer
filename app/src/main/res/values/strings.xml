@@ -145,6 +145,7 @@
     <string name="operations_support_row">%1$s · pedido %2$s · %3$s</string>
     <string name="operations_support_action_resolve">Resolver chamado</string>
     <string name="customer_order_history_open">Meus pedidos</string>
+    <string name="customer_notification_banner">Alerta: %1$s</string>
     <string name="customer_order_history_title">Meus pedidos</string>
     <string name="customer_order_history_supporting">Pedidos desta sessão de demonstração, do mais recente ao mais antigo.</string>
     <string name="customer_order_history_empty">Você ainda não fez pedidos nesta demonstração.</string>
