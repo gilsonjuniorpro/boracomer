@@ -35,6 +35,9 @@ jobs:
       - name: Unit tests
         run: ./gradlew :app:testDebugUnitTest --stacktrace
 
+      - name: Coverage report and 100% gate
+        run: ./gradlew :app:jacocoTestReport :app:jacocoTestCoverageVerification --stacktrace
+
       - name: Lint debug
         run: ./gradlew :app:lintDebug --stacktrace
 
@@ -44,6 +47,14 @@ jobs:
         with:
           name: unit-test-results
           path: app/build/test-results/testDebugUnitTest/
+          if-no-files-found: ignore
+
+      - name: Upload JaCoCo HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-html-report
+          path: app/build/reports/jacoco/jacocoTestReport/html/
           if-no-files-found: ignore
 
       - name: Upload lint report

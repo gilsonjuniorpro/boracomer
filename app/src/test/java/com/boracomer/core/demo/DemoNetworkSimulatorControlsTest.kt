@@ -26,4 +26,21 @@ class DemoNetworkSimulatorControlsTest {
         assertThat(DemoNetworkSimulator.LATENCY_PRESETS_MILLIS).contains(0L)
         assertThat(DemoNetworkSimulator.LATENCY_PRESETS_MILLIS).contains(250L)
     }
+
+    @Test
+    fun run_appliesLatencyAndCanForceFailure() = runTest {
+        val simulator = DemoNetworkSimulator().apply {
+            latencyMillis = 1L
+            forceFailure = false
+        }
+        assertThat(simulator.run { "ok" }).isEqualTo("ok")
+
+        simulator.forceFailure = true
+        try {
+            simulator.run { "nope" }
+            throw AssertionError("expected failure")
+        } catch (error: IllegalStateException) {
+            assertThat(error.message).isEqualTo(DemoNetworkSimulator.FORCED_FAILURE_MESSAGE)
+        }
+    }
 }

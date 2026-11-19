@@ -32,6 +32,7 @@ class InMemoryOrderRatingTest {
         repository.updateStatus(order.id, OrderStatus.PREPARING).getOrThrow()
         repository.updateStatus(order.id, OrderStatus.READY_FOR_PICKUP).getOrThrow()
         repository.updateStatus(order.id, OrderStatus.OUT_FOR_DELIVERY).getOrThrow()
+        repository.markCollected(order.id).getOrThrow()
         repository.confirmDelivery(order.id, InMemoryOrderRepository.DEMO_DELIVERY_PIN).getOrThrow()
 
         val rated = repository.rateOrder(order.id, 5).getOrThrow()

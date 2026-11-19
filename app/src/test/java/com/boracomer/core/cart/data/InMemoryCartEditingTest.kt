@@ -62,11 +62,45 @@ class InMemoryCartEditingTest {
         assertThat(result.exceptionOrNull()).isEqualTo(CartError.LineNotFound)
     }
 
-    private fun sampleRequest() = AddCartItemRequest(
+    @Test
+    fun removeMissingLine_returnsLineNotFound() = runTest {
+        val repository = InMemoryCartRepository(clock)
+
+        val result = repository.removeLine(com.boracomer.core.cart.domain.CartLineId("missing"))
+
+        assertThat(result.exceptionOrNull()).isEqualTo(CartError.LineNotFound)
+    }
+
+    @Test
+    fun removeOneOfTwoLines_keepsRemainingLine() = runTest {
+        val repository = InMemoryCartRepository(DemoClock { System.nanoTime() })
+        repository.addItem(sampleRequest(name = "A"))
+        repository.addItem(sampleRequest(name = "B"))
+        val firstId = repository.cart.first().lines.first().id
+
+        repository.removeLine(firstId).getOrThrow()
+
+        assertThat(repository.cart.first().lines).hasSize(1)
+        assertThat(repository.cart.first().lines.single().name).isEqualTo("B")
+    }
+
+    @Test
+    fun updateLineQuantity_missingLine_returnsLineNotFound() = runTest {
+        val repository = InMemoryCartRepository(clock)
+
+        val result = repository.updateLineQuantity(
+            com.boracomer.core.cart.domain.CartLineId("missing"),
+            2,
+        )
+
+        assertThat(result.exceptionOrNull()).isEqualTo(CartError.LineNotFound)
+    }
+
+    private fun sampleRequest(name: String = "Bolinho") = AddCartItemRequest(
         restaurantId = RestaurantId("rst_a"),
         restaurantName = "Boteco",
         menuItemId = MenuItemId("itm_a"),
-        name = "Bolinho",
+        name = name,
         unitPrice = Money.brl(2000),
         quantity = 1,
         notes = "",

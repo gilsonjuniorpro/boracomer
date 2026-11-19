@@ -15,6 +15,13 @@ class MoneyTest {
     }
 
     @Test
+    fun constructor_usesDefaultCurrencyWhenOmitted() {
+        val money = Money(amountMinor = 500)
+
+        assertThat(money.currencyCode).isEqualTo(Money.DEFAULT_CURRENCY_CODE)
+    }
+
+    @Test
     fun negativeAmount_isRejected() {
         assertThrows(IllegalArgumentException::class.java) {
             Money(amountMinor = -1)

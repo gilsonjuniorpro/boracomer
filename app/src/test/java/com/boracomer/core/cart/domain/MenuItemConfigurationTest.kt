@@ -77,4 +77,37 @@ class MenuItemConfigurationTest {
         assertThat(unavailable.validateSelections(emptyMap()))
             .isEqualTo(CartError.ItemUnavailable)
     }
+
+    @Test
+    fun validateSelections_rejectsUnknownOption() {
+        val error = item.validateSelections(
+            mapOf(sauceGroup.id to setOf(ModifierOptionId("opt_unknown"))),
+        )
+
+        assertThat(error).isInstanceOf(CartError.InvalidModifiers::class.java)
+    }
+
+    @Test
+    fun validateSelections_acceptsValidSelection() {
+        val error = item.validateSelections(
+            mapOf(sauceGroup.id to setOf(ModifierOptionId("opt_aioli"))),
+        )
+
+        assertThat(error).isNull()
+    }
+
+    @Test
+    fun selectedModifiers_mapsChosenOptions() {
+        val modifiers = item.selectedModifiers(
+            mapOf(
+                sauceGroup.id to setOf(ModifierOptionId("opt_hot")),
+                extrasGroup.id to setOf(ModifierOptionId("opt_bacon")),
+            ),
+        )
+
+        assertThat(modifiers).hasSize(2)
+        assertThat(modifiers.map { it.optionName }).containsExactly("Pimenta", "Bacon").inOrder()
+        assertThat(modifiers.first().groupName).isEqualTo("Molho")
+        assertThat(modifiers.first().priceDelta.amountMinor).isEqualTo(100)
+    }
 }
