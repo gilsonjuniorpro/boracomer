@@ -69,6 +69,31 @@ class RestaurantMenuScreenTest {
         assertThat(clicked).isEqualTo(MenuItemId("itm_bolinho"))
     }
 
+    @Test
+    fun errorState_showsMessageAndRetry() {
+        var retried = false
+        composeRule.setContent {
+            BoraComerTheme {
+                RestaurantMenuScreen(
+                    uiState = RestaurantMenuUiState.Error(
+                        reason = RestaurantMenuErrorReason.UNAVAILABLE,
+                        canRetry = true,
+                    ),
+                    onRetry = { retried = true },
+                    onBack = {},
+                    onOpenCart = {},
+                    onMenuItemClick = {},
+                    onQueryChange = {},
+                    onToggleExcludedAllergen = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Cardápio indisponível no momento.").assertIsDisplayed()
+        composeRule.onNodeWithText("Tentar de novo").performClick()
+        assertThat(retried).isTrue()
+    }
+
     private fun successState(): RestaurantMenuUiState.Success {
         val restaurant = RestaurantSummary(
             id = RestaurantId("rst_demo"),
