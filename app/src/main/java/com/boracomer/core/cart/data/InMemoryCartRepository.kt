@@ -8,18 +8,31 @@ import com.boracomer.core.cart.domain.CartLineId
 import com.boracomer.core.cart.domain.CartRepository
 import com.boracomer.core.catalog.domain.RestaurantId
 import com.boracomer.core.demo.DemoClock
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class InMemoryCartRepository @Inject constructor(
     private val clock: DemoClock,
+    private val snapshotStore: CartSnapshotStore,
 ) : CartRepository {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val mutableCart = MutableStateFlow(Cart(restaurantId = null, restaurantName = null, lines = emptyList()))
+
+    init {
+        scope.launch {
+            snapshotStore.read()?.let { restored ->
+                mutableCart.value = restored
+            }
+        }
+    }
 
     override val cart: StateFlow<Cart> = mutableCart.asStateFlow()
 
@@ -52,8 +65,7 @@ class InMemoryCartRepository @Inject constructor(
             restaurantName = request.restaurantName,
             lines = baseCart.lines + line,
         )
-        mutableCart.value = updated
-        return Result.success(updated)
+        return persist(updated)
     }
 
     override suspend fun updateLineQuantity(lineId: CartLineId, quantity: Int): Result<Cart> =
@@ -71,21 +83,18 @@ class InMemoryCartRepository @Inject constructor(
         if (current.lines.none { it.id == lineId }) {
             return Result.failure(CartError.LineNotFound)
         }
-        mutableCart.update { cart ->
-            val remaining = cart.lines.filterNot { it.id == lineId }
-            if (remaining.isEmpty()) {
-                Cart(restaurantId = null, restaurantName = null, lines = emptyList())
-            } else {
-                cart.copy(lines = remaining)
-            }
+        val remaining = current.lines.filterNot { it.id == lineId }
+        val updated = if (remaining.isEmpty()) {
+            Cart(restaurantId = null, restaurantName = null, lines = emptyList())
+        } else {
+            current.copy(lines = remaining)
         }
-        return Result.success(mutableCart.value)
+        return persist(updated)
     }
 
     override suspend fun clear(): Result<Cart> {
         val empty = Cart(restaurantId = null, restaurantName = null, lines = emptyList())
-        mutableCart.value = empty
-        return Result.success(empty)
+        return persist(empty)
     }
 
     override suspend fun replaceWith(
@@ -110,11 +119,10 @@ class InMemoryCartRepository @Inject constructor(
                 )
             },
         )
-        mutableCart.value = restored
-        return Result.success(restored)
+        return persist(restored)
     }
 
-    private fun updateLine(
+    private suspend fun updateLine(
         lineId: CartLineId,
         transform: (CartLine) -> CartLine,
     ): Result<Cart> {
@@ -125,8 +133,12 @@ class InMemoryCartRepository @Inject constructor(
         }
         val updatedLines = current.lines.toMutableList()
         updatedLines[index] = transform(updatedLines[index])
-        val updated = current.copy(lines = updatedLines)
-        mutableCart.value = updated
-        return Result.success(updated)
+        return persist(current.copy(lines = updatedLines))
+    }
+
+    private suspend fun persist(cart: Cart): Result<Cart> {
+        mutableCart.value = cart
+        snapshotStore.write(cart)
+        return Result.success(cart)
     }
 }

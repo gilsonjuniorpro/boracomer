@@ -2,6 +2,7 @@ package com.boracomer.core.order.data
 
 import com.boracomer.core.address.data.CoverageSeed
 import com.boracomer.core.cart.data.InMemoryCartRepository
+import com.boracomer.core.cart.data.NoOpCartSnapshotStore
 import com.boracomer.core.cart.domain.AddCartItemRequest
 import com.boracomer.core.cart.domain.CartLine
 import com.boracomer.core.cart.domain.CartLineId
@@ -30,7 +31,7 @@ class InMemoryOrderRepositoryTest {
 
     @Test
     fun placeOrder_persistsOrderAndClearsCart() = runTest {
-        val cartRepository = InMemoryCartRepository(clock)
+        val cartRepository = InMemoryCartRepository(clock, NoOpCartSnapshotStore)
         cartRepository.addItem(sampleCartRequest())
         assertThat(cartRepository.cart.first().isEmpty).isFalse()
 
@@ -60,7 +61,7 @@ class InMemoryOrderRepositoryTest {
     fun placeOrder_invalidPayment_fails() = runTest {
         val repository = InMemoryOrderRepository(
             checkoutRepository = FakeCheckoutRepository(Result.success(sampleQuote())),
-            cartRepository = InMemoryCartRepository(clock),
+            cartRepository = InMemoryCartRepository(clock, NoOpCartSnapshotStore),
             clock = clock,
             networkSimulator = network,
             notificationRepository = InMemoryDemoNotificationRepository(clock),
@@ -75,7 +76,7 @@ class InMemoryOrderRepositoryTest {
     fun getOrder_unknownId_fails() = runTest {
         val repository = InMemoryOrderRepository(
             checkoutRepository = FakeCheckoutRepository(Result.success(sampleQuote())),
-            cartRepository = InMemoryCartRepository(clock),
+            cartRepository = InMemoryCartRepository(clock, NoOpCartSnapshotStore),
             clock = clock,
             networkSimulator = network,
             notificationRepository = InMemoryDemoNotificationRepository(clock),

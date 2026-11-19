@@ -2,6 +2,7 @@ package com.boracomer.core.order.data
 
 import com.boracomer.core.address.data.CoverageSeed
 import com.boracomer.core.cart.data.InMemoryCartRepository
+import com.boracomer.core.cart.data.NoOpCartSnapshotStore
 import com.boracomer.core.cart.domain.CartLine
 import com.boracomer.core.cart.domain.CartLineId
 import com.boracomer.core.catalog.domain.MenuItemId
@@ -28,7 +29,7 @@ class InMemoryOrderTipTest {
     fun placeOrder_addsTipToTotal() = runTest {
         val repository = InMemoryOrderRepository(
             checkoutRepository = FakeCheckoutRepository(Result.success(sampleQuote())),
-            cartRepository = InMemoryCartRepository(clock),
+            cartRepository = InMemoryCartRepository(clock, NoOpCartSnapshotStore),
             clock = clock,
             networkSimulator = network,
             notificationRepository = InMemoryDemoNotificationRepository(clock),

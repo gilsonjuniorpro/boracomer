@@ -1,6 +1,7 @@
 package com.boracomer.feature.customer.cart
 
 import com.boracomer.core.cart.data.InMemoryCartRepository
+import com.boracomer.core.cart.data.NoOpCartSnapshotStore
 import com.boracomer.core.cart.domain.AddCartItemRequest
 import com.boracomer.core.catalog.domain.MenuItemId
 import com.boracomer.core.catalog.domain.RestaurantId
@@ -37,7 +38,7 @@ class CartViewModelEditingTest {
 
     @Test
     fun onIncreaseQuantity_updatesCartState() = runTest(dispatcher) {
-        val repository = InMemoryCartRepository(clock)
+        val repository = InMemoryCartRepository(clock, NoOpCartSnapshotStore)
         repository.addItem(sampleRequest())
         val viewModel = CartViewModel(repository)
         advanceUntilIdle()
@@ -54,7 +55,7 @@ class CartViewModelEditingTest {
 
     @Test
     fun onDecreaseQuantity_toZero_clearsLine() = runTest(dispatcher) {
-        val repository = InMemoryCartRepository(clock)
+        val repository = InMemoryCartRepository(clock, NoOpCartSnapshotStore)
         repository.addItem(sampleRequest())
         val viewModel = CartViewModel(repository)
         advanceUntilIdle()
@@ -71,7 +72,7 @@ class CartViewModelEditingTest {
 
     @Test
     fun onNotesChange_updatesLineNotes() = runTest(dispatcher) {
-        val repository = InMemoryCartRepository(clock)
+        val repository = InMemoryCartRepository(clock, NoOpCartSnapshotStore)
         repository.addItem(sampleRequest())
         val viewModel = CartViewModel(repository)
         advanceUntilIdle()
