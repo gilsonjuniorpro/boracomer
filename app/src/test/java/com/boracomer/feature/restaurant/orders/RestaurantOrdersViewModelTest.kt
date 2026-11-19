@@ -1,5 +1,6 @@
 package com.boracomer.feature.restaurant.orders
 
+import com.boracomer.core.catalog.domain.MenuItemId
 import com.boracomer.core.catalog.domain.RestaurantId
 import com.boracomer.core.money.Money
 import com.boracomer.core.order.domain.OrderId
@@ -14,6 +15,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -72,6 +74,24 @@ class RestaurantOrdersViewModelTest {
 
         val state = viewModel.uiState.value as RestaurantOrdersUiState.Ready
         assertThat(state.cancelled.map { it.id.value }).containsExactly("ord_1")
+    }
+
+    @Test
+    fun onToggleMenuItemSoldOut_updatesUiState() = runTest(dispatcher) {
+        val store = InMemoryRestaurantStoreRepository()
+        val viewModel = RestaurantOrdersViewModel(
+            FakeOrderRepository(MutableStateFlow(emptyList())),
+            store,
+        )
+        advanceUntilIdle()
+        val itemId = MenuItemId("itm_bolinho_bacalhau")
+
+        viewModel.onToggleMenuItemSoldOut(itemId, soldOut = true)
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value as RestaurantOrdersUiState.Ready
+        assertThat(state.soldOutMenuItemIds).containsExactly(itemId)
+        assertThat(store.soldOutMenuItemIds.first()).containsExactly(itemId)
     }
 
     private fun sampleOrder(id: String, status: OrderStatus, placedAt: Long) = PlacedOrder(
