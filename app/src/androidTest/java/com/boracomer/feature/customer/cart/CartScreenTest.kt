@@ -70,6 +70,28 @@ class CartScreenTest {
         assertThat(checkout).isTrue()
     }
 
+    @Test
+    fun clearCart_invokesCallback() {
+        var cleared = false
+        composeRule.setContent {
+            BoraComerTheme {
+                CartScreen(
+                    uiState = CartUiState.Content(cart = sampleCart()),
+                    onBack = {},
+                    onCheckout = {},
+                    onIncreaseQuantity = {},
+                    onDecreaseQuantity = {},
+                    onNotesChange = { _, _ -> },
+                    onRemoveLine = {},
+                    onClearCart = { cleared = true },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Limpar carrinho").performClick()
+        assertThat(cleared).isTrue()
+    }
+
     private fun sampleCart() = Cart(
         restaurantId = RestaurantId("rst_demo"),
         restaurantName = "Boteco Demo",
