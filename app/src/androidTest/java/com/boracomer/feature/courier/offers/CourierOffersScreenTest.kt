@@ -100,4 +100,31 @@ class CourierOffersScreenTest {
         composeRule.onNodeWithText("Aceitar entrega").performClick()
         assertThat(accepted).isEqualTo(OrderId("ord_demo"))
     }
+
+    @Test
+    fun activeDelivery_collect_invokesCallback() {
+        var collected: OrderId? = null
+        composeRule.setContent {
+            BoraComerTheme {
+                CourierOffersScreen(
+                    uiState = CourierOffersUiState.Ready(
+                        isOnline = true,
+                        offers = emptyList(),
+                        activeDelivery = samplePlacedOrder(status = OrderStatus.OUT_FOR_DELIVERY)
+                            .copy(collectedFromRestaurant = false),
+                    ),
+                    onSwitchProfile = {},
+                    onToggleOnline = {},
+                    onAcceptOffer = {},
+                    onOpenMaps = {},
+                    onMarkCollected = { collected = it },
+                    onPinDraftChange = {},
+                    onConfirmDelivery = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Registrar coleta no restaurante").performClick()
+        assertThat(collected).isEqualTo(OrderId("ord_demo"))
+    }
 }
